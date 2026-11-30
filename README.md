@@ -5,3 +5,32 @@
 資料來源（香港政府開放數據）：地政總署 iGeoCom 及地圖 API、運輸署道路網絡及停車場空位 API、環境保護署電動車充電站、食物環境衞生署設施位置。路線由 OpenStreetMap（FOSSGIS OSRM）提供。
 
 更新資料：下載最新政府資料後執行 `tools/build_pois.py` 及 `tools/build_data.py`（用法見檔案開頭）。
+
+## 油價
+
+`data/oilprice.json` 由 GitHub Actions（`.github/workflows/oilprice.yml`）每日 06:15 同 12:15 自動由消委會更新。手動更新：`python tools/update_oilprice.py data`。
+
+## 優惠（泊車／商場）
+
+用戶喺網頁㩒「報料優惠」會開一個 GitHub Issue。核實後，加入 `data/offers.json`：
+
+```json
+[
+  {
+    "name": "商場或停車場名",
+    "name_en": "English name",
+    "address": "地址",
+    "lat": 22.2817,
+    "lng": 114.1585,
+    "offer": {"zh-HK": "消費滿 $300 免費泊 2 小時", "en": "Spend $300, park free for 2 hours"},
+    "until": "2026-12-31",
+    "sponsor": false,
+    "url": "https://優惠來源網址",
+    "source": "商場網站"
+  }
+]
+```
+
+- `sponsor: true` 會顯示「贊助」標籤（付費刊登一定要設為 true）。贊助唔會改變「最近」嘅排序。
+- 過咗 `until` 日期會自動唔再顯示。
+- 優惠會自動連結到 80 米內嘅停車場／油站，喺嗰度顯示 🎁。

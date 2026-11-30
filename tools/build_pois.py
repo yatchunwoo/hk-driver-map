@@ -11,7 +11,7 @@ Expected files in <download folder> (re-download to refresh):
   fehd.geojson         FEHD facility locations
       https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=fehd_rcd_1629969687926_30590&format=geojson&layer_name=FEHD_FACI
 """
-import json, math, os, sys
+import json, math, os, re, sys
 
 
 def load(path):
@@ -45,6 +45,10 @@ def main(src, out):
                 "ne": p["ENGLISHNAME"] or "", "ae": p["E_ADDRESS"] or ""}
         if p.get("TEL_NO"):
             item["tel"] = p["TEL_NO"]
+        if cat == "fuel":  # brand, to match Consumer Council pump prices
+            m = re.match(r"(esso|shell|caltex|sinopec|petrochina)", (p["ENGLISHNAME"] or "").lower())
+            if m:
+                item["b"] = m.group(1)
         if cat == "wc":
             ig_toilets.append(item)
         else:

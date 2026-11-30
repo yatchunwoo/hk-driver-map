@@ -50,8 +50,9 @@
   #sheet{position:fixed;z-index:500;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);
     padding:8px max(12px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 12px) max(12px,env(safe-area-inset-left,0px));max-height:50dvh;display:flex;flex-direction:column;gap:10px}
   #grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line)}
-  #cats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-  .cat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600;min-height:54px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+  #cats{flex:none;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  #cats::-webkit-scrollbar{display:none}
+  .cat{flex:1 0 46px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600;min-height:54px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
   .cat .em{font-size:20px;line-height:1}
   .cat[aria-pressed="true"]{background:var(--c);color:#fff}
   #mic{background:var(--mic);color:#fff}
@@ -72,6 +73,10 @@
   .facts{display:flex;flex-wrap:wrap;gap:6px}
   .fact{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--soft)}
   .fact.good{background:#dcfce7;color:#14532d}.fact.bad{background:#fee2e2;color:#7f1d1d}
+  .fact.offer{background:#fce7f3;color:#831843}.fact.sponsor{background:#fef3c7;color:#78350f;font-weight:700}
+  .row2{display:flex;gap:8px;flex-wrap:wrap}.row2 .seg{flex:1 1 auto}
+  .btn.ghost{background:var(--soft);color:var(--ink);font-size:14px;min-height:40px;padding:8px}
+  .gift{font-size:20px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .actions{display:flex;gap:8px}
   .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;min-height:46px;text-align:center}
   .btn.primary{background:var(--brand);color:var(--brand-ink)}
@@ -131,6 +136,7 @@
   <h3 data-t="roadHdr"></h3>
   <label><input type="checkbox" id="optNsr" checked> <span data-t="nsr"></span></label>
   <label><input type="checkbox" id="optMeter" checked> <span data-t="meter"></span></label>
+  <label><input type="checkbox" id="optOffers" checked> <span data-t="offersLayer"></span></label>
   <div class="key"><i style="border-top:6px solid #dc2626"></i><span data-t="k1"></span></div>
   <div class="key"><i style="border-top:5px solid #f59e0b"></i><span data-t="k2"></span></div>
   <div class="key"><i style="border-top:4px dashed #f59e0b"></i><span data-t="k3"></span></div>
@@ -143,6 +149,7 @@
   <div id="grab"></div>
   <div id="cats" role="group">
     <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
+    <button class="cat" data-c="offer" style="--c:#db2777" aria-pressed="false"><span class="em">🎁</span><span data-cat="offer"></span></button>
     <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span><span data-cat="fuel"></span></button>
     <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span><span data-cat="ev"></span></button>
     <button class="cat" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span><span data-cat="park"></span></button>
@@ -159,8 +166,14 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
-    cats:{fuel:'油站', ev:'充電', park:'停車場', wc:'廁所', lpg:'石油氣'},
-    catLong:{fuel:'油站', ev:'充電站', park:'停車場', wc:'廁所', lpg:'石油氣站'},
+    fuelTypes:{std:'無鉛', prem:'特級', diesel:'柴油'}, priceToday:'今日牌價', perL:'/公升', sortNear:'最近', sortCheap:'最平',
+    samePrice:'今日各油公司牌價一樣；實際價錢要睇會員同信用卡優惠。', priceSrc:d => `油價：消委會（${d}）`,
+    sponsor:'贊助', until:d => `至 ${d}`, noOffers:'附近暫時未有登記嘅優惠。知道邊度有泊車或商場優惠？歡迎報料。',
+    report:'報料優惠 ↗', reportNote:'報料會公開顯示喺 GitHub，請唔好寫個人資料。', offersLayer:'優惠（🎁）',
+    reportTitle:'優惠報料：', reportBody:'地點／停車場／商場：\n優惠內容：\n有效期：\n資料來源（連結或相片）：\n',
+    sayPrice:(type, price) => `今日${type}牌價每公升${price}蚊。`, sayOffer:t => `優惠：${t}。`,
+    cats:{fuel:'油站', ev:'充電', park:'停車場', wc:'廁所', lpg:'石油氣', offer:'優惠'},
+    catLong:{fuel:'油站', ev:'充電站', park:'停車場', wc:'廁所', lpg:'石油氣站', offer:'優惠'},
     speak:'講', origin:'出發地', me:'我的位置', pick:'地圖上揀的位置', none:'中環（未有定位）', locating:'正在取得你的位置…',
     locate:'用我的位置', layersBtn:'地圖圖層',
     intro:'揀一樣，即刻幫你搵最近嗰個，並畫出路線。亦可以㩒 🎤 直接講，例如「最近嘅廁所」。想由其他地方出發，㩒上面「出發地」再喺地圖點一下。',
@@ -189,8 +202,14 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
-    cats:{fuel:'加油站', ev:'充电', park:'停车场', wc:'厕所', lpg:'石油气'},
-    catLong:{fuel:'加油站', ev:'充电站', park:'停车场', wc:'厕所', lpg:'石油气站'},
+    fuelTypes:{std:'无铅', prem:'特级', diesel:'柴油'}, priceToday:'今日牌价', perL:'/升', sortNear:'最近', sortCheap:'最便宜',
+    samePrice:'今天各油公司牌价相同；实际价格要看会员和信用卡优惠。', priceSrc:d => `油价：消委会（${d}）`,
+    sponsor:'赞助', until:d => `至 ${d}`, noOffers:'附近暂时没有登记的优惠。知道哪里有停车或商场优惠？欢迎报料。',
+    report:'报料优惠 ↗', reportNote:'报料会公开显示在 GitHub，请不要写个人资料。', offersLayer:'优惠（🎁）',
+    reportTitle:'优惠报料：', reportBody:'地点／停车场／商场：\n优惠内容：\n有效期：\n资料来源（链接或照片）：\n',
+    sayPrice:(type, price) => `今天${type}牌价每升${price}港元。`, sayOffer:t => `优惠：${t}。`,
+    cats:{fuel:'加油站', ev:'充电', park:'停车场', wc:'厕所', lpg:'石油气', offer:'优惠'},
+    catLong:{fuel:'加油站', ev:'充电站', park:'停车场', wc:'厕所', lpg:'石油气站', offer:'优惠'},
     speak:'说话', origin:'出发地', me:'我的位置', pick:'地图上选的位置', none:'中环（未定位）', locating:'正在获取你的位置…',
     locate:'用我的位置', layersBtn:'地图图层',
     intro:'选一项，马上帮你找最近的，并画出路线。也可以按 🎤 直接说，例如“最近的厕所”。想从其他地方出发，按上面“出发地”再在地图上点一下。',
@@ -219,8 +238,14 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
-    cats:{fuel:'Petrol', ev:'Charging', park:'Parking', wc:'Toilet', lpg:'LPG'},
-    catLong:{fuel:'petrol station', ev:'EV charger', park:'car park', wc:'toilet', lpg:'LPG station'},
+    fuelTypes:{std:'Standard', prem:'Premium', diesel:'Diesel'}, priceToday:'Pump price today', perL:'/L', sortNear:'Nearest', sortCheap:'Cheapest',
+    samePrice:'All oil companies list the same price today. What you actually pay depends on member and credit card discounts.', priceSrc:d => `Prices: Consumer Council (${d})`,
+    sponsor:'Sponsored', until:d => `until ${d}`, noOffers:'No deals listed nearby yet. Know a parking or mall deal? Tell us.',
+    report:'Report a deal ↗', reportNote:'Reports are public on GitHub. Do not include personal details.', offersLayer:'Deals (🎁)',
+    reportTitle:'Deal report: ', reportBody:'Place / car park / mall:\nDeal:\nValid until:\nSource (link or photo):\n',
+    sayPrice:(type, price) => `Today's ${type.toLowerCase()} pump price is ${price} dollars a litre.`, sayOffer:t => `Deal: ${t}.`,
+    cats:{fuel:'Petrol', ev:'Charging', park:'Parking', wc:'Toilet', lpg:'LPG', offer:'Deals'},
+    catLong:{fuel:'petrol station', ev:'EV charger', park:'car park', wc:'toilet', lpg:'LPG station', offer:'deal'},
     speak:'Speak', origin:'Start from', me:'My location', pick:'Point picked on map', none:'Central (no location yet)', locating:'Finding your location…',
     locate:'Use my location', layersBtn:'Map layers',
     intro:'Pick one and we find the nearest and draw the route. You can also tap 🎤 and say, for example, “nearest toilet”. To start somewhere else, tap “Start from” and then tap the map.',
@@ -250,8 +275,14 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
-    cats:{fuel:'Gasolinera', ev:'Carga', park:'Parking', wc:'Baño', lpg:'GLP'},
-    catLong:{fuel:'gasolinera', ev:'punto de carga', park:'aparcamiento', wc:'baño público', lpg:'estación de GLP'},
+    fuelTypes:{std:'Normal', prem:'Súper', diesel:'Diésel'}, priceToday:'Precio de hoy', perL:'/L', sortNear:'Más cerca', sortCheap:'Más barata',
+    samePrice:'Hoy todas las petroleras tienen el mismo precio. Lo que pagas depende de los descuentos de socio y de tarjeta.', priceSrc:d => `Precios: Consumer Council (${d})`,
+    sponsor:'Patrocinado', until:d => `hasta ${d}`, noOffers:'Aún no hay ofertas registradas cerca. ¿Conoces una oferta de parking o de centro comercial? Avísanos.',
+    report:'Enviar una oferta ↗', reportNote:'Los avisos son públicos en GitHub. No incluyas datos personales.', offersLayer:'Ofertas (🎁)',
+    reportTitle:'Oferta: ', reportBody:'Lugar / parking / centro comercial:\nOferta:\nVálida hasta:\nFuente (enlace o foto):\n',
+    sayPrice:(type, price) => `Precio de hoy (${type}): ${price.replace('.', ',')} dólares por litro.`, sayOffer:t => `Oferta: ${t}.`,
+    cats:{fuel:'Gasolinera', ev:'Carga', park:'Parking', wc:'Baño', lpg:'GLP', offer:'Ofertas'},
+    catLong:{fuel:'gasolinera', ev:'punto de carga', park:'aparcamiento', wc:'baño público', lpg:'estación de GLP', offer:'oferta'},
     speak:'Hablar', origin:'Salida', me:'Mi ubicación', pick:'Punto elegido en el mapa', none:'Central (sin ubicación)', locating:'Obteniendo tu ubicación…',
     locate:'Usar mi ubicación', layersBtn:'Capas del mapa',
     intro:'Elige una opción y buscamos el lugar más cercano con su ruta. También puedes pulsar 🎤 y decir, por ejemplo, «baño más cercano». Para salir desde otro sitio, pulsa «Salida» y toca el mapa.',
@@ -281,8 +312,14 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
-    cats:{fuel:'पेट्रोल', ev:'चार्जिंग', park:'पार्किंग', wc:'शौचालय', lpg:'LPG'},
-    catLong:{fuel:'पेट्रोल पंप', ev:'चार्जिंग स्टेशन', park:'पार्किंग', wc:'शौचालय', lpg:'LPG स्टेशन'},
+    fuelTypes:{std:'स्टैंडर्ड', prem:'प्रीमियम', diesel:'डीज़ल'}, priceToday:'आज का दाम', perL:'/लीटर', sortNear:'सबसे पास', sortCheap:'सबसे सस्ता',
+    samePrice:'आज सभी तेल कंपनियों का दाम एक जैसा है। असली कीमत मेंबरशिप और क्रेडिट कार्ड छूट पर निर्भर है।', priceSrc:d => `दाम: Consumer Council (${d})`,
+    sponsor:'प्रायोजित', until:d => `${d} तक`, noOffers:'आसपास अभी कोई ऑफ़र दर्ज नहीं है। पार्किंग या मॉल का कोई ऑफ़र पता है? हमें बताएं।',
+    report:'ऑफ़र बताएं ↗', reportNote:'जानकारी GitHub पर सार्वजनिक दिखेगी। निजी जानकारी न लिखें।', offersLayer:'ऑफ़र (🎁)',
+    reportTitle:'ऑफ़र: ', reportBody:'जगह / पार्किंग / मॉल:\nऑफ़र:\nकब तक:\nस्रोत (लिंक या फ़ोटो):\n',
+    sayPrice:(type, price) => `आज ${type} का दाम ${price} डॉलर प्रति लीटर है।`, sayOffer:t => `ऑफ़र: ${t}.`,
+    cats:{fuel:'पेट्रोल', ev:'चार्जिंग', park:'पार्किंग', wc:'शौचालय', lpg:'LPG', offer:'ऑफ़र'},
+    catLong:{fuel:'पेट्रोल पंप', ev:'चार्जिंग स्टेशन', park:'पार्किंग', wc:'शौचालय', lpg:'LPG स्टेशन', offer:'ऑफ़र'},
     speak:'बोलें', origin:'शुरुआत', me:'मेरी जगह', pick:'नक्शे पर चुनी जगह', none:'सेंट्रल (लोकेशन नहीं मिली)', locating:'आपकी लोकेशन ली जा रही है…',
     locate:'मेरी लोकेशन', layersBtn:'नक्शे की परतें',
     intro:'एक चुनें, हम सबसे नज़दीकी जगह ढूंढकर रास्ता दिखाएंगे। आप 🎤 दबाकर बोल भी सकते हैं, जैसे “सबसे नज़दीकी शौचालय”। कहीं और से शुरू करने के लिए ऊपर “शुरुआत” दबाएं और नक्शे पर टैप करें।',
@@ -324,6 +361,7 @@ let lang = pickLang(), T = I18N[lang];
 
 // Voice command keywords, recognised in every language at once
 const KEYWORDS = {
+  offer:['優惠','优惠','折扣','免費泊','免费停','deal','offer','discount','oferta','descuento','ऑफ़र','ऑफर','छूट'],
   lpg:  ['石油氣','石油气','lpg','glp','gas licuado','एलपीजी','एल पी जी','एलपीजी'],
   ev:   ['充電','充电','電動車','电动车','charg','electric','ev ','cargar','carga','eléctric','चार्ज','इलेक्ट्रिक'],
   wc:   ['廁所','厕所','洗手間','洗手间','公廁','公厕','toilet','restroom','bathroom','loo','washroom','baño','bano','aseo','servicio','शौचालय','टॉयलेट','बाथरूम','वॉशरूम'],
@@ -331,6 +369,7 @@ const KEYWORDS = {
   fuel: ['油站','加油','入油','汽油','petrol','gas station','fuel','gasolina','combustible','पेट्रोल','ईंधन','डीजल'],
 };
 const CMD = {
+  cheap:['最平','平啲','最便宜','便宜','cheapest','cheap','más barat','barata','सबसे सस्ता','सस्ता'],
   next: ['下一個','下一个','下個','下个','第二個','next','another','siguiente','otro','otra','अगला','दूसरा'],
   nav:  ['導航','导航','出發','出发','帶我去','带我去','navigate','take me','go there','navegar','llévame','llevame','vamos','नेविगेट','ले चलो','चलो'],
   walk: ['行路','步行','走路','walk','a pie','caminando','पैदल'],
@@ -338,7 +377,7 @@ const CMD = {
 };
 
 // ===================== Config =====================
-const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, lpg:{color:'#9a3412', mode:'car'}};
+const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, lpg:{color:'#9a3412', mode:'car'}, offer:{color:'#db2777', mode:'car'}};
 const ROUTER = {car:'https://routing.openstreetmap.de/routed-car', foot:'https://routing.openstreetmap.de/routed-foot'};
 const DEFAULT_POS = [22.2819, 114.1582];
 
@@ -400,7 +439,7 @@ $('#lang').onchange = e => {
 };
 
 // ===================== Location =====================
-const state = {gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const state = {fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? T.pick : state.locating ? T.locating : T.none;
@@ -448,9 +487,21 @@ map.on('click', e => {
 });
 
 // ===================== Places data =====================
-let POIS = [];
+let POIS = [], OIL = null;
+const offerText = o => typeof o.offer === 'string' ? o.offer : (o.offer?.[lang] || o.offer?.['zh-HK'] || o.offer?.en || Object.values(o.offer || {})[0] || '');
+const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
 const ready = (async () => {
-  POIS = await getJSON('data/pois.json', 30000);
+  const [pois, oil, offers] = await Promise.all([
+    getJSON('data/pois.json', 30000),
+    getJSON('data/oilprice.json').catch(() => null),
+    getJSON('data/offers.json').catch(() => []),
+  ]);
+  POIS = pois; OIL = oil;
+  const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
+  for (const o of offers || []) {
+    if (!o.lat || !o.lng || (o.until && o.until < today)) continue;
+    POIS.push({c:'offer', n:o.name, ne:o.name_en, a:o.address || '', ae:o.address_en, y:+o.lat, x:+o.lng, s:o.source || '', offer:o.offer, until:o.until, sponsor:!!o.sponsor, url:o.url});
+  }
   try { // live car park vacancy, Transport Department
     const api = 'https://api.data.gov.hk/v1/carpark-info-vacancy';
     const [info, infoEn, vac] = await Promise.all([
@@ -475,6 +526,13 @@ const ready = (async () => {
       if (t.opening_status) m.open = t.opening_status === 'OPEN';
     }
   } catch (e) { console.warn('TD vacancy unavailable', e); }
+  // link each deal to the car park / place it belongs to (within 80 m)
+  const offs = POIS.filter(p => p.c === 'offer');
+  if (offs.length) for (const p of POIS) if (p.c !== 'offer') {
+    const near = offs.filter(o => Math.abs(o.y - p.y) < 0.001 && Math.abs(o.x - p.x) < 0.001 && dist([o.y, o.x], [p.y, p.x]) < 80);
+    if (near.length) p.offers = near;
+  }
+  drawOffers();
 })().catch(e => { toast(T.loadFail); throw e; });
 
 // ===================== Search & routing =====================
@@ -496,6 +554,8 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     const score = c => (c.t ?? 1e9) + (c.p.vac === 0 ? 1e6 : 0); // full car parks last
     cands.sort((a, b) => score(a) - score(b));
   } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
+  if (cat === 'fuel' && state.fuelSort === 'cheap') // cheapest of the nearby stations, then quickest
+    cands.sort((a, b) => (fuelPrice(a.p) ?? 1e3) - (fuelPrice(b.p) ?? 1e3) || (a.t ?? a.d) - (b.t ?? b.d));
   if (id !== searchId) return;
   state.results = cands.slice(0, 6);
   drawCategory(cat);
@@ -555,13 +615,25 @@ function facts(p) {
     const h = T.en ? (p.he || p.h) : p.h;
     if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
   }
+  if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) f.push(`<span class="fact">${T.priceToday} · ${T.fuelTypes[state.fuelType]} $${pr.toFixed(2)}${T.perL}</span>`); }
+  for (const o of (p.c === 'offer' ? [p] : p.offers || []))
+    f.push(`<span class="fact offer">🎁 ${esc(offerText(o))}${o.until ? ' · ' + esc(T.until(o.until)) : ''}</span>` + (o.sponsor ? `<span class="fact sponsor">${T.sponsor}</span>` : ''));
   return f.join('');
+}
+const reportUrl = () => `https://github.com/yatchunwoo/hk-driver-map/issues/new?title=${encodeURIComponent(T.reportTitle)}&body=${encodeURIComponent(T.reportBody)}`;
+const reportHtml = () => `<a class="btn ghost" href="${reportUrl()}" target="_blank" rel="noopener">${T.report}</a><div class="src">${esc(T.reportNote)}</div>`;
+function fuelControls() {
+  const vals = Object.values(OIL.prices[state.fuelType] || {});
+  const same = vals.length && vals.every(v => v === vals[0]);
+  return `<div class="row2"><div class="seg" id="fuelType">${['std', 'prem', 'diesel'].map(k => `<button data-k="${k}" aria-pressed="${state.fuelType === k}">${T.fuelTypes[k]}</button>`).join('')}</div>
+    <div class="seg" id="fuelSort"><button data-s="near" aria-pressed="${state.fuelSort === 'near'}">${T.sortNear}</button><button data-s="cheap" aria-pressed="${state.fuelSort === 'cheap'}">${T.sortCheap}</button></div></div>
+    ${same ? `<p class="hint">${esc(T.samePrice)}</p>` : ''}<div class="src">${esc(T.priceSrc(OIL.updated))}</div>`;
 }
 const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${p.y},${p.x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}&hl=${T.gm}`;
 function renderResults() {
   const cat = state.cat, col = CAT[cat].color, body = $('#body');
   resLayer.clearLayers();
-  if (!state.results.length) { body.innerHTML = `<p class="hint">${esc(T.noneFound(T.catLong[cat]))}</p>`; return; }
+  if (!state.results.length) { body.innerHTML = `<p class="hint">${esc(cat === 'offer' ? T.noOffers : T.noneFound(T.catLong[cat]))}</p>` + (cat === 'offer' ? reportHtml() : ''); return; }
   state.results.forEach((r, i) => {
     const sel = i === state.sel;
     L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${col}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
@@ -577,21 +649,45 @@ function renderResults() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
       </div>
       <div class="facts">${facts(p)}</div>
+      ${cat === 'fuel' && OIL ? fuelControls() : ''}
+      ${p.url ? `<a class="src" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>` : ''}
       <div class="actions">
         <a class="btn primary" id="navBtn" href="${gmaps(p)}" target="_blank" rel="noopener">${T.startNav}</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
         <button class="iconbtn" id="modeBtn" aria-label="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}" title="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}">${state.mode === 'foot' ? '🚗' : '🚶'}</button>
       </div>
       <div class="src">${esc(T.from[state.originSrc])} · ${T.srcLbl}: ${esc(srcName(p.s))}${p.td && p.s !== '運輸署' ? ' + ' + srcName('運輸署') : ''} · ${esc(T.navNote)}</div>
+      ${cat === 'park' || cat === 'offer' ? reportHtml() : ''}
     </article>
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   $('#sayBtn').onclick = speakResult;
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
+  body.querySelectorAll('#fuelType button').forEach(b => b.onclick = () => {
+    state.fuelType = b.dataset.k;
+    try { localStorage.setItem('fuelType', state.fuelType); } catch (e) {}
+    state.fuelSort === 'cheap' ? findNearest('fuel') : renderResults();
+  });
+  body.querySelectorAll('#fuelSort button').forEach(b => b.onclick = () => { state.fuelSort = b.dataset.s; findNearest('fuel'); });
 }
+// Deals layer: gift markers anywhere on the map
+const offerLayer = L.layerGroup().addTo(map);
+let showOffers = true;
+function drawOffers() {
+  offerLayer.clearLayers();
+  if (!showOffers) return;
+  for (const p of POIS) if (p.c === 'offer')
+    L.marker([p.y, p.x], {icon:L.divIcon({className:'', html:'<div class="gift">🎁</div>', iconSize:[26,26]}), zIndexOffset:600})
+      .on('click', () => {
+        if (state.cat !== 'offer') { state.cat = 'offer'; state.mode = 'car'; state.results = []; drawCategory('offer');
+          document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === 'offer')); }
+        pickPlace(p);
+      }).addTo(offerLayer);
+}
+$('#optOffers').onchange = e => { showOffers = e.target.checked; drawOffers(); };
 document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => findNearest(b.dataset.c));
 
 // ===================== Voice =====================
@@ -611,6 +707,9 @@ function speakResult() {
   let extra = '';
   if (p.c === 'park' && p.vac != null) extra = T.sayVac(p.vac);
   if (p.c === 'ev' && p.ev?.[2]) extra = T.sayFast(p.ev[2]);
+  if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) extra = T.sayPrice(T.fuelTypes[state.fuelType], pr.toFixed(2)); }
+  const offs = p.c === 'offer' ? [p] : (p.offers || []);
+  if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
   const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
   speak(T.say(T.catLong[state.cat], nameOf(p), state.mode, t, (T.sayDist || T.fmtDist)(d), extra));
 }
@@ -626,7 +725,9 @@ function handleSpeech(alts) {
       if (!w) { speak(T.tapNav); toast(T.tapNav); }
       return;
     }
-    const cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
+    let cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
+    if (!cat && has(s, CMD.cheap)) cat = 'fuel';
+    if (cat === 'fuel' && has(s, CMD.cheap)) state.fuelSort = 'cheap';
     if (cat) {
       findNearest(cat, {speak:true}).then(() => {
         if (has(s, CMD.walk) && state.mode !== 'foot') { state.mode = 'foot'; select(state.sel).then(speakResult); }
