@@ -93,6 +93,7 @@
   .places button{width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   .places .nm{font-weight:600;font-size:15px}.places .mt{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .pkphoto{width:100%;max-height:170px;object-fit:cover;border-radius:10px;display:block;background:var(--soft)}
   .warn{border:1px solid #f59e0b;background:#fffbeb;color:#78350f;border-radius:12px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px}
   .warn b{font-size:14px}
   .cam{font-size:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
@@ -238,6 +239,8 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    entTo:r => `已導航去停車場入口${r ? `（${r}）` : ''}`, entNone:'入口位置未有資料，到時留意指示牌', photoCap:'停車場相片（運輸署）',
+    hgtWarn:h => `限高 ${h} 米，貨車或高身車可能入唔到`, entSoon:r => `停車場入口喺${r || '前面'}，慢慢駛入。`, entArrive:h => `到咗停車場入口${h ? `，限高${h}米` : ''}。`,
     navStart:'開始導航', navEnd:'結束', navNeedGps:'要開定位先可以喺網頁導航。', navArrive:'已經到達目的地。', navReroute:'重新計路線…', navGoogle:'用 Google 地圖',
     navRemain:(t, d, eta) => `尚餘 ${t} · ${d} · ${eta} 到`,
     mv:{left:'左轉', right:'右轉', slightleft:'稍向左轉', slightright:'稍向右轉', sharpleft:'急左轉', sharpright:'急右轉', straight:'直行', uturn:'掉頭', merge:'併線',
@@ -308,6 +311,8 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    entTo:r => `已导航到停车场入口${r ? `（${r}）` : ''}`, entNone:'入口位置暂无资料，到时留意指示牌', photoCap:'停车场照片（运输署）',
+    hgtWarn:h => `限高 ${h} 米，货车或高身车可能进不去`, entSoon:r => `停车场入口在${r || '前面'}，请减速驶入。`, entArrive:h => `到达停车场入口${h ? `，限高${h}米` : ''}。`,
     navStart:'开始导航', navEnd:'结束', navNeedGps:'需要开启定位才能在网页导航。', navArrive:'已经到达目的地。', navReroute:'重新规划路线…', navGoogle:'用 Google 地图',
     navRemain:(t, d, eta) => `还剩 ${t} · ${d} · ${eta} 到`,
     mv:{left:'左转', right:'右转', slightleft:'稍向左转', slightright:'稍向右转', sharpleft:'急左转', sharpright:'急右转', straight:'直行', uturn:'掉头', merge:'并线',
@@ -378,6 +383,8 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    entTo:r => `Navigating to the car park entrance${r ? ` (${r})` : ''}`, entNone:'Entrance not in the data; watch for signs', photoCap:'Car park photo (Transport Department)',
+    hgtWarn:h => `Height limit ${h} m: vans and lorries may not fit`, entSoon:r => `The car park entrance is on ${r || 'the road ahead'}. Slow down.`, entArrive:h => `You have reached the car park entrance${h ? `. Height limit ${h} metres` : ''}.`,
     navStart:'Start', navEnd:'End', navNeedGps:'Turn on location to navigate here.', navArrive:'You have arrived.', navReroute:'Rerouting…', navGoogle:'Use Google Maps',
     navRemain:(t, d, eta) => `${t} · ${d} · arrive ${eta}`,
     mv:{left:'Turn left', right:'Turn right', slightleft:'Bear left', slightright:'Bear right', sharpleft:'Sharp left', sharpright:'Sharp right', straight:'Go straight', uturn:'Make a U-turn', merge:'Merge',
@@ -449,6 +456,8 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    entTo:r => `Navegando a la entrada del parking${r ? ` (${r})` : ''}`, entNone:'Entrada no registrada; busca las señales', photoCap:'Foto del parking (Transport Department)',
+    hgtWarn:h => `Altura máx. ${h} m: furgonetas y camiones pueden no caber`, entSoon:r => `La entrada del parking está en ${r || 'la calle de delante'}. Reduce la velocidad.`, entArrive:h => `Has llegado a la entrada del parking${h ? `. Altura máxima ${h} metros` : ''}.`,
     navStart:'Iniciar', navEnd:'Salir', navNeedGps:'Activa la ubicación para navegar aquí.', navArrive:'Has llegado.', navReroute:'Recalculando…', navGoogle:'Usar Google Maps',
     navRemain:(t, d, eta) => `${t} · ${d} · llegada ${eta}`,
     mv:{left:'Gira a la izquierda', right:'Gira a la derecha', slightleft:'Ligeramente a la izquierda', slightright:'Ligeramente a la derecha', sharpleft:'Giro cerrado a la izquierda', sharpright:'Giro cerrado a la derecha', straight:'Sigue recto', uturn:'Cambio de sentido', merge:'Incorpórate',
@@ -520,6 +529,8 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    entTo:r => `पार्किंग के प्रवेश द्वार तक नेविगेशन${r ? ` (${r})` : ''}`, entNone:'प्रवेश द्वार की जानकारी नहीं; बोर्ड देखें', photoCap:'पार्किंग की फ़ोटो (Transport Department)',
+    hgtWarn:h => `ऊँचाई सीमा ${h} मीटर: वैन और ट्रक शायद न जाएँ`, entSoon:r => `पार्किंग का प्रवेश द्वार ${r || 'आगे की सड़क'} पर है। धीरे चलें।`, entArrive:h => `आप पार्किंग के प्रवेश द्वार पर पहुँच गए${h ? `। ऊँचाई सीमा ${h} मीटर` : ''}।`,
     navStart:'शुरू करें', navEnd:'बंद करें', navNeedGps:'यहाँ नेविगेट करने के लिए लोकेशन चालू करें।', navArrive:'आप पहुँच गए।', navReroute:'रास्ता फिर से निकाल रहे हैं…', navGoogle:'Google Maps इस्तेमाल करें',
     navRemain:(t, d, eta) => `${t} · ${d} · ${eta} पहुँचें`,
     mv:{left:'बाएँ मुड़ें', right:'दाएँ मुड़ें', slightleft:'हल्का बाएँ', slightright:'हल्का दाएँ', sharpleft:'तेज़ बाएँ', sharpright:'तेज़ दाएँ', straight:'सीधे चलें', uturn:'यू-टर्न लें', merge:'लेन में मिलें',
@@ -774,7 +785,7 @@ map.on('click', e => {
 });
 
 // ===================== Places data =====================
-let POIS = [], OIL = null, TOLLS = [], GPA = [];
+let POIS = [], OIL = null, TOLLS = [], GPA = [], ENTS = [];
 const offerText = o => typeof o.offer === 'string' ? o.offer : (o.offer?.[lang] || (T.en ? o.offer?.en || o.offer?.['zh-HK'] : o.offer?.['zh-HK'] || o.offer?.en) || Object.values(o.offer || {})[0] || '');
 // "07:00 - 23:00 $20 per hour (private car)" -> [{s:420, e:1380, p:20}]
 function parseHourly(txt) {
@@ -974,7 +985,8 @@ const ready = (async () => {
     getJSON('data/offers.json').catch(() => []),
     getJSON('data/tolls.json').catch(() => ({tolls:[]})),
     getJSON('data/gpa_parks.json').catch(() => []),
-  ]).then(([a, b, c, d, g]) => { TOLLS = d.tolls || []; GPA = g || []; return [a, b, c]; });
+    getJSON('data/entrances.json').catch(() => []),
+  ]).then(([a, b, c, d, g, en]) => { TOLLS = d.tolls || []; GPA = g || []; ENTS = en || []; return [a, b, c]; });
   POIS = pois; OIL = oil;
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
   for (const o of offers || []) {
@@ -1018,6 +1030,7 @@ const ready = (async () => {
       if (!m) { let best = 80; for (const p of parks) { const d = dist([b.latitude, b.longitude], [p.y, p.x]); if (d < best) { best = d; m = p; } } }
       if (!m) continue;
       if (b.height) m.hgt = b.height;
+      if (b.carpark_photo) m.photo = b.carpark_photo.replace(/^http:/, 'https:');
       const clean = t => (t || '').replace(/\uFFFDG/g, ': ').replace(/\uFFFDF/g, '\n').replace(/<br\s*\/?>/gi, '\n')
         .split('\n').map(x => x.trim()).filter(x => x && !/^(height limit|高度限制)\s*:?\s*$/i.test(x)).map(x => x.replace(/^(Height Limit|高度限制)\s*:\s*/i, '')).join('\n');
       const zh = clean(b.remark_tc), en = clean(b.remark_en);
@@ -1031,6 +1044,19 @@ const ready = (async () => {
   if (offs.length) for (const p of POIS) if (p.c !== 'offer') {
     const near = offs.filter(o => Math.abs(o.y - p.y) < 0.001 && Math.abs(o.x - p.x) < 0.001 && dist([o.y, o.x], [p.y, p.x]) < 80);
     if (near.length) p.offers = near;
+  }
+  // car park entrances: match by building name nearby, else the nearest car park within 60 m
+  const parksE = POIS.filter(p => p.c === 'park');
+  const shared = (a, b) => { let n = 0; for (const ch of new Set(a)) if (b.includes(ch)) n++; return n; };
+  for (const e of ENTS) {
+    let m = null, best = Infinity;
+    for (const p of parksE) {
+      const d = dist([e.y, e.x], [p.y, p.x]); if (d > 250) continue;
+      const nameOk = e.n && p.n && (p.n.includes(e.n) || e.n.includes(p.n.replace(/停車場$/, '')) || shared(e.n, p.n) >= 3);
+      const score = nameOk ? d : d < 60 ? d + 1000 : Infinity;
+      if (score < best) { best = score; m = p; }
+    }
+    if (m) (m.ent ||= []).push(e);
   }
   drawOffers();
 })().catch(e => { toast(T.loadFail); throw e; });
@@ -1097,7 +1123,7 @@ async function select(i, {fit = true} = {}) {
   const r = state.results[i];
   renderResults();
   if (!r) { routeLayer.clearLayers(); return; }
-  const id = ++routeId, o = state.origin, dst = [r.p.y, r.p.x];
+  const id = ++routeId, o = state.origin, tg = targetOf(r.p), dst = [tg.y, tg.x], bldg = [r.p.y, r.p.x];
   routeLayer.clearLayers();
   let pts;
   try {
@@ -1121,9 +1147,9 @@ async function select(i, {fit = true} = {}) {
   }
   if (state.near && r.p.c === 'park' && state.mode === 'car') { // walking leg: car park -> destination
     const nd = [state.near.y, state.near.x];
-    let wpts = [dst, nd];
+    let wpts = [bldg, nd];
     try {
-      const w = await osrm('foot', `route/v1/driving/${dst[1]},${dst[0]};${nd[1]},${nd[0]}?overview=full&geometries=geojson`, 6000);
+      const w = await osrm('foot', `route/v1/driving/${bldg[1]},${bldg[0]};${nd[1]},${nd[0]}?overview=full&geometries=geojson`, 6000);
       if (id !== routeId) return;
       wpts = w.routes[0].geometry.coordinates.map(([lo, la]) => [la, lo]); r.wt = w.routes[0].duration;
     } catch (e) {}
@@ -1141,6 +1167,9 @@ function facts(p) {
   const f = [];
   if (p.c === 'park' && feeNow(p) == null && !p.feeTxt) f.push(`<span class="fact bad">${esc(T.feeUnknown)}</span>`);
   if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
+  if (p.c === 'park') f.push(p.ent?.some(e => e.t !== 2) ? `<span class="fact good">🚗 ${esc(T.entTo(entLabel(p)))}</span>` : `<span class="fact">🚗 ${esc(T.entNone)}</span>`);
+  if (p.c === 'park' && p.hgt && p.hgt < 2.4 && (state.vehicle === 'goods')) f.push(`<span class="fact bad">⚠️ ${esc(T.hgtWarn(p.hgt))}</span>`);
+  if (p.c === 'park' && p.photo) f.push(`<figure style="flex-basis:100%;margin:0"><img class="pkphoto" src="${esc(p.photo)}" alt="${esc(nameOf(p))}" loading="lazy" onerror="this.parentNode.remove()"><figcaption class="src">${esc(T.photoCap)}</figcaption></figure>`);
   if (p.c === 'park' && p.gov) f.push(`<span class="fact good">${esc(T.govTag)}</span>`);
   if (p.c === 'park' && p.pay) f.push(`<span class="fact">💳 ${esc(T.payLbl + p.pay.map(k => T.payNames[k] || k).join('、'))}</span>`);
   if (p.c === 'park' && p.feeTxt) f.push(`<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? p.feeTxt.zh || p.feeTxt.en : p.feeTxt.en || p.feeTxt.zh)}</div></details>`);
@@ -1193,7 +1222,21 @@ function fuelControls() {
     <div class="seg" id="fuelSort"><button data-s="near" aria-pressed="${state.fuelSort === 'near'}">${T.sortNear}</button><button data-s="cheap" aria-pressed="${state.fuelSort === 'cheap'}">${T.sortCheap}</button></div></div>
     ${same ? `<p class="hint">${esc(T.samePrice)}</p>` : ''}<div class="src">${esc(T.priceSrc(OIL.updated))}</div>`;
 }
-const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${p.y},${p.x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}&hl=${T.gm}`;
+// drive to a car park's way in (Transport Department run-in data) instead of the middle of the building
+function targetOf(p) {
+  const ins = (p.ent || []).filter(e => e.t !== 2);
+  if (!ins.length || state.mode === 'foot') return {y:p.y, x:p.x};
+  const o = state.origin || [p.y, p.x];
+  return ins.sort((a, b) => dist(o, [a.y, a.x]) - dist(o, [b.y, b.x]))[0];
+}
+const entLabel = p => roadName(p.entRoad || '') || targetOf(p).a || ''; // OSRM road name, else the street in the entrance record
+async function entRoad(p) { // name of the road the entrance is on
+  if (p.entRoad != null || !p.ent) return;
+  const t = targetOf(p); p.entRoad = '';
+  try { const j = await osrm('car', `nearest/v1/driving/${t.x},${t.y}?number=1`, 5000); p.entRoad = j.waypoints?.[0]?.name || ''; } catch (e) {}
+  if (state.results[state.sel]?.p === p) renderResults();
+}
+const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${targetOf(p).y},${targetOf(p).x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}&hl=${T.gm}`;
 function renderResults() {
   const cat = state.cat, col = CAT[cat].color, body = $('#body');
   resLayer.clearLayers();
@@ -1237,7 +1280,8 @@ function renderResults() {
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   bindGov();
   $('#sayBtn').onclick = speakResult;
-  $('#navGo').onclick = () => startNav({y:p.y, x:p.x, n:nameOf(p)});
+  $('#navGo').onclick = () => { const t = targetOf(p); startNav({y:t.y, x:t.x, n:nameOf(p), park:p.c === 'park' ? p : null}); };
+  if (p.c === 'park') entRoad(p);
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
   body.querySelectorAll('#fuelType button').forEach(b => b.onclick = () => {
     state.fuelType = b.dataset.k;
@@ -1480,7 +1524,7 @@ async function buildNav(from, dest) {
 async function startNav(dest) {
   if (!state.gps && !NAV.simOk) { toast(T.navNeedGps, 5000); speak(T.navNeedGps); return; }
   const from = state.gps || state.origin;
-  try { Object.assign(NAV, {on:true, dest, route:await buildNav(from, dest), lastWarn:0, limit:50, arrived:false}); }
+  try { Object.assign(NAV, {on:true, dest, route:await buildNav(from, dest), lastWarn:0, limit:50, arrived:false, entSaid:false}); }
   catch (e) { NAV.on = false; toast(T.navReroute); return; }
   document.body.classList.add('navOn'); $('#navUI').hidden = false; $('#navEnd').textContent = T.navEnd;
   map.removeLayer(nsrLayer); map.removeLayer(meterLayer); map.removeLayer(catLayer);
@@ -1543,7 +1587,7 @@ async function navFix(c) {
   const far = (kmh || 0) > 60 ? 1000 : 500;
   // each turn gets at most three prompts: early (with lane advice), ~200 m, and at the turn.
   // A prompt only fires if the previous one was more than 150 m earlier, so nothing repeats.
-  if (next.key !== 'straight') {
+  if (next.key !== 'straight' && next.key !== 'arrive') { // arrival has its own message
     const end = T.en ? '. ' : '。', laneTxt = adv ? T.lane(adv.side, adv.n) + end : '';
     const ahead = step => T.inDist((T.sayDist || T.fmtDist)(Math.round(dNext / step) * step)) + stepText(next) + end + laneTxt;
     const stage = dNext <= 60 ? 'now' : dNext <= 250 ? 'near' : dNext <= far ? 'far' : null;
@@ -1566,7 +1610,12 @@ async function navFix(c) {
   const left = R.dur * remain / Math.max(1, R.total);
   const eta = new Date(now + left * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'});
   $('#navRemain').textContent = T.navRemain(T.fmtMin(left), T.fmtDist(remain), eta);
-  if (remain < 30 && !NAV.arrived) { NAV.arrived = true; speak(T.navArrive); navAlert('🏁 ' + T.navArrive); setTimeout(endNav, 6000); }
+  const pk = NAV.dest.park;
+  if (pk && remain < 300 && remain > 60 && !NAV.entSaid) { NAV.entSaid = true; speak(T.entSoon((lang.startsWith('zh') ? R.steps.filter(st => st.road).slice(-1)[0]?.road : '') || entLabel(pk))); }
+  if (remain < 30 && !NAV.arrived) {
+    NAV.arrived = true; const msg = pk ? T.entArrive(pk.hgt) : T.navArrive;
+    speak(msg); navAlert('🏁 ' + msg); setTimeout(endNav, 6000);
+  }
 }
 let navAlertT;
 function navAlert(t) { const a = $('#navAlert'); a.textContent = t; a.hidden = false; clearTimeout(navAlertT); navAlertT = setTimeout(() => a.hidden = true, 6000); }
