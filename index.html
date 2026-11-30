@@ -209,6 +209,7 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    lights:'個燈位（約）', sayLights:n => `沿途大約有${n}個燈位。`,
     passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收費：未有公開資料', feeUnknownShort:'收費未知',
     evPark:'泊車收費', evParkNone:'泊車收費：未有資料', evParkNote:'充電費以外，泊車費可能另計，以現場為準', payLbl:'付款：',
@@ -268,6 +269,7 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    lights:'个红绿灯（约）', sayLights:n => `沿途大约有${n}个红绿灯。`,
     passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收费：暂无公开资料', feeUnknownShort:'收费未知',
     evPark:'停车收费', evParkNone:'停车收费：暂无资料', evParkNote:'充电费以外，停车费可能另计，以现场为准', payLbl:'付款：',
@@ -327,6 +329,7 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    lights:'traffic lights (approx.)', sayLights:n => `About ${n} traffic lights on the way.`,
     passNames:{day:'Day park', night:'Night park', month:'Monthly', quarter:'Quarterly'},
     feeUnknown:'💲 Charges: not published', feeUnknownShort:'charges unknown',
     evPark:'Parking charge', evParkNone:'Parking charge: no data', evParkNote:'Parking may be charged on top of charging, check on site', payLbl:'Pay by: ',
@@ -387,6 +390,7 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    lights:'semáforos (aprox.)', sayLights:n => `Unos ${n} semáforos en el camino.`,
     passNames:{day:'Día', night:'Noche', month:'Mensual', quarter:'Trimestral'},
     feeUnknown:'💲 Tarifas: no publicadas', feeUnknownShort:'tarifa desconocida',
     evPark:'Tarifa de parking', evParkNone:'Tarifa de parking: sin datos', evParkNote:'El parking puede cobrarse aparte de la carga; consúltalo allí', payLbl:'Pago: ',
@@ -447,6 +451,7 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    lights:'ट्रैफ़िक लाइट (लगभग)', sayLights:n => `रास्ते में लगभग ${n} ट्रैफ़िक लाइट।`,
     passNames:{day:'दिन भर', night:'रात भर', month:'मासिक', quarter:'तिमाही'},
     feeUnknown:'💲 शुल्क: प्रकाशित नहीं', feeUnknownShort:'शुल्क अज्ञात',
     evPark:'पार्किंग शुल्क', evParkNone:'पार्किंग शुल्क: जानकारी नहीं', evParkNote:'चार्जिंग के अलावा पार्किंग शुल्क अलग लग सकता है, मौके पर देखें', payLbl:'भुगतान: ',
@@ -725,6 +730,19 @@ function feeNow(p, when = new Date()) {
   const hit = p.hr.find(h => h.e > h.s ? t >= h.s && t < h.e : t >= h.s || t < h.e);
   return (hit || p.hr[0]).p;
 }
+let SIGNALS = null;
+const loadSignals = () => SIGNALS ??= getJSON('data/signals.json', 20000).catch(() => []);
+async function countLights(pts) { // junctions within 30 m of the route
+  const sig = await loadSignals(); if (!sig.length || pts.length < 2) return null;
+  let s = 90, n = -90, w = 180, e = -180;
+  for (const [la, lo] of pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+  const pad = 0.0004; let c = 0;
+  for (const q of sig) {
+    if (q[0] < s - pad || q[0] > n + pad || q[1] < w - pad || q[1] > e + pad) continue;
+    for (let i = 0; i < pts.length - 1; i++) if (segDist(q, pts[i], pts[i + 1]) < 30) { c++; break; }
+  }
+  return c;
+}
 function segDist(q, a, b) { // metres from point q to segment ab (local flat approximation)
   const k = Math.cos(q[0] * Math.PI / 180), X = p => [(p[1] - q[1]) * 111320 * k, (p[0] - q[0]) * 111320];
   const [ax, ay] = X(a), [bx, by] = X(b), dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
@@ -963,6 +981,8 @@ async function select(i, {fit = true} = {}) {
     r.t = rt.duration; r.rd = rt.distance;
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
     r.tolls = state.mode === 'car' ? routeTolls(pts, rt.duration) : [];
+    r.lights = state.mode === 'car' ? await countLights(pts) : null;
+    if (id !== routeId) return;
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) {
@@ -1064,6 +1084,7 @@ function renderResults() {
       <div class="stats">
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${state.mode === 'foot' ? T.walk : T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
+        ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
       ${tollHtml(r.tolls)}
       ${r.wt != null ? `<div class="facts"><span class="fact good">🚶 ${esc(T.walkTo(T.fmtMin(r.wt)))}</span>${r.t != null ? `<span class="fact">⏱ ${esc(T.doorTotal(T.fmtMin(r.t + r.wt)))}</span>` : ''}</div>` : ''}
@@ -1205,7 +1226,7 @@ async function setDest(d, {speak:say = false} = {}) {
     const j = await osrm('car', `route/v1/driving/${o[1]},${o[0]};${d.x},${d.y}?overview=full&geometries=geojson`);
     const rt = j.routes[0];
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-    destRoute = {t:rt.duration, rd:rt.distance, pts, tolls:routeTolls(pts, rt.duration)};
+    destRoute = {t:rt.duration, rd:rt.distance, pts, tolls:routeTolls(pts, rt.duration), lights:await countLights(pts)};
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
@@ -1224,7 +1245,7 @@ function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
-  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -1240,6 +1261,7 @@ function renderDest() {
       <div class="stats">
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
+        ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
       ${costHtml()}
       <div class="actions">
@@ -1296,6 +1318,7 @@ function speakResult() {
   const offs = p.c === 'offer' ? [p] : (p.offers || []);
   if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
   extra += ' ' + sayTolls(r.tolls);
+  if (r.lights) extra += ' ' + T.sayLights(r.lights);
   const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
   speak(T.say(T.catLong[state.cat], nameOf(p), state.mode, t, (T.sayDist || T.fmtDist)(d), extra));
 }

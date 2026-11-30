@@ -21,6 +21,10 @@
 - 充電站：環保署即時數據（`functions/api/ev.js` 經 Cloudflare 轉發，每分鐘更新）：每種充電器功率、數量、即時空位、每度／每小時收費、佔用費、營運商。
 - 油費：按消委會牌價同用戶設定嘅油耗（預設每公升 10 公里）估算。
 
+## 燈位
+
+`data/signals.json`：運輸署交通輔助設施圖則嘅交通燈位置，40 米內嘅車輛燈頭合併做一個路口（約 1,900 個）。路線 30 米內嘅路口計做一個燈位，天橋經過路口上面都會計入，所以係大約數。更新：`python tools/build_signals.py data`（幾個月一次就夠）。
+
 ## 油價
 
 `data/oilprice.json` 由 GitHub Actions（`.github/workflows/oilprice.yml`）每日 06:15 同 12:15 自動由消委會更新。手動更新：`python tools/update_oilprice.py data`。
