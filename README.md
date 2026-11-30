@@ -45,3 +45,14 @@
 - `sponsor: true` 會顯示「贊助」標籤（付費刊登一定要設為 true）。贊助唔會改變「最近」嘅排序。
 - 過咗 `until` 日期會自動唔再顯示。
 - 優惠會自動連結到 80 米內嘅停車場／油站，喺嗰度顯示 🎁。
+
+## 廣告（Google AdSense）
+
+1. 用自己嘅域名（AdSense 唔接受 `pages.dev`），喺 Cloudflare Pages 加 Custom domain。
+2. 喺 https://adsense.google.com 用你自己嘅 Google 帳戶申請，填網站域名。
+3. 批咗之後：
+   - `index.html` 入面 `const ADSENSE = {client:'', slot:''}` 填上 `ca-pub-…` 同廣告單元編號。
+   - 將 `ads.txt.example` 改名做 `ads.txt`，換上你嘅 `pub-…` 編號。
+4. 冇填編號之前，網頁完全唔會載入任何廣告程式。
+
+`guide.html`（油價、隧道費、停車場時租表）由 `tools/build_guide.py` 每日自動產生。

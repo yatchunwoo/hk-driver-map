@@ -75,6 +75,7 @@
   #q.origin{outline:3px solid var(--brand);outline-offset:1px}
   .chip{padding:8px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}
   .flag{font-size:26px;line-height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  #adSlot{flex:none;max-height:110px;overflow:hidden;border-top:1px solid var(--line);padding-top:4px}
   #body{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
   .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
   #heard{font-size:13px;background:var(--soft);border-radius:10px;padding:6px 10px}
@@ -162,6 +163,7 @@
   <div class="key" data-t="kNote"></div>
   <h3 data-t="kmL"></h3>
   <input type="number" id="optKmL" min="3" max="40" step="0.5" inputmode="decimal" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
+  <a href="guide.html" style="font-size:13px;color:var(--brand)" data-t="guide"></a>
   <a href="privacy.html" style="font-size:13px;color:var(--brand)" data-t="privacy"></a>
 </div>
 
@@ -179,6 +181,7 @@
   </div>
   <div id="heard" hidden></div>
   <div id="body"><p class="hint" id="intro"></p></div>
+  <div id="adSlot" hidden><div class="src" data-t="adLabel"></div></div>
 </section>
 
 <script>
@@ -198,7 +201,7 @@ const I18N = {
     sayBest:(c, n) => `${c}最近係${n}。`,
     searchPh:'打你想去嘅地方，例如：海港城', searchBtn:'搜尋', noPlace:'搵唔到呢個地方，試吓打大廈名或者街名。', searchingPlace:'搵緊…',
     nearDest:'目的地附近搵：', setStart:'由呢度出發', fromDest:d => `離目的地 ${d}`,
-    sayDest:(n, t, d) => `去${n}${t ? `，車程大約${t}` : ''}，${d}。`, privacy:'私隱政策',
+    sayDest:(n, t, d) => `去${n}${t ? `，車程大約${t}` : ''}，${d}。`, privacy:'私隱政策', guide:'油價、隧道費、泊車收費表', adLabel:'廣告',
     fuelTypes:{std:'無鉛', prem:'特級', diesel:'柴油'}, priceToday:'今日牌價', perL:'/公升', sortNear:'最近', sortCheap:'最平',
     samePrice:'今日各油公司牌價一樣；實際價錢要睇會員同信用卡優惠。', priceSrc:d => `油價：消委會（${d}）`,
     sponsor:'贊助', until:d => `至 ${d}`, noOffers:'附近暫時未有登記嘅優惠。知道邊度有泊車或商場優惠？歡迎報料。',
@@ -246,7 +249,7 @@ const I18N = {
     sayBest:(c, n) => `${c}最近是${n}。`,
     searchPh:'输入你想去的地方，例如：海港城', searchBtn:'搜索', noPlace:'找不到这个地方，试试输入大厦名或街道名。', searchingPlace:'正在找…',
     nearDest:'目的地附近找：', setStart:'从这里出发', fromDest:d => `离目的地 ${d}`,
-    sayDest:(n, t, d) => `去${n}${t ? `，车程大约${t}` : ''}，${d}。`, privacy:'隐私政策',
+    sayDest:(n, t, d) => `去${n}${t ? `，车程大约${t}` : ''}，${d}。`, privacy:'隐私政策', guide:'油价、隧道费、停车收费表', adLabel:'广告',
     fuelTypes:{std:'无铅', prem:'特级', diesel:'柴油'}, priceToday:'今日牌价', perL:'/升', sortNear:'最近', sortCheap:'最便宜',
     samePrice:'今天各油公司牌价相同；实际价格要看会员和信用卡优惠。', priceSrc:d => `油价：消委会（${d}）`,
     sponsor:'赞助', until:d => `至 ${d}`, noOffers:'附近暂时没有登记的优惠。知道哪里有停车或商场优惠？欢迎报料。',
@@ -294,7 +297,7 @@ const I18N = {
     sayBest:(c, n) => `Nearest ${c}: ${n}.`,
     searchPh:'Where to? e.g. Harbour City', searchBtn:'Search', noPlace:'Could not find that place. Try a building or street name.', searchingPlace:'Searching…',
     nearDest:'Near your destination:', setStart:'Start from here', fromDest:d => `${d} from destination`,
-    sayDest:(n, t, d) => `To ${n}: ${t ? `about ${t} by car, ` : ''}${d}.`, privacy:'Privacy policy',
+    sayDest:(n, t, d) => `To ${n}: ${t ? `about ${t} by car, ` : ''}${d}.`, privacy:'Privacy policy', guide:'Fuel, toll and parking prices', adLabel:'Ad',
     fuelTypes:{std:'Standard', prem:'Premium', diesel:'Diesel'}, priceToday:'Pump price today', perL:'/L', sortNear:'Nearest', sortCheap:'Cheapest',
     samePrice:'All oil companies list the same price today. What you actually pay depends on member and credit card discounts.', priceSrc:d => `Prices: Consumer Council (${d})`,
     sponsor:'Sponsored', until:d => `until ${d}`, noOffers:'No deals listed nearby yet. Know a parking or mall deal? Tell us.',
@@ -343,7 +346,7 @@ const I18N = {
     sayBest:(c, n) => `${c} más cercano: ${n}.`,
     searchPh:'¿Adónde vas? p. ej. Harbour City', searchBtn:'Buscar', noPlace:'No encontramos ese lugar. Prueba con un edificio o una calle.', searchingPlace:'Buscando…',
     nearDest:'Cerca de tu destino:', setStart:'Salir desde aquí', fromDest:d => `a ${d} del destino`,
-    sayDest:(n, t, d) => `A ${n}: ${t ? `unos ${t} en coche, ` : ''}${d}.`, privacy:'Política de privacidad',
+    sayDest:(n, t, d) => `A ${n}: ${t ? `unos ${t} en coche, ` : ''}${d}.`, privacy:'Política de privacidad', guide:'Precios de combustible, peajes y parking', adLabel:'Anuncio',
     fuelTypes:{std:'Normal', prem:'Súper', diesel:'Diésel'}, priceToday:'Precio de hoy', perL:'/L', sortNear:'Más cerca', sortCheap:'Más barata',
     samePrice:'Hoy todas las petroleras tienen el mismo precio. Lo que pagas depende de los descuentos de socio y de tarjeta.', priceSrc:d => `Precios: Consumer Council (${d})`,
     sponsor:'Patrocinado', until:d => `hasta ${d}`, noOffers:'Aún no hay ofertas registradas cerca. ¿Conoces una oferta de parking o de centro comercial? Avísanos.',
@@ -392,7 +395,7 @@ const I18N = {
     sayBest:(c, n) => `सबसे नज़दीकी ${c}: ${n}.`,
     searchPh:'कहाँ जाना है? जैसे Harbour City', searchBtn:'खोजें', noPlace:'यह जगह नहीं मिली। इमारत या सड़क का नाम लिखें।', searchingPlace:'ढूंढ रहे हैं…',
     nearDest:'मंज़िल के पास ढूंढें:', setStart:'यहाँ से शुरू करें', fromDest:d => `मंज़िल से ${d}`,
-    sayDest:(n, t, d) => `${n} तक: ${t ? `गाड़ी से लगभग ${t}, ` : ''}${d}.`, privacy:'गोपनीयता नीति',
+    sayDest:(n, t, d) => `${n} तक: ${t ? `गाड़ी से लगभग ${t}, ` : ''}${d}.`, privacy:'गोपनीयता नीति', guide:'ईंधन, टोल और पार्किंग के दाम', adLabel:'विज्ञापन',
     fuelTypes:{std:'स्टैंडर्ड', prem:'प्रीमियम', diesel:'डीज़ल'}, priceToday:'आज का दाम', perL:'/लीटर', sortNear:'सबसे पास', sortCheap:'सबसे सस्ता',
     samePrice:'आज सभी तेल कंपनियों का दाम एक जैसा है। असली कीमत मेंबरशिप और क्रेडिट कार्ड छूट पर निर्भर है।', priceSrc:d => `दाम: Consumer Council (${d})`,
     sponsor:'प्रायोजित', until:d => `${d} तक`, noOffers:'आसपास अभी कोई ऑफ़र दर्ज नहीं है। पार्किंग या मॉल का कोई ऑफ़र पता है? हमें बताएं।',
@@ -456,6 +459,24 @@ const CMD = {
   walk: ['行路','步行','走路','walk','a pie','caminando','पैदल'],
   drive:['揸車','開車','开车','駕車','驾车','drive','by car','en coche','conducir','गाड़ी'],
 };
+
+// ===================== Ads (Google AdSense) =====================
+// After AdSense approves the site, fill in the two values from AdSense > Ads > By ad unit,
+// e.g. client:'ca-pub-1234567890123456', slot:'1234567890'. Empty = no ads are loaded at all.
+const ADSENSE = {client:'', slot:''};
+function loadAds() {
+  if (!ADSENSE.client || !ADSENSE.slot) return;
+  const sc = document.createElement('script');
+  sc.async = true; sc.crossOrigin = 'anonymous';
+  sc.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`;
+  document.head.appendChild(sc);
+  const ins = document.createElement('ins');
+  ins.className = 'adsbygoogle'; ins.style.display = 'block';
+  ins.dataset.adClient = ADSENSE.client; ins.dataset.adSlot = ADSENSE.slot;
+  ins.dataset.adFormat = 'horizontal'; ins.dataset.fullWidthResponsive = 'true';
+  const box = document.getElementById('adSlot'); box.appendChild(ins); box.hidden = false;
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+}
 
 // ===================== Config =====================
 const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, lpg:{color:'#9a3412', mode:'car'}, offer:{color:'#db2777', mode:'car'}};
@@ -1218,6 +1239,7 @@ $('#optMeter').onchange = e => { showMeter = e.target.checked; redrawRoadData();
 // ===================== Start =====================
 applyLang();
 startGps();
+loadAds();
 </script>
 </body>
 </html>
