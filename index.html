@@ -141,6 +141,13 @@
   .fact.offer{background:#fce7f3;color:#831843}.fact.sponsor{background:#fef3c7;color:#78350f;font-weight:700}
   .row2{display:flex;gap:8px;flex-wrap:wrap}.row2 .seg{flex:1 1 auto}
   .btn.ghost{background:var(--soft);color:var(--ink);font-size:14px;min-height:40px;padding:8px}
+  .mk{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;line-height:1;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .mk.park{background:#1d4ed8;border-radius:7px}              /* car park: blue square, P */
+  .mk.ev{background:#16a34a;border-radius:50%;font-size:15px}  /* charging: green circle, ⚡ */
+  .mk.fuel{background:#c2410c;border-radius:50%;font-size:14px}
+  .mk.wc{background:#7c3aed;border-radius:50%;font-size:14px}
+  .mk.lpg{background:#9a3412;border-radius:50%;font-size:14px}
+  .mk.offer{background:#db2777;border-radius:50%;font-size:14px}
   .govpin{display:flex;align-items:center;justify-content:center;gap:1px;height:26px;padding:0 6px;border-radius:13px;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);white-space:nowrap}
   .gift{font-size:20px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .actions{display:flex;gap:8px}
@@ -218,7 +225,8 @@
   <div class="key"><i style="border-top:5px solid #f59e0b"></i><span data-t="k2"></span></div>
   <div class="key"><i style="border-top:4px dashed #f59e0b"></i><span data-t="k3"></span></div>
   <div class="key"><i style="border-top:3px dotted #6b7280"></i><span data-t="k4"></span></div>
-  <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px;flex:none"></span><span data-t="k5"></span></div>
+  <div class="key"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#1e293b;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;margin:0 5px;flex:none"></span><span data-t="k5"></span></div>
+  <div class="key"><span class="mk park" style="width:20px;height:20px;font-size:12px;margin:0 2px">P</span><span data-cat="park"></span>　<span class="mk ev" style="width:20px;height:20px;font-size:11px;margin:0 2px">⚡</span><span data-cat="ev"></span></div>
   <div class="key" data-t="kNote"></div>
   <h3 data-t="vehLbl"></h3>
   <select id="optVeh" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)"></select>
@@ -1201,13 +1209,24 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
   await select(0, {fit:!quiet});
   if (speak) speakResult();
 }
+// Each type has its own shape, colour and symbol. Big icons are drawn for what is on screen
+// (up to 300); further out, small dots keep the map fast.
+const MK = {park:['P', 'park'], ev:['⚡', 'ev'], fuel:['⛽', 'fuel'], wc:['🚻', 'wc'], lpg:['🔥', 'lpg'], offer:['🎁', 'offer']};
+let drawnCat = null;
 function drawCategory(cat) {
-  catLayer.clearLayers();
-  for (const p of POIS) if (p.c === cat)
-    (p.gov // government car parks: big labelled marker
-      ? L.marker([p.y, p.x], {icon:L.divIcon({className:'', html:`<div class="govpin">🏛️P</div>`, iconSize:[40,26]}), zIndexOffset:500})
-      : L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.85})).on('click', () => pickPlace(p)).addTo(catLayer);
+  drawnCat = cat; catLayer.clearLayers();
+  const b = map.getBounds().pad(0.2), inView = [], rest = [];
+  for (const p of POIS) if (p.c === cat) (b.contains([p.y, p.x]) ? inView : rest).push(p);
+  const big = map.getZoom() >= 13 && inView.length <= 300;
+  for (const p of rest.concat(big ? [] : inView))
+    L.circleMarker([p.y, p.x], {radius:6, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.9}).on('click', () => pickPlace(p)).addTo(catLayer);
+  if (big) for (const p of inView) {
+    const [sym, cls] = MK[cat] || ['•', ''];
+    const html = p.gov ? '<div class="govpin">🏛️P</div>' : `<div class="mk ${cls}">${sym}</div>`;
+    L.marker([p.y, p.x], {icon:L.divIcon({className:'', html, iconSize:p.gov ? [40,26] : [28,28]}), zIndexOffset:p.gov ? 500 : 400}).on('click', () => pickPlace(p)).addTo(catLayer);
+  }
 }
+map.on('moveend', () => { if (drawnCat && !NAV.on && state.cat === drawnCat) drawCategory(drawnCat); });
 function pickPlace(p) {
   state.results = [{p, d:dist(state.origin, [p.y, p.x])}, ...state.results.filter(r => r.p !== p)].slice(0, 6);
   select(0);
@@ -1978,7 +1997,7 @@ async function drawRoadData() {
       const d = parkDesc[di] || [];
       const vt = d[2] || '';
       if (state.vehicle === 'moto' ? vt !== 'Motor Cycles' : state.vehicle === 'goods' ? !/Goods|Any/.test(vt) : !/Any|Others|^$/.test(vt)) continue;
-      L.circleMarker([la, lo], {radius:7, color:'#fff', weight:2, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
+      L.circleMarker([la, lo], {radius:8, color:'#fff', weight:2, fillColor:'#1e293b', fillOpacity:1, bubblingMouseEvents:false})
         .bindPopup(() => `<b>🅿 ${esc(d[0])} · ${d[1] === 'M' ? T.mMeter + ' ' : ''}${T.mRoadside}</b><br>${T.mVeh}: ${esc(d[2])}`
           + (d[3] ? `<br>${T.mMax}: ${esc(d[3])}` : '') + (d[4] ? `<br>${T.mHours}: ${esc(d[4])}` : '') + (d[5] ? `<br>${esc(d[5])}` : '')
           + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&hl=${T.gm}" target="_blank" rel="noopener">${T.mNav}</a>`)
