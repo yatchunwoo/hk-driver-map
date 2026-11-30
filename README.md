@@ -6,7 +6,9 @@
 
 資料來源（香港政府開放數據）：地政總署 iGeoCom 及地圖 API、運輸署道路網絡及停車場空位 API、環境保護署電動車充電站、食物環境衞生署設施位置。路線由 OpenStreetMap（FOSSGIS OSRM）提供。
 
-更新資料：下載最新政府資料後執行 `tools/build_pois.py` 及 `tools/build_data.py`（用法見檔案開頭）。
+更新資料：下載最新政府資料後執行 `tools/build_pois.py`、`tools/build_data.py` 及 `tools/build_places.py`（用法見檔案開頭）。
+
+搜尋地點：地標來自地政總署 iGeoCom（`data/places.json`），地址來自政府資訊科技總監辦公室「地址查詢服務」（als.gov.hk，即時查詢）。
 
 ## 油價
 
