@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>香港車主地圖</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  /* Layout: full-screen government map, a bottom sheet on phones / side panel on desktop. */
+  :root{
+    --ink:#14232a; --muted:#5d6b72; --line:#dfe5e7; --panel:#ffffff; --soft:#f2f5f5;
+    --brand:#0f3d3e; --brand-ink:#ffffff; --accent:#f2b705;
+    --fuel:#c2410c; --lpg:#9a3412; --ev:#15803d; --park:#1d4ed8; --wc:#7c3aed;
+    --ok:#15803d; --no:#b91c1c;
+    --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+    --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--panel);-webkit-tap-highlight-color:transparent}
+  #map{position:fixed;inset:0;z-index:0;background:#e9eef0}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* Top bar */
+  #top{position:fixed;z-index:500;top:calc(var(--safe-t) + 10px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;pointer-events:none}
+  #top > *{pointer-events:auto}
+  [hidden]{display:none!important}
+  .pill{background:var(--panel);border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:14px;min-height:44px}
+  #origin{flex:1;min-width:0;text-align:left}
+  #origin .lbl{color:var(--muted);font-size:12px}
+  #origin .val{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .round{width:44px;height:44px;border-radius:50%;justify-content:center;padding:0;font-size:19px}
+
+  /* Layers panel */
+  #layers{position:fixed;z-index:600;top:calc(var(--safe-t) + 62px);right:max(10px,env(safe-area-inset-right,0px));background:var(--panel);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:12px 14px;width:250px;font-size:14px;display:flex;flex-direction:column;gap:10px}
+  #layers h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+  #layers label{display:flex;align-items:center;gap:8px}
+  #layers input{width:18px;height:18px;accent-color:var(--brand)}
+  .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+  .seg button{flex:1;padding:6px 4px;border-radius:8px;font-size:13px}
+  .seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:700}
+  .key{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .key i{display:inline-block;width:24px;height:0}
+
+  /* Sheet */
+  #sheet{position:fixed;z-index:500;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);
+    padding:8px max(14px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 12px) max(14px,env(safe-area-inset-left,0px));max-height:48dvh;display:flex;flex-direction:column;gap:10px}
+  #grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line)}
+  #cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .cat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:600;min-height:54px}
+  .cat .em{font-size:20px;line-height:1}
+  .cat[aria-pressed="true"]{background:var(--c);color:#fff}
+  #body{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+
+  .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .card .head{display:flex;gap:10px;align-items:flex-start}
+  .badge{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .card h2{margin:0;font-size:17px;line-height:1.3}
+  .card .addr{font-size:13px;color:var(--muted);margin-top:2px}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .stat b{font-size:20px}
+  .stat span{font-size:12px;color:var(--muted);margin-left:2px}
+  .facts{display:flex;flex-wrap:wrap;gap:6px}
+  .fact{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--soft)}
+  .fact.good{background:#dcfce7;color:#14532d}.fact.bad{background:#fee2e2;color:#7f1d1d}
+  .actions{display:flex;gap:8px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;min-height:46px}
+  .btn.primary{background:var(--brand);color:var(--brand-ink)}
+  .btn.ghost{background:var(--soft);color:var(--ink)}
+  .modes{display:flex;gap:6px}
+  .src{font-size:11px;color:var(--muted)}
+
+  #others{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  #others li button{width:100%;display:flex;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);text-align:left}
+  #others .nm{font-weight:600;font-size:14px}
+  #others .mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  #others .small{width:24px;height:24px;font-size:12px}
+
+  .toast{position:fixed;z-index:700;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 66px);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+
+  .me{width:18px;height:18px;border-radius:50%;background:#1d72f3;border:3px solid #fff;box-shadow:0 0 0 7px rgba(29,114,243,.22)}
+  .pinA{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .num{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);font-size:13px}
+  .num.sel{width:38px;height:38px;font-size:16px;border-width:3px}
+  .leaflet-popup-content{font-family:var(--font);font-size:13px;line-height:1.5}
+  .rule-ok{color:var(--ok);font-weight:700}.rule-no{color:var(--no);font-weight:700}
+  .leaflet-control-zoom{display:none}
+
+  @media (min-width:800px){
+    #sheet{left:max(12px,env(safe-area-inset-left,0px));right:auto;top:calc(var(--safe-t) + 66px);bottom:12px;width:380px;max-height:none;border-radius:18px;padding-bottom:14px}
+    #grab{display:none}
+    #top{right:auto;width:380px}
+    #layers{right:auto;left:400px;top:calc(var(--safe-t) + 66px)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="香港地圖"></div>
+
+<div id="top">
+  <button class="pill" id="origin" aria-label="出發地">
+    <span style="font-size:18px">📍</span>
+    <span style="min-width:0"><div class="lbl">出發地</div><div class="val" id="originVal">正在取得你的位置…</div></span>
+  </button>
+  <button class="pill round" id="btnLocate" aria-label="用我的位置" title="用我的位置">🎯</button>
+  <button class="pill round" id="btnLayers" aria-label="地圖圖層" title="地圖圖層" aria-expanded="false">🗺️</button>
+</div>
+
+<div id="layers" hidden>
+  <h3>底圖</h3>
+  <div class="seg" id="baseSeg">
+    <button data-b="gov" aria-pressed="true">地圖</button>
+    <button data-b="img" aria-pressed="false">衛星</button>
+  </div>
+  <h3>路面資料（放大地圖時顯示）</h3>
+  <label><input type="checkbox" id="optNsr" checked> 上落客貨限制（黃線）</label>
+  <label><input type="checkbox" id="optMeter" checked> 路邊咪錶位</label>
+  <div class="key"><i style="border-top:6px solid #dc2626"></i>全日不准停車（雙黃線）</div>
+  <div class="key"><i style="border-top:5px solid #f59e0b"></i>限時・現在生效（單黃線）</div>
+  <div class="key"><i style="border-top:4px dashed #f59e0b"></i>限時・現在不生效</div>
+  <div class="key"><i style="border-top:3px dotted #6b7280"></i>只限的士／小巴／貨車</div>
+  <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px"></span>路邊咪錶位</div>
+  <div class="key">點路邊黃線看規則。一切以現場路牌為準。</div>
+</div>
+
+<section id="sheet" aria-label="搜尋結果">
+  <div id="grab"></div>
+  <div id="cats" role="group" aria-label="找最近的">
+    <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span>油站</button>
+    <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span>充電</button>
+    <button class="cat" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span>停車場</button>
+    <button class="cat" data-c="wc" style="--c:var(--wc)" aria-pressed="false"><span class="em">🚻</span>廁所</button>
+    <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span>石油氣</button>
+  </div>
+  <div id="body">
+    <p class="hint" id="intro">揀一樣，即刻幫你搵最近嗰個，並畫出由出發地過去的路線。想由其他地方出發，可以按上面「出發地」再喺地圖上點一下。</p>
+  </div>
+</section>
+
+<script>
+// ===================== Config =====================
+const CAT = {
+  fuel:{label:'油站',   em:'⛽', color:'#c2410c', mode:'car'},
+  ev:  {label:'充電站', em:'🔌', color:'#15803d', mode:'car'},
+  park:{label:'停車場', em:'🅿️', color:'#1d4ed8', mode:'car'},
+  wc:  {label:'廁所',   em:'🚻', color:'#7c3aed', mode:'foot'},
+  lpg: {label:'石油氣站', em:'🔥', color:'#9a3412', mode:'car'},
+};
+const ROUTER = {car:'https://routing.openstreetmap.de/routed-car', foot:'https://routing.openstreetmap.de/routed-foot'};
+const DEFAULT_POS = [22.2819, 114.1582]; // Central, used until GPS answers
+
+// ===================== Map =====================
+const map = L.map('map', {preferCanvas:true, renderer:L.canvas({tolerance:8}), maxZoom:20, zoomControl:false, attributionControl:true})
+  .setView(DEFAULT_POS, 16);
+const G = 'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz';
+const govAttr = '© 地政總署 · 資料：運輸署、環保署、食環署';
+const bases = {
+  gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:govAttr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:20})]),
+  img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:govAttr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:19})]),
+};
+let base = bases.gov.addTo(map);
+const catLayer = L.layerGroup().addTo(map);     // all places of the chosen type (small dots)
+const resLayer = L.layerGroup().addTo(map);     // numbered nearest results
+const routeLayer = L.layerGroup().addTo(map);
+
+// ===================== Helpers =====================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dist(a, b) {
+  const r = x => x*Math.PI/180, dLat = r(b[0]-a[0]), dLng = r(b[1]-a[1]);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLng/2)**2;
+  return 2*6371000*Math.asin(Math.sqrt(h));
+}
+const fmtD = m => m < 1000 ? Math.round(m/10)*10 + ' 米' : (m/1000).toFixed(m < 10000 ? 1 : 0) + ' 公里';
+const fmtT = s => s < 60 ? '1 分鐘' : s < 3600 ? Math.round(s/60) + ' 分鐘' : Math.floor(s/3600) + ' 小時 ' + Math.round(s%3600/60) + ' 分';
+let toastTimer;
+function toast(msg, ms = 3000) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
+}
+async function getJSON(url, ms = 12000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, {signal:c.signal}); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+
+// ===================== Location =====================
+const state = {gps:null, origin:null, originSrc:'none', picking:false, cat:null, results:[], sel:0, mode:'car', follow:true};
+let meMarker = null, accCircle = null, originMarker = null;
+
+function setOrigin(latlng, src) {
+  state.origin = latlng; state.originSrc = src;
+  $('#originVal').textContent = src === 'gps' ? '我的位置' : src === 'pick' ? '地圖上揀的位置' : '中環（未有定位）';
+  if (src === 'gps') { if (originMarker) { map.removeLayer(originMarker); originMarker = null; } }
+  else {
+    if (!originMarker) originMarker = L.marker(latlng, {icon:L.divIcon({className:'', html:'<div class="pinA"></div>', iconSize:[22,22], iconAnchor:[11,24]}), zIndexOffset:900}).addTo(map);
+    originMarker.setLatLng(latlng);
+  }
+}
+function onGps(p) {
+  const ll = [p.coords.latitude, p.coords.longitude], first = !state.gps;
+  state.gps = ll;
+  if (!meMarker) {
+    accCircle = L.circle(ll, {radius:p.coords.accuracy, color:'#1d72f3', weight:1, fillOpacity:.08, interactive:false}).addTo(map);
+    meMarker = L.marker(ll, {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[18,18]}), zIndexOffset:1000, interactive:false}).addTo(map);
+  } else { meMarker.setLatLng(ll); accCircle.setLatLng(ll).setRadius(p.coords.accuracy); }
+  if (state.originSrc === 'gps' || state.originSrc === 'none') {
+    const moved = state.origin ? dist(state.origin, ll) : Infinity;
+    setOrigin(ll, 'gps');
+    if (first) { map.setView(ll, 16); if (state.cat) findNearest(state.cat); }
+    else if (state.cat && moved > 300) findNearest(state.cat, {quiet:true}); // re-check as you drive
+  }
+}
+function onGpsErr(e) {
+  if (!state.gps) {
+    setOrigin(DEFAULT_POS, 'none');
+    toast(e.code === 1 ? '未允許定位。請在瀏覽器設定允許位置，或按「出發地」喺地圖揀。' : '暫時取唔到位置，先用中環；可按「出發地」喺地圖揀。', 5000);
+  }
+}
+function startGps() {
+  if (!navigator.geolocation) return onGpsErr({code:0});
+  navigator.geolocation.watchPosition(onGps, onGpsErr, {enableHighAccuracy:true, maximumAge:10000, timeout:15000});
+}
+$('#btnLocate').onclick = () => {
+  if (state.gps) { setOrigin(state.gps, 'gps'); map.setView(state.gps, Math.max(map.getZoom(), 16)); if (state.cat) findNearest(state.cat); }
+  else { toast('定位中…'); startGps(); }
+};
+$('#origin').onclick = () => {
+  state.picking = true;
+  toast('喺地圖上點一下，設定出發地', 4000);
+};
+map.on('click', e => {
+  if (!state.picking) return;
+  state.picking = false;
+  setOrigin([e.latlng.lat, e.latlng.lng], 'pick');
+  toast('出發地已設定');
+  if (state.cat) findNearest(state.cat);
+});
+
+// ===================== Places data =====================
+let POIS = [];
+const ready = (async () => {
+  POIS = await getJSON('data/pois.json', 30000);
+  // Live car park vacancy from Transport Department
+  try {
+    const [info, vac] = await Promise.all([
+      getJSON('https://api.data.gov.hk/v1/carpark-info-vacancy?data=info&lang=zh_TW'),
+      getJSON('https://api.data.gov.hk/v1/carpark-info-vacancy?data=vacancy&vehicleTypes=privateCar'),
+    ]);
+    const vmap = {};
+    for (const v of vac.results || []) { const pc = (v.privateCar || [])[0]; if (pc && pc.vacancy >= 0) vmap[v.park_Id] = pc; }
+    const parks = POIS.filter(p => p.c === 'park');
+    for (const t of info.results || []) {
+      if (!t.latitude) continue;
+      const ll = [+t.latitude, +t.longitude], v = vmap[t.park_Id];
+      let m = null, best = 80;
+      for (const p of parks) { const d = dist(ll, [p.y, p.x]); if (d < best) { best = d; m = p; } }
+      if (!m) { m = {c:'park', n:t.name, a:t.displayAddress || '', y:ll[0], x:ll[1], s:'運輸署'}; POIS.push(m); parks.push(m); }
+      m.td = t.park_Id;
+      if (t.displayAddress && !m.a) m.a = t.displayAddress;
+      if (v) { m.vac = v.vacancy; m.vt = (v.lastupdate || '').slice(11, 16); }
+      if (t.opening_status) m.open = t.opening_status === 'OPEN';
+    }
+  } catch (e) { console.warn('TD vacancy unavailable', e); }
+})().catch(e => { toast('載入設施資料失敗，請重新整理'); throw e; });
+
+// ===================== Search & routing =====================
+let searchId = 0;
+async function findNearest(cat, {quiet = false} = {}) {
+  const id = ++searchId;
+  state.cat = cat; state.mode = CAT[cat].mode;
+  document.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat));
+  if (!quiet) $('#body').innerHTML = `<p class="hint">搵緊最近的${CAT[cat].label}…</p>`;
+  await ready;
+  if (!state.origin) setOrigin(state.gps || DEFAULT_POS, state.gps ? 'gps' : 'none');
+  const o = state.origin;
+  let cands = POIS.filter(p => p.c === cat && !(cat === 'park' && p.open === false))
+    .map(p => ({p, d:dist(o, [p.y, p.x])})).sort((a, b) => a.d - b.d).slice(0, 10);
+
+  // Rank by real road time where the router answers
+  try {
+    const coords = [o, ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
+    const t = await getJSON(`${ROUTER[state.mode]}/table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 8000);
+    cands.forEach((c, i) => { c.t = t.durations[0][i+1]; c.rd = t.distances?.[0]?.[i+1]; });
+    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 ? 1e6 : 0); // full car parks go last
+    cands.sort((a, b) => score(a) - score(b));
+  } catch (e) { if (cat === 'park') cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
+  if (id !== searchId) return;
+  state.results = cands.slice(0, 6);
+  drawCategory(cat);
+  select(0, {fit: !quiet});
+}
+
+function drawCategory(cat) {
+  catLayer.clearLayers();
+  const col = CAT[cat].color;
+  for (const p of POIS) if (p.c === cat)
+    L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:col, fillOpacity:.85})
+      .on('click', () => pickPlace(p)).addTo(catLayer);
+}
+function pickPlace(p) {
+  // Tapped a dot that is not in the list: put it first
+  const d = dist(state.origin, [p.y, p.x]);
+  state.results = [{p, d}, ...state.results.filter(r => r.p !== p)].slice(0, 6);
+  select(0);
+}
+
+let routeId = 0;
+async function select(i, {fit = true} = {}) {
+  state.sel = i;
+  const r = state.results[i];
+  renderResults();
+  if (!r) return;
+  const id = ++routeId;
+  routeLayer.clearLayers();
+  const o = state.origin, dst = [r.p.y, r.p.x];
+  try {
+    const j = await getJSON(`${ROUTER[state.mode]}/route/v1/driving/${o[1]},${o[0]};${dst[1]},${dst[0]}?overview=full&geometries=geojson`);
+    if (id !== routeId) return;
+    const rt = j.routes[0];
+    r.t = rt.duration; r.rd = rt.distance;
+    const line = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+    L.polyline(line, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
+    L.polyline(line, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
+    if (fit) map.fitBounds(L.latLngBounds(line).extend(o), {paddingTopLeft:sheetPad().tl, paddingBottomRight:sheetPad().br, maxZoom:18});
+  } catch (e) {
+    if (id !== routeId) return;
+    L.polyline([o, dst], {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer);
+    if (fit) map.fitBounds(L.latLngBounds([o, dst]), {paddingTopLeft:sheetPad().tl, paddingBottomRight:sheetPad().br, maxZoom:18});
+  }
+  renderResults();
+}
+function sheetPad() {
+  const s = $('#sheet').getBoundingClientRect();
+  return innerWidth >= 800 ? {tl:[s.right + 20, 80], br:[40, 40]} : {tl:[30, 80], br:[30, innerHeight - s.top + 20]};
+}
+
+function facts(p) {
+  const f = [];
+  if (p.c === 'park') {
+    if (p.vac != null) f.push(`<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${p.vac > 0 ? '即時空位 ' + p.vac : '已滿'}${p.vt ? '（' + p.vt + '）' : ''}</span>`);
+    else f.push('<span class="fact">冇即時空位資料</span>');
+  }
+  if (p.c === 'ev') {
+    const [s, m, q] = p.ev || [0,0,0];
+    if (q) f.push(`<span class="fact good">快速 ${q}</span>`);
+    if (m) f.push(`<span class="fact">中速 ${m}</span>`);
+    if (s) f.push(`<span class="fact">標準 ${s}</span>`);
+    if (p.plugs) f.push(`<span class="fact">${esc(p.plugs)}</span>`);
+  }
+  if (p.c === 'wc') {
+    if (p.acc) f.push('<span class="fact good">♿ 暢通易達</span>');
+    if (p.h) f.push(`<span class="fact">開放：${esc(p.h)}</span>`);
+  }
+  return f.join('');
+}
+function gmaps(p) {
+  const o = state.origin;
+  return `https://www.google.com/maps/dir/?api=1&origin=${o[0]},${o[1]}&destination=${p.y},${p.x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}`;
+}
+
+function renderResults() {
+  const cat = state.cat, c = CAT[cat], body = $('#body');
+  resLayer.clearLayers();
+  if (!state.results.length) { body.innerHTML = `<p class="hint">附近搵唔到${c.label}。</p>`; return; }
+  state.results.forEach((r, i) => {
+    const sel = i === state.sel;
+    L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${c.color}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
+      .on('click', () => select(i)).addTo(resLayer);
+  });
+  const r = state.results[state.sel], p = r.p;
+  const fromLabel = state.originSrc === 'gps' ? '由你的位置' : state.originSrc === 'pick' ? '由地圖揀的位置' : '由中環';
+  body.innerHTML = `
+    <article class="card">
+      <div class="head"><div class="badge" style="background:${c.color}">${state.sel+1}</div>
+        <div style="min-width:0"><h2>${esc(p.n)}</h2><div class="addr">${esc(p.a)}</div></div></div>
+      <div class="stats">
+        <div class="stat"><b>${r.t != null ? fmtT(r.t) : '—'}</b><span>${state.mode === 'foot' ? '步行' : '車程'}</span></div>
+        <div class="stat"><b>${fmtD(r.rd ?? r.d)}</b><span>${r.rd != null ? '路程' : '直線'}</span></div>
+      </div>
+      <div class="facts">${facts(p)}</div>
+      <div class="actions">
+        <a class="btn primary" href="${gmaps(p)}" target="_blank" rel="noopener">開始導航 ↗</a>
+        <div class="modes seg" style="flex:none">
+          <button data-m="car" aria-pressed="${state.mode === 'car'}" aria-label="駕車">🚗</button>
+          <button data-m="foot" aria-pressed="${state.mode === 'foot'}" aria-label="步行">🚶</button>
+        </div>
+      </div>
+      <div class="src">${fromLabel}出發 · 資料：${esc(p.s)}${p.td ? '、運輸署' : ''} · 導航會開啟 Google 地圖</div>
+    </article>
+    ${state.results.length > 1 ? `<ul id="others" aria-label="其他附近的${c.label}">` + state.results.map((x, i) => i === state.sel ? '' : `
+      <li><button data-i="${i}"><span class="badge small" style="background:${c.color}">${i+1}</span>
+        <span style="min-width:0;flex:1"><div class="nm">${esc(x.p.n)}</div>
+        <div class="mt">${x.t != null ? fmtT(x.t) + ' · ' : ''}${fmtD(x.rd ?? x.d)}${x.p.c === 'park' && x.p.vac != null ? ' · ' + (x.p.vac > 0 ? '空位 ' + x.p.vac : '已滿') : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · 有快充' : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+  body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
+  body.querySelectorAll('.modes button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; select(state.sel); });
+}
+document.querySelectorAll('.cat').forEach(b => b.onclick = () => findNearest(b.dataset.c));
+
+// ===================== Layers panel =====================
+$('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
+map.on('movestart', () => { $('#layers').hidden = true; });
+document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
+  map.removeLayer(base); base = bases[b.dataset.b].addTo(map); base.eachLayer(l => l.bringToBack?.());
+  document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+// ===================== Yellow lines & on-street parking (Transport Department) =====================
+const TILE = 0.01, ROAD_MIN_ZOOM = 16, METER_MIN_ZOOM = 17;
+const nsrLayer = L.layerGroup().addTo(map), meterLayer = L.layerGroup().addTo(map);
+const tileCache = {}, drawn = new Set();
+let showNsr = true, showMeter = true, parkDesc = null, drawGen = 0;
+const VEH = {1:'所有車輛', 2:'的士', 3:'小巴', 4:'貨車', 5:'其他（見備註）'};
+const TZ = {1:'24 小時', 2:'上午 8–10 時及下午 5–7 時', 3:'上午 7 時至下午 7 時', 4:'上午 7 時至午夜', 5:'其他時間（見路牌）'};
+const DAY = {1:'每日', 2:'星期日及公眾假期除外', 3:'只限星期日及公眾假期', 4:'其他日子（見路牌）'};
+function activeNow(f, now = new Date()) {
+  const h = now.getHours() + now.getMinutes()/60, sun = now.getDay() === 0;
+  if (f.d === 2 && sun) return false;
+  if (f.d === 3 && !sun) return false;
+  let ranges;
+  if (f.t === 1) return f.d === 4 ? null : true;
+  if (f.t === 2) ranges = [[8,10],[17,19]];
+  else if (f.t === 3) ranges = [[7,19]];
+  else if (f.t === 4) ranges = [[7,24]];
+  else {
+    const m = [...(f.r || '').matchAll(/(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})/g)];
+    if (!m.length) return null;
+    ranges = m.map(x => [+x[1] + x[2]/60, +x[3] + x[4]/60]);
+  }
+  const hit = ranges.some(([a, b]) => b > a ? (h >= a && h < b) : (h >= a || h < b));
+  return f.d === 4 ? (hit ? null : false) : hit;
+}
+function nsrStyle(f) {
+  if (f.v === 2 || f.v === 3 || f.v === 4) return {color:'#6b7280', weight:3, dashArray:'2 6', opacity:.9};
+  if (f.t === 1) return {color:'#dc2626', weight:6, opacity:.9};
+  return activeNow(f) === false ? {color:'#f59e0b', weight:4, dashArray:'8 6', opacity:.85} : {color:'#f59e0b', weight:5, opacity:.95};
+}
+function nsrPopup(f) {
+  const a = activeNow(f), some = f.v === 2 || f.v === 3 || f.v === 4;
+  const kind = f.t === 1 ? '全日禁區（通常為雙黃線）' : '限時禁區（通常為單黃線）';
+  const verdict = some ? `<span class="rule-ok">只限制${VEH[f.v]}</span>，私家車一般不受此限`
+    : a === true ? '<span class="rule-no">✖ 現在不可停車上落客貨</span>'
+    : a === false ? '<span class="rule-ok">✔ 現在不在限制時間內</span>' : '請以現場路牌為準';
+  return `<b>🚦 ${kind}</b><br>${verdict}<br>時間：${TZ[f.t]}<br>日子：${DAY[f.d]}<br>適用：${VEH[f.v]}`
+    + (f.r ? `<br>備註：${esc(f.r).replace(/E Tax/g, '的士除外：').replace(/Up\/ ?Off/, '上落客').replace(/Off/, '落客')}` : '')
+    + '<br><small>資料：運輸署 · 以現場路牌為準</small>';
+}
+const getTile = k => tileCache[k] ??= fetch(`data/tiles/${k}.json`).then(r => r.ok ? r.json() : {n:[], p:[]}).catch(() => ({n:[], p:[]}));
+async function drawRoadData() {
+  const z = map.getZoom();
+  if (z < ROAD_MIN_ZOOM) { drawGen++; nsrLayer.clearLayers(); meterLayer.clearLayers(); drawn.clear(); return; }
+  if (z < METER_MIN_ZOOM && meterLayer.getLayers().length) { meterLayer.clearLayers(); for (const k of [...drawn]) if (k.endsWith('m')) drawn.delete(k); }
+  if (showMeter && z >= METER_MIN_ZOOM && !parkDesc) parkDesc = await fetch('data/parking_desc.json').then(r => r.json()).catch(() => []);
+  const b = map.getBounds().pad(0.3), wantMeter = showMeter && z >= METER_MIN_ZOOM;
+  for (let i = Math.floor(b.getSouth()/TILE); i <= Math.floor(b.getNorth()/TILE); i++)
+  for (let j = Math.floor(b.getWest()/TILE); j <= Math.floor(b.getEast()/TILE); j++) {
+    const k = `${i}_${j}`, needN = showNsr && !drawn.has(k), needM = wantMeter && !drawn.has(k + 'm');
+    if (!needN && !needM) continue;
+    if (needN) drawn.add(k);
+    if (needM) drawn.add(k + 'm');
+    const gen = drawGen, t = await getTile(k);
+    if (gen !== drawGen) return;
+    if (needN) for (const f of t.n) L.polyline(f.c, {...nsrStyle(f), bubblingMouseEvents:false}).bindPopup(() => nsrPopup(f)).addTo(nsrLayer);
+    if (needM) for (const [la, lo, di] of t.p) {
+      const d = parkDesc[di] || [];
+      L.circleMarker([la, lo], {radius:4, color:'#fff', weight:1, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
+        .bindPopup(() => `<b>🅿 ${esc(d[0])} 路邊${d[1] === 'M' ? '咪錶' : ''}車位</b><br>車種：${esc(d[2])}`
+          + (d[3] ? `<br>每次最長：${esc(d[3])}` : '') + (d[4] ? `<br>收費時間：${esc(d[4])}` : '') + (d[5] ? `<br>備註：${esc(d[5])}` : '')
+          + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">導航去呢度 ↗</a>`)
+        .addTo(meterLayer);
+    }
+  }
+}
+function redrawRoadData() { drawGen++; nsrLayer.clearLayers(); meterLayer.clearLayers(); drawn.clear(); drawRoadData(); }
+map.on('moveend', drawRoadData);
+setInterval(redrawRoadData, 5*60*1000);
+$('#optNsr').onchange = e => { showNsr = e.target.checked; redrawRoadData(); };
+$('#optMeter').onchange = e => { showMeter = e.target.checked; redrawRoadData(); };
+
+// ===================== Start =====================
+setOrigin(DEFAULT_POS, 'none');
+$('#originVal').textContent = '正在取得你的位置…';
+startGps();
+drawRoadData();
+</script>
+</body>
+</html>
