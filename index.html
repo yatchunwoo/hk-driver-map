@@ -143,6 +143,7 @@
   <div class="key"><i style="border-top:3px dotted #6b7280"></i><span data-t="k4"></span></div>
   <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px;flex:none"></span><span data-t="k5"></span></div>
   <div class="key" data-t="kNote"></div>
+  <a href="privacy.html" style="font-size:13px;color:var(--brand)" data-t="privacy"></a>
 </div>
 
 <section id="sheet">
@@ -165,7 +166,7 @@
 // voice: BCP-47 tag used for speech recognition and speech synthesis
 const I18N = {
   'zh-HK': {
-    voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    voice:'zh-HK', gm:'zh-TW', html:'zh-HK', privacy:'私隱政策',
     fuelTypes:{std:'無鉛', prem:'特級', diesel:'柴油'}, priceToday:'今日牌價', perL:'/公升', sortNear:'最近', sortCheap:'最平',
     samePrice:'今日各油公司牌價一樣；實際價錢要睇會員同信用卡優惠。', priceSrc:d => `油價：消委會（${d}）`,
     sponsor:'贊助', until:d => `至 ${d}`, noOffers:'附近暫時未有登記嘅優惠。知道邊度有泊車或商場優惠？歡迎報料。',
@@ -201,7 +202,7 @@ const I18N = {
     sayVac:n => n > 0 ? `而家仲有${n}個空位。` : '而家已經滿咗。', sayFast:n => `有${n}個快速充電。`, sayNone:c => `附近搵唔到${c}。`,
   },
   'zh-CN': {
-    voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    voice:'zh-CN', gm:'zh-CN', html:'zh-CN', privacy:'隐私政策',
     fuelTypes:{std:'无铅', prem:'特级', diesel:'柴油'}, priceToday:'今日牌价', perL:'/升', sortNear:'最近', sortCheap:'最便宜',
     samePrice:'今天各油公司牌价相同；实际价格要看会员和信用卡优惠。', priceSrc:d => `油价：消委会（${d}）`,
     sponsor:'赞助', until:d => `至 ${d}`, noOffers:'附近暂时没有登记的优惠。知道哪里有停车或商场优惠？欢迎报料。',
@@ -237,7 +238,7 @@ const I18N = {
     sayVac:n => n > 0 ? `现在还有${n}个空位。` : '现在已经满了。', sayFast:n => `有${n}个快速充电。`, sayNone:c => `附近找不到${c}。`,
   },
   en: {
-    voice:'en-GB', gm:'en', html:'en', en:true,
+    voice:'en-GB', gm:'en', html:'en', en:true, privacy:'Privacy policy',
     fuelTypes:{std:'Standard', prem:'Premium', diesel:'Diesel'}, priceToday:'Pump price today', perL:'/L', sortNear:'Nearest', sortCheap:'Cheapest',
     samePrice:'All oil companies list the same price today. What you actually pay depends on member and credit card discounts.', priceSrc:d => `Prices: Consumer Council (${d})`,
     sponsor:'Sponsored', until:d => `until ${d}`, noOffers:'No deals listed nearby yet. Know a parking or mall deal? Tell us.',
@@ -274,7 +275,7 @@ const I18N = {
     sayVac:n => n > 0 ? `${n} spaces are free now.` : 'It is full right now.', sayFast:n => `It has ${n} fast chargers.`, sayNone:c => `No ${c} found nearby.`,
   },
   es: {
-    voice:'es-ES', gm:'es', html:'es', en:true,
+    voice:'es-ES', gm:'es', html:'es', en:true, privacy:'Política de privacidad',
     fuelTypes:{std:'Normal', prem:'Súper', diesel:'Diésel'}, priceToday:'Precio de hoy', perL:'/L', sortNear:'Más cerca', sortCheap:'Más barata',
     samePrice:'Hoy todas las petroleras tienen el mismo precio. Lo que pagas depende de los descuentos de socio y de tarjeta.', priceSrc:d => `Precios: Consumer Council (${d})`,
     sponsor:'Patrocinado', until:d => `hasta ${d}`, noOffers:'Aún no hay ofertas registradas cerca. ¿Conoces una oferta de parking o de centro comercial? Avísanos.',
@@ -311,7 +312,7 @@ const I18N = {
     sayVac:n => n > 0 ? `Ahora hay ${n} plazas libres.` : 'Ahora está lleno.', sayFast:n => `Tiene ${n} cargadores rápidos.`, sayNone:c => `No hay resultados cerca (${c}).`,
   },
   hi: {
-    voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    voice:'hi-IN', gm:'hi', html:'hi', en:true, privacy:'गोपनीयता नीति',
     fuelTypes:{std:'स्टैंडर्ड', prem:'प्रीमियम', diesel:'डीज़ल'}, priceToday:'आज का दाम', perL:'/लीटर', sortNear:'सबसे पास', sortCheap:'सबसे सस्ता',
     samePrice:'आज सभी तेल कंपनियों का दाम एक जैसा है। असली कीमत मेंबरशिप और क्रेडिट कार्ड छूट पर निर्भर है।', priceSrc:d => `दाम: Consumer Council (${d})`,
     sponsor:'प्रायोजित', until:d => `${d} तक`, noOffers:'आसपास अभी कोई ऑफ़र दर्ज नहीं है। पार्किंग या मॉल का कोई ऑफ़र पता है? हमें बताएं।',

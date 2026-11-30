@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>私隱政策 · 香港車主地圖</title>
+<style>
+  :root{--ink:#14232a;--muted:#5d6b72;--line:#dfe5e7;--bg:#ffffff;--soft:#f2f5f5;--brand:#0f3d3e;
+    --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei","Noto Sans Devanagari",system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--ink:#e6eef0;--muted:#9fb0b6;--line:#2b3a40;--bg:#101b1f;--soft:#18272c;--brand:#7cc4c6;color-scheme:dark}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.65;
+    padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:24px;margin:0;text-wrap:balance}
+  h2{font-size:17px;margin:12px 0 0}
+  p,li{margin:0;font-size:15px}
+  ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+  .meta{color:var(--muted);font-size:13px}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+  nav button[aria-pressed="true"]{background:var(--brand);color:var(--bg);border-color:var(--brand)}
+  a{color:var(--brand)}
+  .back{font-weight:700}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Language">
+    <button data-l="zh-HK">繁中</button><button data-l="zh-CN">简中</button><button data-l="en">English</button><button data-l="es">Español</button><button data-l="hi">हिन्दी</button>
+  </nav>
+
+  <section lang="zh-HK" data-l="zh-HK">
+    <h1>私隱政策</h1>
+    <p class="meta">最後更新：2026 年 11 月 30 日</p>
+    <p>「香港車主地圖」唔使登記、冇帳戶，亦唔會喺我哋嘅伺服器儲存你嘅個人資料。以下講清楚邊啲資料會經過邊度。</p>
+    <h2>你嘅位置</h2>
+    <ul>
+      <li>你允許定位之後，位置只喺你部手機嘅瀏覽器入面用嚟搵最近嘅設施。</li>
+      <li>計路線時，出發點同目的地嘅座標會傳送去 OpenStreetMap 嘅路線服務（routing.openstreetmap.de，由 FOSSGIS 營運）。</li>
+      <li>㩒「開始導航」會打開 Google 地圖，之後受 Google 嘅私隱政策管理。</li>
+    </ul>
+    <h2>語音</h2>
+    <ul>
+      <li>㩒 🎤 時，語音由你部手機嘅瀏覽器處理。Chrome 通常會傳送錄音去 Google，Safari 會傳去 Apple，用嚟轉做文字。我哋收唔到你嘅錄音。</li>
+      <li>讀出結果用嘅係手機內置嘅語音。</li>
+    </ul>
+    <h2>地圖同數據</h2>
+    <ul>
+      <li>地圖由地政總署提供，即時車位由運輸署提供。你嘅瀏覽器向佢哋攞資料時，佢哋會見到你嘅 IP 地址，好似瀏覽任何網站一樣。</li>
+      <li>網站寄存喺 Cloudflare／GitHub，佢哋會有一般嘅伺服器記錄（例如 IP、時間）。</li>
+    </ul>
+    <h2>喺你手機上儲存嘅嘢</h2>
+    <p>只會記住你揀嘅語言同油種（瀏覽器 localStorage）。冇 cookie、冇追蹤、冇分析工具。</p>
+    <h2>報料優惠</h2>
+    <p>報料會喺 GitHub 開一個公開嘅 Issue，任何人都睇到，亦需要你自己嘅 GitHub 帳戶。請唔好寫個人資料。</p>
+    <h2>廣告同贊助</h2>
+    <p>網站而家冇廣告。付費刊登嘅優惠會清楚標示「贊助」，唔會改變「最近」嘅排序。如果將來加入廣告或分析工具，我哋會先更新呢頁。</p>
+    <h2>聯絡</h2>
+    <p>有問題可以喺 <a href="https://github.com/yatchunwoo/hk-driver-map/issues" target="_blank" rel="noopener">GitHub Issues</a> 留言。</p>
+  </section>
+
+  <section lang="zh-CN" data-l="zh-CN" hidden>
+    <h1>隐私政策</h1>
+    <p class="meta">最后更新：2026 年 11 月 30 日</p>
+    <p>“香港车主地图”无需注册、没有账户，也不会在我们的服务器储存你的个人资料。以下说明哪些资料会经过哪里。</p>
+    <h2>你的位置</h2>
+    <ul>
+      <li>你允许定位后，位置只在你手机的浏览器里用来寻找最近的设施。</li>
+      <li>计算路线时，出发点和目的地的坐标会发送到 OpenStreetMap 的路线服务（routing.openstreetmap.de，由 FOSSGIS 运营）。</li>
+      <li>按“开始导航”会打开 Google 地图，之后受 Google 的隐私政策约束。</li>
+    </ul>
+    <h2>语音</h2>
+    <ul>
+      <li>按 🎤 时，语音由你手机的浏览器处理。Chrome 通常会把录音发送给 Google，Safari 会发给 Apple，用来转成文字。我们收不到你的录音。</li>
+      <li>朗读结果使用手机内置的语音。</li>
+    </ul>
+    <h2>地图和数据</h2>
+    <ul>
+      <li>地图由地政总署提供，实时车位由运输署提供。你的浏览器向它们获取资料时，它们会看到你的 IP 地址，和浏览任何网站一样。</li>
+      <li>网站托管在 Cloudflare／GitHub，它们会有一般的服务器记录（例如 IP、时间）。</li>
+    </ul>
+    <h2>储存在你手机上的内容</h2>
+    <p>只会记住你选择的语言和油种（浏览器 localStorage）。没有 cookie、没有追踪、没有分析工具。</p>
+    <h2>报料优惠</h2>
+    <p>报料会在 GitHub 开一个公开的 Issue，任何人都看得到，也需要你自己的 GitHub 账户。请不要写个人资料。</p>
+    <h2>广告和赞助</h2>
+    <p>网站目前没有广告。付费刊登的优惠会清楚标示“赞助”，不会改变“最近”的排序。如果将来加入广告或分析工具，我们会先更新本页。</p>
+    <h2>联系</h2>
+    <p>有问题可以在 <a href="https://github.com/yatchunwoo/hk-driver-map/issues" target="_blank" rel="noopener">GitHub Issues</a> 留言。</p>
+  </section>
+
+  <section lang="en" data-l="en" hidden>
+    <h1>Privacy policy</h1>
+    <p class="meta">Last updated: 30 November 2026</p>
+    <p>HK Driver Map needs no sign-up, has no accounts, and does not store your personal data on our servers. Here is where your data goes.</p>
+    <h2>Your location</h2>
+    <ul>
+      <li>Once you allow location, it is used only inside your phone's browser to find the nearest places.</li>
+      <li>To work out a route, the start and destination coordinates are sent to the OpenStreetMap routing service (routing.openstreetmap.de, run by FOSSGIS).</li>
+      <li>“Start navigation” opens Google Maps, where Google's privacy policy applies.</li>
+    </ul>
+    <h2>Voice</h2>
+    <ul>
+      <li>When you tap 🎤, your browser handles the speech. Chrome usually sends the audio to Google and Safari to Apple to turn it into text. We never receive your recording.</li>
+      <li>Results are read aloud with your phone's built-in voices.</li>
+    </ul>
+    <h2>Maps and data</h2>
+    <ul>
+      <li>Maps come from the Lands Department and live parking spaces from the Transport Department. When your browser fetches them, they see your IP address, as with any website.</li>
+      <li>The site is hosted on Cloudflare / GitHub, which keep normal server logs (such as IP and time).</li>
+    </ul>
+    <h2>Stored on your phone</h2>
+    <p>Only your chosen language and fuel type (browser localStorage). No cookies, no tracking, no analytics.</p>
+    <h2>Reporting deals</h2>
+    <p>A report opens a public GitHub issue that anyone can read, and needs your own GitHub account. Please do not include personal details.</p>
+    <h2>Ads and sponsors</h2>
+    <p>The site has no ads today. Paid deals are clearly marked “Sponsored” and do not change the “nearest” order. If we add ads or analytics, we will update this page first.</p>
+    <h2>Contact</h2>
+    <p>Questions: leave a message in <a href="https://github.com/yatchunwoo/hk-driver-map/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+  </section>
+
+  <section lang="es" data-l="es" hidden>
+    <h1>Política de privacidad</h1>
+    <p class="meta">Última actualización: 30 de noviembre de 2026</p>
+    <p>HK Driver Map no necesita registro, no tiene cuentas y no guarda tus datos personales en nuestros servidores. Esto es a dónde van tus datos.</p>
+    <h2>Tu ubicación</h2>
+    <ul>
+      <li>Cuando permites la ubicación, solo se usa dentro del navegador de tu móvil para buscar los lugares más cercanos.</li>
+      <li>Para calcular una ruta, las coordenadas de salida y destino se envían al servicio de rutas de OpenStreetMap (routing.openstreetmap.de, gestionado por FOSSGIS).</li>
+      <li>«Iniciar navegación» abre Google Maps, donde se aplica la política de privacidad de Google.</li>
+    </ul>
+    <h2>Voz</h2>
+    <ul>
+      <li>Al pulsar 🎤, tu navegador procesa la voz. Chrome suele enviar el audio a Google y Safari a Apple para convertirlo en texto. Nosotros nunca recibimos tu grabación.</li>
+      <li>Los resultados se leen con las voces integradas de tu móvil.</li>
+    </ul>
+    <h2>Mapas y datos</h2>
+    <ul>
+      <li>Los mapas son del Lands Department y las plazas libres del Transport Department. Cuando tu navegador los descarga, ven tu dirección IP, como en cualquier web.</li>
+      <li>La web está alojada en Cloudflare / GitHub, que guardan registros normales del servidor (como IP y hora).</li>
+    </ul>
+    <h2>Guardado en tu móvil</h2>
+    <p>Solo el idioma y el tipo de combustible que eliges (localStorage del navegador). Sin cookies, sin rastreo, sin analítica.</p>
+    <h2>Enviar ofertas</h2>
+    <p>Un aviso abre una incidencia pública en GitHub que cualquiera puede leer, y necesita tu propia cuenta de GitHub. No incluyas datos personales.</p>
+    <h2>Publicidad y patrocinios</h2>
+    <p>Hoy la web no tiene anuncios. Las ofertas pagadas se marcan claramente como «Patrocinado» y no cambian el orden por cercanía. Si añadimos anuncios o analítica, actualizaremos antes esta página.</p>
+    <h2>Contacto</h2>
+    <p>Preguntas: deja un mensaje en <a href="https://github.com/yatchunwoo/hk-driver-map/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+  </section>
+
+  <section lang="hi" data-l="hi" hidden>
+    <h1>गोपनीयता नीति</h1>
+    <p class="meta">पिछला अपडेट: 30 नवंबर 2026</p>
+    <p>HK Driver Map के लिए साइन-अप नहीं चाहिए, कोई अकाउंट नहीं है, और हम आपकी निजी जानकारी अपने सर्वर पर नहीं रखते। आपकी जानकारी कहाँ जाती है, यह नीचे लिखा है।</p>
+    <h2>आपकी लोकेशन</h2>
+    <ul>
+      <li>अनुमति देने पर लोकेशन सिर्फ़ आपके फ़ोन के ब्राउज़र में सबसे नज़दीकी जगहें ढूंढने के लिए इस्तेमाल होती है।</li>
+      <li>रास्ता निकालने के लिए शुरुआत और मंज़िल के निर्देशांक OpenStreetMap की रूटिंग सेवा (routing.openstreetmap.de, FOSSGIS द्वारा संचालित) को भेजे जाते हैं।</li>
+      <li>“नेविगेशन शुरू करें” Google Maps खोलता है, जहाँ Google की गोपनीयता नीति लागू होती है।</li>
+    </ul>
+    <h2>आवाज़</h2>
+    <ul>
+      <li>🎤 दबाने पर आपका ब्राउज़र आवाज़ को संभालता है। Chrome आमतौर पर ऑडियो Google को और Safari Apple को भेजता है ताकि उसे टेक्स्ट में बदला जा सके। आपकी रिकॉर्डिंग हमें कभी नहीं मिलती।</li>
+      <li>नतीजे आपके फ़ोन की बिल्ट-इन आवाज़ से पढ़े जाते हैं।</li>
+    </ul>
+    <h2>नक्शे और डेटा</h2>
+    <ul>
+      <li>नक्शे Lands Department से और लाइव पार्किंग Transport Department से आते हैं। आपका ब्राउज़र जब इन्हें लोड करता है, तो वे आपका IP पता देखते हैं, जैसे किसी भी वेबसाइट पर।</li>
+      <li>साइट Cloudflare / GitHub पर होस्ट है, जो सामान्य सर्वर लॉग (जैसे IP और समय) रखते हैं।</li>
+    </ul>
+    <h2>आपके फ़ोन पर क्या सेव होता है</h2>
+    <p>सिर्फ़ आपकी चुनी भाषा और ईंधन का प्रकार (ब्राउज़र localStorage)। कोई कुकी नहीं, कोई ट्रैकिंग नहीं, कोई एनालिटिक्स नहीं।</p>
+    <h2>ऑफ़र बताना</h2>
+    <p>ऑफ़र बताने पर GitHub पर एक सार्वजनिक issue खुलता है जिसे कोई भी पढ़ सकता है, और इसके लिए आपका अपना GitHub अकाउंट चाहिए। निजी जानकारी न लिखें।</p>
+    <h2>विज्ञापन और प्रायोजन</h2>
+    <p>अभी साइट पर कोई विज्ञापन नहीं है। पैसे देकर लगाए गए ऑफ़र पर साफ़ “प्रायोजित” लिखा होता है और इससे “सबसे पास” का क्रम नहीं बदलता। अगर हम विज्ञापन या एनालिटिक्स जोड़ेंगे, तो पहले यह पेज अपडेट करेंगे।</p>
+    <h2>संपर्क</h2>
+    <p>सवाल हों तो <a href="https://github.com/yatchunwoo/hk-driver-map/issues" target="_blank" rel="noopener">GitHub Issues</a> पर लिखें।</p>
+  </section>
+
+  <p><a class="back" href="./">← 返回地圖 / Back to map</a></p>
+</main>
+<script>
+  const ls = (() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })();
+  function show(l) {
+    if (!document.querySelector(`section[data-l="${l}"]`)) l = 'zh-HK';
+    document.querySelectorAll('section[data-l]').forEach(s => s.hidden = s.dataset.l !== l);
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    document.documentElement.lang = l;
+  }
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.l));
+  show(ls || 'zh-HK');
+</script>
+</body>
+</html>
