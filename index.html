@@ -73,6 +73,9 @@
   .places button{width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   .places .nm{font-weight:600;font-size:15px}.places .mt{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .warn{border:1px solid #f59e0b;background:#fffbeb;color:#78350f;border-radius:12px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+  .warn b{font-size:14px}
+  .cam{font-size:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   .evrows{display:flex;flex-direction:column;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
   .evrow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--soft)}
   .evrow b{font-size:14px}.evrow .ok{color:var(--ok);font-weight:700}.evrow .no{color:var(--no);font-weight:700}
@@ -209,6 +212,9 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    warnTitle:'⚠️ 溫馨提示', rlcWarn:(n, l) => `沿途有 ${n} 個衝紅燈攝影機：${l}`, secWarn:(n, l) => `沿途有 ${n} 個測速攝影機箱（唔一定有相機）：${l}`,
+    dblWarn:'目的地附近係全日禁區（雙黃線），唔好停車上落客，以免被抄牌。', sglOn:t => `目的地附近係限時禁區（單黃線，${t}），預計到達時生效，唔好停車上落客。`,
+    sglOff:t => `目的地附近係限時禁區（單黃線，${t}），預計到達時唔生效，但都要留意路牌。`, sayWarn:(r, c) => `溫馨提示：沿途有${[r ? r + '個衝紅燈攝影機' : '', c ? c + '個測速攝影機箱' : ''].filter(Boolean).join('同')}，請小心駕駛。`,
     lights:'個燈位（約）', sayLights:n => `沿途大約有${n}個燈位。`,
     passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收費：未有公開資料', feeUnknownShort:'收費未知',
@@ -269,6 +275,9 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    warnTitle:'⚠️ 温馨提示', rlcWarn:(n, l) => `沿途有 ${n} 个闯红灯摄影机：${l}`, secWarn:(n, l) => `沿途有 ${n} 个测速摄影机箱（不一定有相机）：${l}`,
+    dblWarn:'目的地附近是全天禁区（双黄线），不要停车上下客，以免被罚。', sglOn:t => `目的地附近是限时禁区（单黄线，${t}），预计到达时生效，不要停车上下客。`,
+    sglOff:t => `目的地附近是限时禁区（单黄线，${t}），预计到达时不生效，但仍要留意路牌。`, sayWarn:(r, c) => `温馨提示：沿途有${[r ? r + '个闯红灯摄影机' : '', c ? c + '个测速摄影机箱' : ''].filter(Boolean).join('和')}，请小心驾驶。`,
     lights:'个红绿灯（约）', sayLights:n => `沿途大约有${n}个红绿灯。`,
     passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收费：暂无公开资料', feeUnknownShort:'收费未知',
@@ -329,6 +338,9 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    warnTitle:'⚠️ Heads-up', rlcWarn:(n, l) => `${n} red light camera(s) on the way: ${l}`, secWarn:(n, l) => `${n} speed camera box(es) on the way (not always armed): ${l}`,
+    dblWarn:'The destination is in a 24-hour no-stopping zone (double yellow). Do not stop to pick up or drop off; you may get a ticket.', sglOn:t => `The destination is in a timed no-stopping zone (single yellow, ${t}) that will be in force when you arrive. Do not stop there.`,
+    sglOff:t => `The destination has a timed no-stopping zone (single yellow, ${t}), not in force when you arrive. Still check the signs.`, sayWarn:(r, c) => `Heads-up: ${[r ? r + ' red light cameras' : '', c ? c + ' speed camera boxes' : ''].filter(Boolean).join(' and ')} on the way. Drive carefully.`,
     lights:'traffic lights (approx.)', sayLights:n => `About ${n} traffic lights on the way.`,
     passNames:{day:'Day park', night:'Night park', month:'Monthly', quarter:'Quarterly'},
     feeUnknown:'💲 Charges: not published', feeUnknownShort:'charges unknown',
@@ -390,6 +402,9 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    warnTitle:'⚠️ Aviso', rlcWarn:(n, l) => `${n} cámara(s) de semáforo en rojo en el camino: ${l}`, secWarn:(n, l) => `${n} cabina(s) de radar en el camino (no siempre activas): ${l}`,
+    dblWarn:'El destino está en zona de prohibido parar las 24 h (doble línea amarilla). No pares para subir o bajar: te pueden multar.', sglOn:t => `El destino está en zona de prohibido parar por horario (línea amarilla, ${t}), vigente a tu llegada. No pares allí.`,
+    sglOff:t => `El destino tiene zona de prohibido parar por horario (línea amarilla, ${t}), no vigente a tu llegada. Revisa igualmente las señales.`, sayWarn:(r, c) => `Aviso: ${[r ? r + ' cámaras de semáforo' : '', c ? c + ' cabinas de radar' : ''].filter(Boolean).join(' y ')} en el camino. Conduce con cuidado.`,
     lights:'semáforos (aprox.)', sayLights:n => `Unos ${n} semáforos en el camino.`,
     passNames:{day:'Día', night:'Noche', month:'Mensual', quarter:'Trimestral'},
     feeUnknown:'💲 Tarifas: no publicadas', feeUnknownShort:'tarifa desconocida',
@@ -451,6 +466,9 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    warnTitle:'⚠️ ध्यान दें', rlcWarn:(n, l) => `रास्ते में ${n} रेड लाइट कैमरा: ${l}`, secWarn:(n, l) => `रास्ते में ${n} स्पीड कैमरा बॉक्स (हमेशा चालू नहीं): ${l}`,
+    dblWarn:'मंज़िल पर 24 घंटे रुकना मना है (दोहरी पीली लाइन)। सवारी चढ़ाने-उतारने के लिए न रुकें, चालान हो सकता है।', sglOn:t => `मंज़िल पर समय-सीमित पाबंदी (एक पीली लाइन, ${t}) पहुँचने के समय लागू होगी। वहाँ न रुकें।`,
+    sglOff:t => `मंज़िल पर समय-सीमित पाबंदी (एक पीली लाइन, ${t}) पहुँचने के समय लागू नहीं होगी। फिर भी बोर्ड देखें।`, sayWarn:(r, c) => `ध्यान दें: रास्ते में ${[r ? r + ' रेड लाइट कैमरा' : '', c ? c + ' स्पीड कैमरा बॉक्स' : ''].filter(Boolean).join(' और ')} हैं। सावधानी से चलाएँ।`,
     lights:'ट्रैफ़िक लाइट (लगभग)', sayLights:n => `रास्ते में लगभग ${n} ट्रैफ़िक लाइट।`,
     passNames:{day:'दिन भर', night:'रात भर', month:'मासिक', quarter:'तिमाही'},
     feeUnknown:'💲 शुल्क: प्रकाशित नहीं', feeUnknownShort:'शुल्क अज्ञात',
@@ -730,6 +748,52 @@ function feeNow(p, when = new Date()) {
   const hit = p.hr.find(h => h.e > h.s ? t >= h.s && t < h.e : t >= h.s || t < h.e);
   return (hit || p.hr[0]).p;
 }
+let CAMERAS = null;
+const loadCameras = () => CAMERAS ??= getJSON('data/cameras.json', 20000).catch(() => []);
+// cameras within 25 m of the route, and the stopping rule at the destination when you arrive
+async function routeWarnings(pts, dest, etaSec) {
+  const cams = await loadCameras(), hit = {rlc:[], sec:[]};
+  if (pts?.length > 1) for (const c of cams) {
+    const q = [c.y, c.x];
+    for (let i = 0; i < pts.length - 1; i++) if (segDist(q, pts[i], pts[i + 1]) < 25) { hit[c.k].push(c); break; }
+  }
+  let stop = null;
+  if (dest) {
+    const q = [dest.y, dest.x], when = new Date(Date.now() + (etaSec || 0) * 1000);
+    const keys = new Set(); for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) keys.add(`${Math.floor(q[0] / TILE) + dy}_${Math.floor(q[1] / TILE) + dx}`);
+    let best = null;
+    for (const k of keys) for (const f of (await getTile(k)).n) {
+      if (!nsrApplies(f)) continue;
+      let d = Infinity; for (let i = 0; i < f.c.length - 1; i++) d = Math.min(d, segDist(q, f.c[i], f.c[i + 1]));
+      if (d > 40) continue;
+      const kind = f.t === 1 ? 'dbl' : activeNow(f, when) === false ? 'off' : 'on';
+      const rank = {dbl:3, on:2, off:1}[kind];
+      if (!best || rank > best.rank) best = {kind, rank, f};
+    }
+    stop = best;
+  }
+  return {rlc:hit.rlc, sec:hit.sec, stop};
+}
+function warnHtml(w) {
+  if (!w) return '';
+  const nm = c => lang.startsWith('zh') ? c.n : c.ne.replace(/'S\b/g, "'s");
+  const list = a => a.slice(0, 3).map(nm).join(lang.startsWith('zh') ? '；' : '; ') + (a.length > 3 ? '…' : '');
+  const rows = [];
+  if (w.rlc.length) rows.push(`📸 ${esc(T.rlcWarn(w.rlc.length, list(w.rlc)))}`);
+  if (w.sec.length) rows.push(`📸 ${esc(T.secWarn(w.sec.length, list(w.sec)))}`);
+  if (w.stop) rows.push(`🚫 ${esc(w.stop.kind === 'dbl' ? T.dblWarn : w.stop.kind === 'on' ? T.sglOn(T.TZ[w.stop.f.t]) : T.sglOff(T.TZ[w.stop.f.t]))}`);
+  return rows.length ? `<div class="warn"><b>${esc(T.warnTitle)}</b>${rows.map(r => `<div>${r}</div>`).join('')}</div>` : '';
+}
+function sayWarnings(w) {
+  if (!w) return '';
+  let t = (w.rlc.length || w.sec.length) ? T.sayWarn(w.rlc.length, w.sec.length) : '';
+  if (w.stop && w.stop.kind !== 'off') t += ' ' + (w.stop.kind === 'dbl' ? T.dblWarn : T.sglOn(T.TZ[w.stop.f.t]));
+  return t;
+}
+function drawCams(w) {
+  for (const c of [...(w?.rlc || []), ...(w?.sec || [])])
+    L.marker([c.y, c.x], {icon:L.divIcon({className:'', html:'<div class="cam">📸</div>', iconSize:[22,22]}), interactive:false, zIndexOffset:650}).addTo(routeLayer);
+}
 let SIGNALS = null;
 const loadSignals = () => SIGNALS ??= getJSON('data/signals.json', 20000).catch(() => []);
 async function countLights(pts) { // junctions within 30 m of the route
@@ -982,6 +1046,9 @@ async function select(i, {fit = true} = {}) {
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
     r.tolls = state.mode === 'car' ? routeTolls(pts, rt.duration) : [];
     r.lights = state.mode === 'car' ? await countLights(pts) : null;
+    r.warn = state.mode === 'car' ? await routeWarnings(pts, null, rt.duration) : null;
+    if (id !== routeId) return;
+    drawCams(r.warn);
     if (id !== routeId) return;
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
@@ -1086,6 +1153,7 @@ function renderResults() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
+      ${warnHtml(r.warn)}
       ${tollHtml(r.tolls)}
       ${r.wt != null ? `<div class="facts"><span class="fact good">🚶 ${esc(T.walkTo(T.fmtMin(r.wt)))}</span>${r.t != null ? `<span class="fact">⏱ ${esc(T.doorTotal(T.fmtMin(r.t + r.wt)))}</span>` : ''}</div>` : ''}
       <div class="facts">${r.ar != null ? `<span class="fact good">🛣️ ${esc(T.alongTag)} · ${esc(T.offRoute(T.fmtDist(r.ar)))}</span>` : ''}${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
@@ -1226,7 +1294,8 @@ async function setDest(d, {speak:say = false} = {}) {
     const j = await osrm('car', `route/v1/driving/${o[1]},${o[0]};${d.x},${d.y}?overview=full&geometries=geojson`);
     const rt = j.routes[0];
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-    destRoute = {t:rt.duration, rd:rt.distance, pts, tolls:routeTolls(pts, rt.duration), lights:await countLights(pts)};
+    destRoute = {t:rt.duration, rd:rt.distance, pts, tolls:routeTolls(pts, rt.duration), lights:await countLights(pts), warn:await routeWarnings(pts, d, rt.duration)};
+    drawCams(destRoute.warn);
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
@@ -1245,7 +1314,7 @@ function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
-  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -1263,6 +1332,7 @@ function renderDest() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
+      ${warnHtml(r.warn)}
       ${costHtml()}
       <div class="actions">
         <a class="btn primary" id="navBtn" href="${navUrl}" target="_blank" rel="noopener">${T.startNav}</a>
@@ -1319,6 +1389,7 @@ function speakResult() {
   if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
   extra += ' ' + sayTolls(r.tolls);
   if (r.lights) extra += ' ' + T.sayLights(r.lights);
+  extra += ' ' + sayWarnings(r.warn);
   const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
   speak(T.say(T.catLong[state.cat], nameOf(p), state.mode, t, (T.sayDist || T.fmtDist)(d), extra));
 }
