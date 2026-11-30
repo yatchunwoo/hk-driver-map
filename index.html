@@ -66,6 +66,13 @@
   .places button{width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   .places .nm{font-weight:600;font-size:15px}.places .mt{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .trip{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+  .trip b{color:var(--ink)}
+  .best{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .best button{width:100%;display:flex;gap:10px;align-items:center;padding:9px 10px;text-align:left;border-top:1px solid var(--line)}
+  .best li:first-child button{border-top:0}
+  .best .em{font-size:20px;flex:none}.best .nm{font-weight:600;font-size:14px}.best .mt{font-size:12px;color:var(--muted)}
+  #q.origin{outline:3px solid var(--brand);outline-offset:1px}
   .chip{padding:8px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}
   .flag{font-size:26px;line-height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   #body{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -178,6 +185,9 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    originPh:'打出發地點，例如：沙田新城市廣場', originTip:'打出發地點，或者喺地圖上點一下', nowDest:'出發地已設定，而家打你想去嘅地方。',
+    tripFrom:'由', tripTo:'去', bestTitle:'最近嘅設施', nearTag:'目的地附近', alongTag:'沿途', offRoute:d => `離路線 ${d}`, alongChips:'沿途搵：',
+    sayBest:(c, n) => `${c}最近係${n}。`,
     searchPh:'打你想去嘅地方，例如：海港城', searchBtn:'搜尋', noPlace:'搵唔到呢個地方，試吓打大廈名或者街名。', searchingPlace:'搵緊…',
     nearDest:'目的地附近搵：', setStart:'由呢度出發', fromDest:d => `離目的地 ${d}`,
     sayDest:(n, t, d) => `去${n}${t ? `，車程大約${t}` : ''}，${d}。`, privacy:'私隱政策',
@@ -217,6 +227,9 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    originPh:'输入出发地点，例如：沙田新城市广场', originTip:'输入出发地点，或者在地图上点一下', nowDest:'出发地已设定，现在输入你想去的地方。',
+    tripFrom:'从', tripTo:'到', bestTitle:'最近的设施', nearTag:'目的地附近', alongTag:'沿途', offRoute:d => `离路线 ${d}`, alongChips:'沿途找：',
+    sayBest:(c, n) => `${c}最近是${n}。`,
     searchPh:'输入你想去的地方，例如：海港城', searchBtn:'搜索', noPlace:'找不到这个地方，试试输入大厦名或街道名。', searchingPlace:'正在找…',
     nearDest:'目的地附近找：', setStart:'从这里出发', fromDest:d => `离目的地 ${d}`,
     sayDest:(n, t, d) => `去${n}${t ? `，车程大约${t}` : ''}，${d}。`, privacy:'隐私政策',
@@ -256,6 +269,9 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    originPh:'Starting point, e.g. New Town Plaza', originTip:'Type a starting point, or tap the map', nowDest:'Start point set. Now type where you are going.',
+    tripFrom:'From', tripTo:'To', bestTitle:'Nearest places', nearTag:'near destination', alongTag:'on the way', offRoute:d => `${d} off the route`, alongChips:'On the way:',
+    sayBest:(c, n) => `Nearest ${c}: ${n}.`,
     searchPh:'Where to? e.g. Harbour City', searchBtn:'Search', noPlace:'Could not find that place. Try a building or street name.', searchingPlace:'Searching…',
     nearDest:'Near your destination:', setStart:'Start from here', fromDest:d => `${d} from destination`,
     sayDest:(n, t, d) => `To ${n}: ${t ? `about ${t} by car, ` : ''}${d}.`, privacy:'Privacy policy',
@@ -296,6 +312,9 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    originPh:'Punto de salida, p. ej. New Town Plaza', originTip:'Escribe el punto de salida o toca el mapa', nowDest:'Salida fijada. Ahora escribe adónde vas.',
+    tripFrom:'Desde', tripTo:'Hasta', bestTitle:'Lo más cercano', nearTag:'cerca del destino', alongTag:'en el camino', offRoute:d => `a ${d} de la ruta`, alongChips:'En el camino:',
+    sayBest:(c, n) => `${c} más cercano: ${n}.`,
     searchPh:'¿Adónde vas? p. ej. Harbour City', searchBtn:'Buscar', noPlace:'No encontramos ese lugar. Prueba con un edificio o una calle.', searchingPlace:'Buscando…',
     nearDest:'Cerca de tu destino:', setStart:'Salir desde aquí', fromDest:d => `a ${d} del destino`,
     sayDest:(n, t, d) => `A ${n}: ${t ? `unos ${t} en coche, ` : ''}${d}.`, privacy:'Política de privacidad',
@@ -336,6 +355,9 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    originPh:'शुरुआत की जगह, जैसे New Town Plaza', originTip:'शुरुआत की जगह लिखें या नक्शे पर टैप करें', nowDest:'शुरुआत तय हो गई। अब लिखें कि कहाँ जाना है।',
+    tripFrom:'से', tripRev:true, tripTo:'तक', bestTitle:'सबसे नज़दीकी जगहें', nearTag:'मंज़िल के पास', alongTag:'रास्ते में', offRoute:d => `रास्ते से ${d}`, alongChips:'रास्ते में ढूंढें:',
+    sayBest:(c, n) => `सबसे नज़दीकी ${c}: ${n}.`,
     searchPh:'कहाँ जाना है? जैसे Harbour City', searchBtn:'खोजें', noPlace:'यह जगह नहीं मिली। इमारत या सड़क का नाम लिखें।', searchingPlace:'ढूंढ रहे हैं…',
     nearDest:'मंज़िल के पास ढूंढें:', setStart:'यहाँ से शुरू करें', fromDest:d => `मंज़िल से ${d}`,
     sayDest:(n, t, d) => `${n} तक: ${t ? `गाड़ी से लगभग ${t}, ` : ''}${d}.`, privacy:'गोपनीयता नीति',
@@ -460,7 +482,7 @@ function applyLang() {
   $('#btnLocate').setAttribute('aria-label', T.locate); $('#btnLocate').title = T.locate;
   $('#btnLayers').setAttribute('aria-label', T.layersBtn); $('#btnLayers').title = T.layersBtn;
   $('#origin').setAttribute('aria-label', T.origin);
-  $('#q').placeholder = T.searchPh; $('#q').setAttribute('aria-label', T.searchPh); $('#qBtn').setAttribute('aria-label', T.searchBtn);
+  $('#q').placeholder = state.searchFor === 'origin' ? T.originPh : T.searchPh; $('#q').setAttribute('aria-label', T.searchPh); $('#qBtn').setAttribute('aria-label', T.searchBtn);
   if (state.dest && !state.cat) renderDest();
   $('#map').setAttribute('aria-label', T.mapTxt);
   const intro = $('#intro'); if (intro) intro.textContent = T.intro;
@@ -476,13 +498,13 @@ $('#lang').onchange = e => {
 };
 
 // ===================== Location =====================
-const state = {dest:null, near:null, fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const state = {dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
-  $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? T.pick : state.locating ? T.locating : T.none;
+  $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
 }
-function setOrigin(latlng, src) {
-  state.origin = latlng; state.originSrc = src;
+function setOrigin(latlng, src, name = '') {
+  state.origin = latlng; state.originSrc = src; state.originName = name;
   showOriginLabel();
   if (src === 'gps') { if (originMarker) { map.removeLayer(originMarker); originMarker = null; } return; }
   if (!originMarker) originMarker = L.marker(latlng, {icon:L.divIcon({className:'', html:'<div class="pinA"></div>', iconSize:[22,22], iconAnchor:[11,24]}), zIndexOffset:900, interactive:false}).addTo(map);
@@ -514,13 +536,24 @@ $('#btnLocate').onclick = () => {
   if (state.gps) { setOrigin(state.gps, 'gps'); map.setView(state.gps, Math.max(map.getZoom(), 16)); if (state.cat) findNearest(state.cat); }
   else { state.locating = true; showOriginLabel(); startGps(); }
 };
-$('#origin').onclick = () => { state.picking = true; toast(T.pickToast, 4000); };
+function askOrigin() {
+  state.picking = true; state.searchFor = 'origin';
+  const q = $('#q'); q.value = ''; q.placeholder = T.originPh; q.classList.add('origin'); q.focus();
+  toast(T.originTip, 4000);
+}
+function endOriginMode() { state.searchFor = 'dest'; state.picking = false; const q = $('#q'); q.placeholder = T.searchPh; q.classList.remove('origin'); }
+async function originChosen() {
+  endOriginMode();
+  if (state.dest) return setDest(state.dest);
+  if (state.cat) return findNearest(state.cat);
+  $('#body').innerHTML = `<p class="hint">${esc(T.nowDest)}</p>`;
+}
+$('#origin').onclick = askOrigin;
 map.on('click', e => {
   if (!state.picking) return;
-  state.picking = false;
   setOrigin([e.latlng.lat, e.latlng.lng], 'pick');
   toast(T.originSet);
-  if (state.cat) findNearest(state.cat);
+  originChosen();
 });
 
 // ===================== Places data =====================
@@ -583,6 +616,13 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
   if (!state.origin) setOrigin(state.gps || DEFAULT_POS, state.gps ? 'gps' : 'none');
   const o = state.origin;
   const center = state.near ? [state.near.y, state.near.x] : o;
+  if (state.along) { // stations close to the route, in the order you pass them
+    const cands = POIS.filter(p => p.c === cat && p.open !== false).map(p => ({p, d:dist(o, [p.y, p.x]), ...routeFit(p, state.along)}))
+      .filter(c => c.ar <= 600).sort((a, b) => a.ai - b.ai || a.ar - b.ar).slice(0, 6);
+    if (id !== searchId) return;
+    state.results = cands; drawCategory(cat); await select(0, {fit:!quiet}); if (speak) speakResult();
+    return;
+  }
   const cands = POIS.filter(p => p.c === cat && p.open !== false)
     .map(p => ({p, d:dist(o, [p.y, p.x]), dd:state.near ? dist(center, [p.y, p.x]) : null}))
     .sort((a, b) => (a.dd ?? a.d) - (b.dd ?? b.d)).slice(0, 10);
@@ -688,7 +728,7 @@ function renderResults() {
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${state.mode === 'foot' ? T.walk : T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
       </div>
-      <div class="facts">${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
+      <div class="facts">${r.ar != null ? `<span class="fact good">🛣️ ${esc(T.alongTag)} · ${esc(T.offRoute(T.fmtDist(r.ar)))}</span>` : ''}${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
       ${cat === 'fuel' && OIL ? fuelControls() : ''}
       ${p.url ? `<a class="src" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>` : ''}
       <div class="actions">
@@ -702,7 +742,7 @@ function renderResults() {
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   $('#sayBtn').onclick = speakResult;
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
@@ -728,7 +768,7 @@ function drawOffers() {
       }).addTo(offerLayer);
 }
 $('#optOffers').onchange = e => { showOffers = e.target.checked; drawOffers(); };
-document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state.near = null; findNearest(b.dataset.c); });
+document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state.near = null; state.along = null; findNearest(b.dataset.c); });
 
 // ===================== Place search (Address Lookup Service, OGCIO) =====================
 const destLayer = L.layerGroup().addTo(map);
@@ -778,12 +818,34 @@ async function runSearch(q, {speak:say = false} = {}) {
   if (!res.length) { $('#body').innerHTML = `<p class="hint">${esc(T.noPlace)}</p>`; if (say) speak(T.noPlace); return; }
   if (say) return setDest(res[0], {speak:true});
   $('#body').innerHTML = '<ul class="places">' + res.map((x, i) => `<li><button data-i="${i}"><span style="font-size:18px">📍</span><span style="min-width:0"><div class="nm">${esc(x.n)}</div><div class="mt">${esc(x.a)}</div></span></button></li>`).join('') + '</ul>';
-  $('#body').querySelectorAll('.places button').forEach(b => b.onclick = () => setDest(res[+b.dataset.i]));
+  $('#body').querySelectorAll('.places button').forEach(b => b.onclick = () => {
+    const x = res[+b.dataset.i];
+    if (state.searchFor === 'origin') { setOrigin([x.y, x.x], 'pick', x.n); $('#q').value = ''; toast(T.originSet); originChosen(); }
+    else setDest(x);
+  });
 }
 $('#searchForm').onsubmit = e => { e.preventDefault(); $('#q').blur(); runSearch($('#q').value); };
 let destRoute = null, PLACES = null;
+// distance from a place to the route, and how far along the route it sits
+function routeFit(p, pts) {
+  let ar = Infinity, ai = 0;
+  for (let i = 0; i < pts.length; i++) { const d = dist(pts[i], [p.y, p.x]); if (d < ar) { ar = d; ai = i; } }
+  return {ar, ai};
+}
+function densify(a, b, n = 60) { return Array.from({length:n + 1}, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); }
+function tripBest() {
+  const d = state.dest, pts = destRoute?.pts; if (!d) return [];
+  const near = (cat, pref) => POIS.filter(p => p.c === cat && p.open !== false)
+    .map(p => ({p, dd:dist([d.y, d.x], [p.y, p.x])})).sort((a, b) => (pref ? pref(a) - pref(b) : 0) || a.dd - b.dd)[0];
+  const along = cat => pts && POIS.filter(p => p.c === cat).map(p => ({p, ...routeFit(p, pts)})).filter(c => c.ar <= 600).sort((a, b) => a.ai - b.ai)[0];
+  const out = [];
+  const pk = near('park', c => (c.p.vac === 0 ? 1 : 0)); if (pk) out.push({cat:'park', mode:'near', ...pk});
+  const ev = near('ev'); if (ev) out.push({cat:'ev', mode:'near', ...ev});
+  const fu = along('fuel') || near('fuel'); if (fu) out.push({cat:'fuel', mode:fu.ar != null ? 'along' : 'near', ...fu});
+  return out;
+}
 async function setDest(d, {speak:say = false} = {}) {
-  state.dest = d; state.cat = null; state.near = null; state.results = []; state.mode = 'car';
+  state.dest = d; state.cat = null; state.near = null; state.along = null; state.results = []; state.mode = 'car';
   document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   catLayer.clearLayers(); resLayer.clearLayers(); routeLayer.clearLayers(); destLayer.clearLayers();
   L.marker([d.y, d.x], {icon:L.divIcon({className:'', html:'<div class="flag">🚩</div>', iconSize:[30,30], iconAnchor:[8,28]}), zIndexOffset:950, interactive:false}).addTo(destLayer);
@@ -792,11 +854,12 @@ async function setDest(d, {speak:say = false} = {}) {
   destRoute = {t:null, rd:null};
   renderDest();
   let pts = [o, [d.y, d.x]];
+  destRoute.pts = densify(o, [d.y, d.x]);
   try {
     const j = await osrm('car', `route/v1/driving/${o[1]},${o[0]};${d.x},${d.y}?overview=full&geometries=geojson`);
     const rt = j.routes[0];
-    destRoute = {t:rt.duration, rd:rt.distance};
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+    destRoute = {t:rt.duration, rd:rt.distance, pts};
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
@@ -808,17 +871,20 @@ async function setDest(d, {speak:say = false} = {}) {
 function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
-  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)));
+  const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '')).join(' ');
+  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
   const r = destRoute || {};
   const navUrl = `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${d.y},${d.x}&travelmode=driving&hl=${T.gm}`;
   const chip = (c, em) => `<button class="chip" data-c="${c}">${em} ${esc(T.cats[c])}</button>`;
+  const best = tripBest();
   $('#body').innerHTML = `
     <article class="card">
       <div class="head"><div class="badge" style="background:#dc2626">🚩</div>
         <div style="min-width:0"><h2>${esc(d.n)}</h2><div class="addr">${esc(d.a)}</div></div></div>
+      <div class="trip"><span>${T.tripRev ? '' : esc(T.tripFrom) + ' '}<b>${esc(state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : T.none)}</b>${T.tripRev ? ' ' + esc(T.tripFrom) : ''} <button class="chip" id="chgOrigin" style="padding:2px 8px;font-size:12px">✎</button></span></div>
       <div class="stats">
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
@@ -827,13 +893,28 @@ function renderDest() {
         <a class="btn primary" id="navBtn" href="${navUrl}" target="_blank" rel="noopener">${T.startNav}</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
+      ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽'}[b.cat]}</span>
+        <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
+        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
       <div class="hint">${esc(T.nearDest)}</div>
       <div class="chips">${chip('park', '🅿️')}${chip('fuel', '⛽')}${chip('ev', '🔌')}${chip('wc', '🚻')}${chip('offer', '🎁')}</div>
+      <div class="hint">${esc(T.alongChips)}</div>
+      <div class="chips">${['fuel', 'ev', 'wc'].map(c => `<button class="chip along" data-c="${c}">🛣️ ${esc(T.cats[c])}</button>`).join('')}</div>
       <button class="btn ghost" id="startHere">📍 ${esc(T.setStart)}</button>
       <div class="src">${esc(T.from[state.originSrc])} · 地址：OGCIO ALS · ${esc(T.navNote)}</div>
     </article>`;
   $('#sayBtn').onclick = speakDest;
-  $('#body').querySelectorAll('.chip').forEach(b => b.onclick = () => { state.near = state.dest; findNearest(b.dataset.c); });
+  $('#body').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => {
+    if (b.classList.contains('along')) { state.near = null; state.along = destRoute?.pts || densify(state.origin, [d.y, d.x]); }
+    else { state.along = null; state.near = state.dest; }
+    findNearest(b.dataset.c);
+  });
+  $('#body').querySelectorAll('.best button').forEach(el => el.onclick = () => {
+    const b = best[+el.dataset.b];
+    if (b.mode === 'along') { state.near = null; state.along = destRoute?.pts; } else { state.along = null; state.near = state.dest; }
+    findNearest(b.cat);
+  });
+  $('#chgOrigin').onclick = askOrigin;
   $('#startHere').onclick = () => { setOrigin([d.y, d.x], 'pick'); destLayer.clearLayers(); routeLayer.clearLayers(); state.dest = null; $('#body').innerHTML = `<p class="hint">${esc(T.originSet)}</p>`; toast(T.originSet); };
 }
 
