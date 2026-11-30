@@ -93,6 +93,10 @@
   .places button{width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   .places .nm{font-weight:600;font-size:15px}.places .mt{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
+  #nbBtn{background:#7f1d1d;color:#fff}
+  .nbform{display:flex;gap:6px;flex-wrap:wrap}.nbform input,.nbform select{font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+  .nbform input{flex:1;min-width:0}
+  .checklist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px}
   .pkphoto{width:100%;max-height:170px;object-fit:cover;border-radius:10px;display:block;background:var(--soft)}
   .warn{border:1px solid #f59e0b;background:#fffbeb;color:#78350f;border-radius:12px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px}
   .warn b{font-size:14px}
@@ -221,6 +225,7 @@
   <form id="searchForm" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button type="submit" id="qBtn">🔍</button></form>
   <div id="cats" role="group">
     <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
+    <button class="cat" id="nbBtn"><span class="em">🌉</span><span data-t="nbTab"></span></button>
     <button class="cat" data-c="offer" style="--c:#db2777" aria-pressed="false"><span class="em">🎁</span><span data-cat="offer"></span></button>
     <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span><span data-cat="fuel"></span></button>
     <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span><span data-cat="ev"></span></button>
@@ -239,6 +244,11 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    nbTab:'北上', nbTitle:'港車北上', nbGo:'導航去港珠澳大橋香港口岸', nbDest:'內地目的地', nbDestPh:'例如：長隆海洋王國', nbCity:'城市',
+    nbAmap:'用高德地圖搜尋 ↗', nbReturn:'回程：高德搵珠海公路口岸 ↗', nbWhy:'內地地圖要用持牌地圖商（例如高德），所以過咗關會交畀高德導航。',
+    nbCheck:'出發前檢查（以官方資料為準）', nbOfficial:'官方常見問題 ↗',
+    nbItems:['出發前喺指定系統「預約通關」', '要有內地「交強險」或「等效先認」保險', '過橋費：人工車道收人民幣現金、銀行卡、支付寶、微信；電子收費車道用快易通或內地電子標籤', '內地靠右行駛，轉彎同過迴旋處要特別留神'],
+    cities:['珠海', '中山', '江門', '廣州', '佛山', '深圳', '東莞'],
     entTo:r => `已導航去停車場入口${r ? `（${r}）` : ''}`, entNone:'入口位置未有資料，到時留意指示牌', photoCap:'停車場相片（運輸署）',
     hgtWarn:h => `限高 ${h} 米，貨車或高身車可能入唔到`, entSoon:r => `停車場入口喺${r || '前面'}，慢慢駛入。`, entArrive:h => `到咗停車場入口${h ? `，限高${h}米` : ''}。`,
     navStart:'開始導航', navEnd:'結束', navNeedGps:'要開定位先可以喺網頁導航。', navArrive:'已經到達目的地。', navReroute:'重新計路線…', navGoogle:'用 Google 地圖',
@@ -311,6 +321,11 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    nbTab:'北上', nbTitle:'港车北上', nbGo:'导航去港珠澳大桥香港口岸', nbDest:'内地目的地', nbDestPh:'例如：长隆海洋王国', nbCity:'城市',
+    nbAmap:'用高德地图搜索 ↗', nbReturn:'回程：高德搜珠海公路口岸 ↗', nbWhy:'内地地图须使用持牌地图服务商（例如高德），所以过关后交给高德导航。',
+    nbCheck:'出发前检查（以官方资料为准）', nbOfficial:'官方常见问题 ↗',
+    nbItems:['出发前在指定系统「预约通关」', '须有内地「交强险」或「等效先认」保险', '过桥费：人工车道收人民币现金、银行卡、支付宝、微信；电子收费车道用快易通或内地电子标签', '内地靠右行驶，转弯和过环岛要特别留神'],
+    cities:['珠海', '中山', '江门', '广州', '佛山', '深圳', '东莞'],
     entTo:r => `已导航到停车场入口${r ? `（${r}）` : ''}`, entNone:'入口位置暂无资料，到时留意指示牌', photoCap:'停车场照片（运输署）',
     hgtWarn:h => `限高 ${h} 米，货车或高身车可能进不去`, entSoon:r => `停车场入口在${r || '前面'}，请减速驶入。`, entArrive:h => `到达停车场入口${h ? `，限高${h}米` : ''}。`,
     navStart:'开始导航', navEnd:'结束', navNeedGps:'需要开启定位才能在网页导航。', navArrive:'已经到达目的地。', navReroute:'重新规划路线…', navGoogle:'用 Google 地图',
@@ -383,6 +398,11 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    nbTab:'Northbound', nbTitle:'Northbound Travel (HK cars to Guangdong)', nbGo:'Navigate to HZMB Hong Kong Port', nbDest:'Mainland destination', nbDestPh:'e.g. Chimelong Ocean Kingdom', nbCity:'City',
+    nbAmap:'Search in Amap ↗', nbReturn:'Return: find Zhuhai Port in Amap ↗', nbWhy:'Mainland maps must come from licensed providers such as Amap, so after the border we hand over to Amap.',
+    nbCheck:'Before you go (official information prevails)', nbOfficial:'Official FAQ ↗',
+    nbItems:['Book your crossing in the designated booking system', 'You need mainland compulsory insurance (交強險) or "equivalent recognition" cover', 'Bridge toll: manual lanes take RMB cash, bank cards, Alipay, WeChat; e-toll lanes take Autotoll or mainland e-tags', 'Traffic drives on the right in the mainland; take extra care at turns and roundabouts'],
+    cities:['Zhuhai', 'Zhongshan', 'Jiangmen', 'Guangzhou', 'Foshan', 'Shenzhen', 'Dongguan'],
     entTo:r => `Navigating to the car park entrance${r ? ` (${r})` : ''}`, entNone:'Entrance not in the data; watch for signs', photoCap:'Car park photo (Transport Department)',
     hgtWarn:h => `Height limit ${h} m: vans and lorries may not fit`, entSoon:r => `The car park entrance is on ${r || 'the road ahead'}. Slow down.`, entArrive:h => `You have reached the car park entrance${h ? `. Height limit ${h} metres` : ''}.`,
     navStart:'Start', navEnd:'End', navNeedGps:'Turn on location to navigate here.', navArrive:'You have arrived.', navReroute:'Rerouting…', navGoogle:'Use Google Maps',
@@ -456,6 +476,11 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    nbTab:'Al norte', nbTitle:'Coches de HK a Guangdong', nbGo:'Navegar al puerto de HK del puente HZMB', nbDest:'Destino en China continental', nbDestPh:'p. ej. Chimelong Ocean Kingdom', nbCity:'Ciudad',
+    nbAmap:'Buscar en Amap ↗', nbReturn:'Vuelta: buscar el puerto de Zhuhai en Amap ↗', nbWhy:'En China continental los mapas deben ser de proveedores con licencia, como Amap; tras la frontera seguimos con Amap.',
+    nbCheck:'Antes de salir (prevalece la información oficial)', nbOfficial:'Preguntas oficiales ↗',
+    nbItems:['Reserva el cruce en el sistema designado', 'Necesitas el seguro obligatorio continental (交強險) o la cobertura de «reconocimiento equivalente»', 'Peaje del puente: carriles manuales aceptan efectivo en RMB, tarjetas, Alipay, WeChat; carriles electrónicos, Autotoll o etiqueta continental', 'En China continental se circula por la derecha; cuidado en giros y rotondas'],
+    cities:['Zhuhai', 'Zhongshan', 'Jiangmen', 'Guangzhou', 'Foshan', 'Shenzhen', 'Dongguan'],
     entTo:r => `Navegando a la entrada del parking${r ? ` (${r})` : ''}`, entNone:'Entrada no registrada; busca las señales', photoCap:'Foto del parking (Transport Department)',
     hgtWarn:h => `Altura máx. ${h} m: furgonetas y camiones pueden no caber`, entSoon:r => `La entrada del parking está en ${r || 'la calle de delante'}. Reduce la velocidad.`, entArrive:h => `Has llegado a la entrada del parking${h ? `. Altura máxima ${h} metros` : ''}.`,
     navStart:'Iniciar', navEnd:'Salir', navNeedGps:'Activa la ubicación para navegar aquí.', navArrive:'Has llegado.', navReroute:'Recalculando…', navGoogle:'Usar Google Maps',
@@ -529,6 +554,11 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    nbTab:'उत्तर', nbTitle:'हांगकांग कार से ग्वांगडोंग', nbGo:'HZMB हांगकांग पोर्ट तक नेविगेट करें', nbDest:'मुख्य भूमि की मंज़िल', nbDestPh:'जैसे Chimelong Ocean Kingdom', nbCity:'शहर',
+    nbAmap:'Amap में खोजें ↗', nbReturn:'वापसी: Amap में Zhuhai पोर्ट खोजें ↗', nbWhy:'मुख्य भूमि में नक्शे लाइसेंसशुदा कंपनियों (जैसे Amap) से ही होने चाहिए, इसलिए सीमा के बाद Amap इस्तेमाल करें।',
+    nbCheck:'जाने से पहले (आधिकारिक जानकारी मान्य)', nbOfficial:'आधिकारिक FAQ ↗',
+    nbItems:['निर्धारित सिस्टम में सीमा पार करने की बुकिंग करें', 'मुख्य भूमि का अनिवार्य बीमा (交強險) या "समकक्ष मान्यता" कवर चाहिए', 'पुल टोल: मैनुअल लेन में RMB नकद, बैंक कार्ड, Alipay, WeChat; ई-टोल लेन में Autotoll या मुख्य भूमि ई-टैग', 'मुख्य भूमि में दाईं ओर चलते हैं; मोड़ और गोल चक्कर पर ख़ास ध्यान दें'],
+    cities:['Zhuhai', 'Zhongshan', 'Jiangmen', 'Guangzhou', 'Foshan', 'Shenzhen', 'Dongguan'],
     entTo:r => `पार्किंग के प्रवेश द्वार तक नेविगेशन${r ? ` (${r})` : ''}`, entNone:'प्रवेश द्वार की जानकारी नहीं; बोर्ड देखें', photoCap:'पार्किंग की फ़ोटो (Transport Department)',
     hgtWarn:h => `ऊँचाई सीमा ${h} मीटर: वैन और ट्रक शायद न जाएँ`, entSoon:r => `पार्किंग का प्रवेश द्वार ${r || 'आगे की सड़क'} पर है। धीरे चलें।`, entArrive:h => `आप पार्किंग के प्रवेश द्वार पर पहुँच गए${h ? `। ऊँचाई सीमा ${h} मीटर` : ''}।`,
     navStart:'शुरू करें', navEnd:'बंद करें', navNeedGps:'यहाँ नेविगेट करने के लिए लोकेशन चालू करें।', navArrive:'आप पहुँच गए।', navReroute:'रास्ता फिर से निकाल रहे हैं…', navGoogle:'Google Maps इस्तेमाल करें',
@@ -622,6 +652,7 @@ const KEYWORDS = {
   fuel: ['油站','加油','入油','汽油','petrol','gas station','fuel','gasolina','combustible','पेट्रोल','ईंधन','डीजल'],
 };
 const CMD = {
+  north:['港車北上','港车北上','北上','northbound','zhuhai','珠海','guangdong','廣東','广东'],
   cheap:['最平','平啲','最便宜','便宜','cheapest','cheap','más barat','barata','सबसे सस्ता','सस्ता'],
   next: ['下一個','下一个','下個','下个','第二個','next','another','siguiente','otro','otra','अगला','दूसरा'],
   nav:  ['導航','导航','出發','出发','帶我去','带我去','navigate','take me','go there','navegar','llévame','llevame','vamos','नेविगेट','ले चलो','चलो'],
@@ -1473,6 +1504,35 @@ function renderDest() {
   $('#startHere').onclick = () => { setOrigin([d.y, d.x], 'pick'); destLayer.clearLayers(); routeLayer.clearLayers(); state.dest = null; $('#body').innerHTML = `<p class="hint">${esc(T.originSet)}</p>`; toast(T.originSet); };
 }
 
+// ===================== Northbound Travel for Hong Kong Vehicles =====================
+const HZMB_HK = {n:'港珠澳大橋出入境管制站', ne:'HZMB Hong Kong Port Control Point', a:'赤鱲角', y:22.31811, x:113.95109};
+const NB_FAQ = 'https://www.hzmbqfs.gov.hk/tc/faq/';
+function renderNorth() {
+  state.cat = null; state.results = [];
+  document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  catLayer.clearLayers(); resLayer.clearLayers();
+  const cityOpts = T.cities.map((c, i) => `<option value="${esc(I18N['zh-CN'].cities[i])}">${esc(c)}</option>`).join('');
+  $('#body').innerHTML = `
+    <article class="card">
+      <div class="head"><div class="badge" style="background:#7f1d1d">🌉</div><div style="min-width:0"><h2>${esc(T.nbTitle)}</h2></div></div>
+      <button class="btn primary" id="nbGo">▶ ${esc(T.nbGo)}</button>
+      <div class="hint">${esc(T.nbDest)}</div>
+      <form class="nbform" id="nbForm"><select id="nbCity" aria-label="${esc(T.nbCity)}">${cityOpts}</select><input id="nbQ" type="search" enterkeyhint="search" placeholder="${esc(T.nbDestPh)}" aria-label="${esc(T.nbDest)}"></form>
+      <a class="btn ghost" id="nbAmap" href="#" target="_blank" rel="noopener">${esc(T.nbAmap)}</a>
+      <a class="btn ghost" href="https://uri.amap.com/search?keyword=${encodeURIComponent('港珠澳大桥珠海公路口岸')}&city=${encodeURIComponent('珠海')}&callnative=1" target="_blank" rel="noopener">${esc(T.nbReturn)}</a>
+      <div class="src">${esc(T.nbWhy)}</div>
+      <div class="hint" style="font-weight:600">✅ ${esc(T.nbCheck)}</div>
+      <ul class="checklist">${T.nbItems.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <a class="src" href="${NB_FAQ}" target="_blank" rel="noopener">${esc(T.nbOfficial)}</a>
+    </article>`;
+  const amapUrl = () => `https://uri.amap.com/search?keyword=${encodeURIComponent($('#nbQ').value.trim() || '景点')}&city=${encodeURIComponent($('#nbCity').value)}&callnative=1`;
+  const upd = () => { $('#nbAmap').href = amapUrl(); };
+  $('#nbQ').oninput = upd; $('#nbCity').onchange = upd; upd();
+  $('#nbForm').onsubmit = e => { e.preventDefault(); window.open(amapUrl(), '_blank'); };
+  $('#nbGo').onclick = () => setDest({n:nameOf(HZMB_HK), a:HZMB_HK.a, y:HZMB_HK.y, x:HZMB_HK.x});
+}
+$('#nbBtn').onclick = renderNorth;
+
 // ===================== In-page navigation =====================
 const NAV = {on:false, sim:null};
 const MV_ICON = {left:'⬅️', right:'➡️', slightleft:'↖️', slightright:'↗️', sharpleft:'↙️', sharpright:'↘️', straight:'⬆️', uturn:'↩️', merge:'⤴️',
@@ -1677,6 +1737,7 @@ function handleSpeech(alts) {
       if ($('#navGo')) $('#navGo').click(); else { const w = window.open($('#navBtn').href, '_blank'); if (!w) { speak(T.tapNav); toast(T.tapNav); } }
       return;
     }
+    if (has(s, CMD.north)) { renderNorth(); speak(T.nbTitle); return; }
     let cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
     if (!cat && has(s, CMD.cheap)) cat = 'fuel';
     if (cat === 'fuel' && has(s, CMD.cheap)) state.fuelSort = 'cheap';
