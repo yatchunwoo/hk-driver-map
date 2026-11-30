@@ -195,6 +195,8 @@
 </div>
 
 <div id="layers" hidden>
+  <h3 data-t="regionLbl"></h3>
+  <div class="seg" id="regionSeg"><button data-r="hk" aria-pressed="true" data-t="regHK"></button><button data-r="mo" aria-pressed="false" data-t="regMO"></button></div>
   <h3 data-t="base"></h3>
   <div class="seg" id="baseSeg">
     <button data-b="gov" aria-pressed="true" data-t="mapTxt"></button>
@@ -244,6 +246,7 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    regionLbl:'地區', regHK:'香港', regMO:'澳門', entLbl:'入口：', evVac:n => `電動車位空位 ${n}`, moFeeNote:'澳門收費以澳門元（MOP）計',
     nbTab:'北上', nbTitle:'港車北上', nbGo:'導航去港珠澳大橋香港口岸', nbDest:'內地目的地', nbDestPh:'例如：長隆海洋王國', nbCity:'城市',
     nbAmap:'用高德地圖搜尋 ↗', nbReturn:'回程：高德搵珠海公路口岸 ↗', nbWhy:'內地地圖要用持牌地圖商（例如高德），所以過咗關會交畀高德導航。',
     nbCheck:'出發前檢查（以官方資料為準）', nbOfficial:'官方常見問題 ↗',
@@ -321,6 +324,7 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    regionLbl:'地区', regHK:'香港', regMO:'澳门', entLbl:'入口：', evVac:n => `电动车位空位 ${n}`, moFeeNote:'澳门收费以澳门元（MOP）计',
     nbTab:'北上', nbTitle:'港车北上', nbGo:'导航去港珠澳大桥香港口岸', nbDest:'内地目的地', nbDestPh:'例如：长隆海洋王国', nbCity:'城市',
     nbAmap:'用高德地图搜索 ↗', nbReturn:'回程：高德搜珠海公路口岸 ↗', nbWhy:'内地地图须使用持牌地图服务商（例如高德），所以过关后交给高德导航。',
     nbCheck:'出发前检查（以官方资料为准）', nbOfficial:'官方常见问题 ↗',
@@ -398,6 +402,7 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    regionLbl:'Region', regHK:'Hong Kong', regMO:'Macau', entLbl:'Entrance: ', evVac:n => `${n} EV spaces free`, moFeeNote:'Macau charges are in patacas (MOP)',
     nbTab:'Northbound', nbTitle:'Northbound Travel (HK cars to Guangdong)', nbGo:'Navigate to HZMB Hong Kong Port', nbDest:'Mainland destination', nbDestPh:'e.g. Chimelong Ocean Kingdom', nbCity:'City',
     nbAmap:'Search in Amap ↗', nbReturn:'Return: find Zhuhai Port in Amap ↗', nbWhy:'Mainland maps must come from licensed providers such as Amap, so after the border we hand over to Amap.',
     nbCheck:'Before you go (official information prevails)', nbOfficial:'Official FAQ ↗',
@@ -476,6 +481,7 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    regionLbl:'Región', regHK:'Hong Kong', regMO:'Macao', entLbl:'Entrada: ', evVac:n => `${n} plazas VE libres`, moFeeNote:'En Macao las tarifas son en patacas (MOP)',
     nbTab:'Al norte', nbTitle:'Coches de HK a Guangdong', nbGo:'Navegar al puerto de HK del puente HZMB', nbDest:'Destino en China continental', nbDestPh:'p. ej. Chimelong Ocean Kingdom', nbCity:'Ciudad',
     nbAmap:'Buscar en Amap ↗', nbReturn:'Vuelta: buscar el puerto de Zhuhai en Amap ↗', nbWhy:'En China continental los mapas deben ser de proveedores con licencia, como Amap; tras la frontera seguimos con Amap.',
     nbCheck:'Antes de salir (prevalece la información oficial)', nbOfficial:'Preguntas oficiales ↗',
@@ -554,6 +560,7 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    regionLbl:'क्षेत्र', regHK:'हांगकांग', regMO:'मकाऊ', entLbl:'प्रवेश: ', evVac:n => `${n} EV जगह खाली`, moFeeNote:'मकाऊ में शुल्क पटाका (MOP) में',
     nbTab:'उत्तर', nbTitle:'हांगकांग कार से ग्वांगडोंग', nbGo:'HZMB हांगकांग पोर्ट तक नेविगेट करें', nbDest:'मुख्य भूमि की मंज़िल', nbDestPh:'जैसे Chimelong Ocean Kingdom', nbCity:'शहर',
     nbAmap:'Amap में खोजें ↗', nbReturn:'वापसी: Amap में Zhuhai पोर्ट खोजें ↗', nbWhy:'मुख्य भूमि में नक्शे लाइसेंसशुदा कंपनियों (जैसे Amap) से ही होने चाहिए, इसलिए सीमा के बाद Amap इस्तेमाल करें।',
     nbCheck:'जाने से पहले (आधिकारिक जानकारी मान्य)', nbOfficial:'आधिकारिक FAQ ↗',
@@ -699,7 +706,16 @@ const bases = {
   gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:20})]),
   img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:19})]),
 };
+bases.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors · Macau: DSAT'});
 let base = bases.gov.addTo(map);
+const isMacau = ([la, lo]) => la > 22.09 && la < 22.23 && lo > 113.52 && lo < 113.61;
+let userBase = 'gov';
+function syncBase() { // Lands Department tiles stop at the boundary, so use OpenStreetMap over Macau
+  const want = isMacau([map.getCenter().lat, map.getCenter().lng]) ? 'osm' : userBase;
+  if (bases[want] && base !== bases[want]) { map.removeLayer(base); base = bases[want].addTo(map); }
+  document.querySelectorAll('#regionSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === 'mo') === (want === 'osm')));
+}
+map.on('moveend', syncBase);
 const catLayer = L.layerGroup().addTo(map), resLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map);
 
 // ===================== Helpers =====================
@@ -710,7 +726,7 @@ function dist(a, b) {
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLng/2)**2;
   return 2*6371000*Math.asin(Math.sqrt(h));
 }
-const SRC = {'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
+const SRC = {'澳門交通事務局':['澳門交通事務局','澳门交通事务局','Macau DSAT'],'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
 const srcName = s => (SRC[s] || [s, s, s])[lang === 'zh-HK' ? 0 : lang === 'zh-CN' ? 1 : 2];
 const nameOf = p => (T.en && p.ne) ? p.ne : p.n;
 const addrOf = p => (T.en && p.ae) ? p.ae : p.a;
@@ -902,6 +918,7 @@ let SIGNALS = null;
 const loadSignals = () => SIGNALS ??= getJSON('data/signals.json', 20000).catch(() => []);
 async function countLights(pts) { // junctions within 30 m of the route
   const sig = await loadSignals(); if (!sig.length || pts.length < 2) return null;
+  if (isMacau(pts[0]) || isMacau(pts[pts.length - 1])) return null; // traffic light data covers Hong Kong only
   let s = 90, n = -90, w = 180, e = -180;
   for (const [la, lo] of pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
   const pad = 0.0004; let c = 0;
@@ -953,7 +970,7 @@ function tripCost() {
   }
   const prices = Object.values(OIL?.prices?.[state.fuelType] || {});
   const pr = prices.length ? Math.min(...prices) : null;
-  const fuel = pr != null && state.vehicle !== 'taxi' ? Math.round(km / state.kmL * pr) : null; // taxis run on LPG (no open price feed)
+  const fuel = pr != null && state.vehicle !== 'taxi' && !(d && isMacau([d.y, d.x])) ? Math.round(km / state.kmL * pr) : null; // taxis run on LPG (no open price feed)
   const tolls = r.tolls ? r.tolls.reduce((a, x) => a + x.price, 0) : 0;
   // nearest car park with a published hourly charge, within 600 m of the destination
   const pk = d && POIS.filter(p => p.c === 'park' && p.open !== false && feeNow(p) != null)
@@ -979,6 +996,28 @@ const sayTolls = list => list?.length ? T.sayToll(list.map(tollName).join(T.en ?
 const parkInfo = p => p.c === 'park' && (feeNow(p) != null || !!p.feeTxt || p.vac != null);
 const evMinKwh = p => { const v = (p.live?.c || []).map(c => c.kwh).filter(v => v != null); return v.length ? Math.min(...v) : null; };
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
+let MO_T = 0;
+const moTime = t => { // "11/30/2026 4:54:12 PM" -> "16:54"
+  const m = (t || '').match(/(\d+):(\d+):\d+\s*([AP]M)/i); if (!m) return '';
+  const h = (+m[1] % 12) + (/PM/i.test(m[3]) ? 12 : 0);
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+};
+async function loadMacau() {
+  try {
+    const j = await getJSON('api/macau', 20000); if (!j.d) return;
+    await ready;
+    for (const d of j.d) {
+      if (d.heavy) continue; // heavy-vehicle car parks
+      let m = POIS.find(p => p.moId === d.id);
+      if (!m) { m = {c:'park', mo:1, moId:d.id, s:'澳門交通事務局'}; POIS.push(m); }
+      Object.assign(m, {n:d.n, ne:d.ne, a:d.a, ae:d.ae, y:d.y, x:d.x, vac:d.vac, vt:moTime(d.t),
+        evVac:d.ev, entTxt:{zh:d.entry, en:d.entryE}, hgt:parseFloat(d.h) || null, open:!d.maint,
+        feeTxt:d.fee || d.feeE ? {zh:d.fee || d.feeE, en:d.feeE || d.fee} : null});
+    }
+    MO_T = j.t;
+    if (state.cat === 'park' && state.results.length) renderResults();
+  } catch (e) { console.warn('Macau car parks unavailable', e); }
+}
 let EV_T = 0;
 async function loadEvLive() { // live chargers, prices and power (EPD, via /api/ev)
   try {
@@ -1198,7 +1237,11 @@ function facts(p) {
   const f = [];
   if (p.c === 'park' && feeNow(p) == null && !p.feeTxt) f.push(`<span class="fact bad">${esc(T.feeUnknown)}</span>`);
   if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
-  if (p.c === 'park') f.push(p.ent?.some(e => e.t !== 2) ? `<span class="fact good">🚗 ${esc(T.entTo(entLabel(p)))}</span>` : `<span class="fact">🚗 ${esc(T.entNone)}</span>`);
+  if (p.c === 'park' && p.mo) {
+    if (p.entTxt?.zh || p.entTxt?.en) f.push(`<span class="fact good">🚗 ${esc(T.entLbl + (lang.startsWith('zh') ? p.entTxt.zh || p.entTxt.en : p.entTxt.en || p.entTxt.zh))}</span>`);
+    if (p.evVac != null) f.push(`<span class="fact ${p.evVac > 0 ? 'good' : 'bad'}">⚡ ${esc(T.evVac(p.evVac))}</span>`);
+    f.push(`<span class="fact">🇲🇴 ${esc(T.moFeeNote)}</span>`);
+  } else if (p.c === 'park') f.push(p.ent?.some(e => e.t !== 2) ? `<span class="fact good">🚗 ${esc(T.entTo(entLabel(p)))}</span>` : `<span class="fact">🚗 ${esc(T.entNone)}</span>`);
   if (p.c === 'park' && p.hgt && p.hgt < 2.4 && (state.vehicle === 'goods')) f.push(`<span class="fact bad">⚠️ ${esc(T.hgtWarn(p.hgt))}</span>`);
   if (p.c === 'park' && p.photo) f.push(`<figure style="flex-basis:100%;margin:0"><img class="pkphoto" src="${esc(p.photo)}" alt="${esc(nameOf(p))}" loading="lazy" onerror="this.parentNode.remove()"><figcaption class="src">${esc(T.photoCap)}</figcaption></figure>`);
   if (p.c === 'park' && p.gov) f.push(`<span class="fact good">${esc(T.govTag)}</span>`);
@@ -1337,6 +1380,12 @@ function drawOffers() {
 }
 $('#optKmL').value = state.kmL;
 $('#optKmL').onchange = e => { const v = +e.target.value; if (v >= 3 && v <= 40) { state.kmL = v; try { localStorage.setItem('kmL', v); } catch (err) {} if (state.dest && !state.cat) renderDest(); } };
+document.querySelectorAll('#regionSeg button').forEach(b => b.onclick = () => {
+  const c = b.dataset.r === 'mo' ? [22.1987, 113.5439] : [22.2819, 114.1582];
+  map.setView(c, 15);
+  if (!state.gps || isMacau(state.gps) !== (b.dataset.r === 'mo')) setOrigin(c, 'pick', b.dataset.r === 'mo' ? T.regMO : T.regHK);
+  $('#layers').hidden = true;
+});
 $('#optOffers').onchange = e => { showOffers = e.target.checked; drawOffers(); };
 document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state.near = null; state.along = null; findNearest(b.dataset.c); });
 
@@ -1775,7 +1824,7 @@ window.speechSynthesis?.getVoices?.(); // warm up the voice list
 $('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
-  map.removeLayer(base); base = bases[b.dataset.b].addTo(map);
+  userBase = b.dataset.b; map.removeLayer(base); base = bases[b.dataset.b].addTo(map); syncBase();
   document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 
@@ -1886,6 +1935,8 @@ vehOptions();
 if (state.vehicle) setVehicle(state.vehicle); else $('#vehModal').hidden = false;
 loadAds();
 loadEvLive();
+loadMacau();
+setInterval(() => { if (isMacau([map.getCenter().lat, map.getCenter().lng])) loadMacau(); }, 60000);
 setInterval(() => { if (state.cat === 'ev' || state.dest) loadEvLive(); }, 120000);
 </script>
 </body>
