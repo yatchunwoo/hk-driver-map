@@ -577,7 +577,7 @@ async function select(i, {fit = true} = {}) {
   state.sel = i;
   const r = state.results[i];
   renderResults();
-  if (!r) return;
+  if (!r) { routeLayer.clearLayers(); return; }
   const id = ++routeId, o = state.origin, dst = [r.p.y, r.p.x];
   routeLayer.clearLayers();
   let pts;

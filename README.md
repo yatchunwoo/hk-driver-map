@@ -1,5 +1,7 @@
 # 香港車主地圖
 
+網址：https://hk-driver-map.pages.dev/（Cloudflare Pages，每次 push 到 main 自動部署）
+
 手機用的香港地圖：由你的位置搵最近的油站、充電站、停車場（即時空位）、公廁、石油氣站，畫出路線，再開 Google 地圖導航。放大地圖會顯示路邊上落客貨限制（單／雙黃線）同咪錶位。
 
 資料來源（香港政府開放數據）：地政總署 iGeoCom 及地圖 API、運輸署道路網絡及停車場空位 API、環境保護署電動車充電站、食物環境衞生署設施位置。路線由 OpenStreetMap（FOSSGIS OSRM）提供。
