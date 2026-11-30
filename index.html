@@ -12,66 +12,70 @@
   /* Layout: full-screen government map, a bottom sheet on phones / side panel on desktop. */
   :root{
     --ink:#14232a; --muted:#5d6b72; --line:#dfe5e7; --panel:#ffffff; --soft:#f2f5f5;
-    --brand:#0f3d3e; --brand-ink:#ffffff; --accent:#f2b705;
+    --brand:#0f3d3e; --brand-ink:#ffffff; --accent:#f2b705; --mic:#be123c;
     --fuel:#c2410c; --lpg:#9a3412; --ev:#15803d; --park:#1d4ed8; --wc:#7c3aed;
     --ok:#15803d; --no:#b91c1c;
-    --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+    --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei","Noto Sans Devanagari",system-ui,sans-serif;
     --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--panel);-webkit-tap-highlight-color:transparent}
   #map{position:fixed;inset:0;z-index:0;background:#e9eef0}
-  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   /* Top bar */
-  #top{position:fixed;z-index:500;top:calc(var(--safe-t) + 10px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;pointer-events:none}
+  #top{position:fixed;z-index:500;top:calc(var(--safe-t) + 10px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:6px;pointer-events:none}
   #top > *{pointer-events:auto}
-  [hidden]{display:none!important}
   .pill{background:var(--panel);border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:14px;min-height:44px}
   #origin{flex:1;min-width:0;text-align:left}
   #origin .lbl{color:var(--muted);font-size:12px}
   #origin .val{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .round{width:44px;height:44px;border-radius:50%;justify-content:center;padding:0;font-size:19px}
+  .round{width:44px;height:44px;border-radius:50%;justify-content:center;padding:0;font-size:19px;flex:none}
+  #lang{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;font-size:14px;font-weight:700}
 
   /* Layers panel */
-  #layers{position:fixed;z-index:600;top:calc(var(--safe-t) + 62px);right:max(10px,env(safe-area-inset-right,0px));background:var(--panel);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:12px 14px;width:250px;font-size:14px;display:flex;flex-direction:column;gap:10px}
+  #layers{position:fixed;z-index:600;top:calc(var(--safe-t) + 62px);right:max(10px,env(safe-area-inset-right,0px));background:var(--panel);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:12px 14px;width:270px;max-width:calc(100vw - 20px);font-size:14px;display:flex;flex-direction:column;gap:10px}
   #layers h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
   #layers label{display:flex;align-items:center;gap:8px}
-  #layers input{width:18px;height:18px;accent-color:var(--brand)}
+  #layers input{width:18px;height:18px;accent-color:var(--brand);flex:none}
   .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
-  .seg button{flex:1;padding:6px 4px;border-radius:8px;font-size:13px}
+  .seg button{flex:1;padding:6px 8px;border-radius:8px;font-size:13px}
   .seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:700}
   .key{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-  .key i{display:inline-block;width:24px;height:0}
+  .key i{display:inline-block;width:24px;height:0;flex:none}
 
   /* Sheet */
   #sheet{position:fixed;z-index:500;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);
-    padding:8px max(14px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 12px) max(14px,env(safe-area-inset-left,0px));max-height:48dvh;display:flex;flex-direction:column;gap:10px}
+    padding:8px max(12px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 12px) max(12px,env(safe-area-inset-left,0px));max-height:50dvh;display:flex;flex-direction:column;gap:10px}
   #grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line)}
-  #cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .cat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:600;min-height:54px}
+  #cats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .cat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600;min-height:54px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
   .cat .em{font-size:20px;line-height:1}
   .cat[aria-pressed="true"]{background:var(--c);color:#fff}
+  #mic{background:var(--mic);color:#fff}
+  #mic.on{animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(190,18,60,.25)}}
   #body{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
   .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+  #heard{font-size:13px;background:var(--soft);border-radius:10px;padding:6px 10px}
 
   .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
   .card .head{display:flex;gap:10px;align-items:flex-start}
   .badge{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
   .card h2{margin:0;font-size:17px;line-height:1.3}
   .card .addr{font-size:13px;color:var(--muted);margin-top:2px}
-  .stats{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;align-items:baseline}
   .stat b{font-size:20px}
-  .stat span{font-size:12px;color:var(--muted);margin-left:2px}
+  .stat span{font-size:12px;color:var(--muted);margin-left:3px}
   .facts{display:flex;flex-wrap:wrap;gap:6px}
   .fact{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--soft)}
   .fact.good{background:#dcfce7;color:#14532d}.fact.bad{background:#fee2e2;color:#7f1d1d}
   .actions{display:flex;gap:8px}
-  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;min-height:46px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;min-height:46px;text-align:center}
   .btn.primary{background:var(--brand);color:var(--brand-ink)}
-  .btn.ghost{background:var(--soft);color:var(--ink)}
-  .modes{display:flex;gap:6px}
+  .iconbtn{flex:none;width:46px;min-height:46px;border-radius:12px;background:var(--soft);font-size:18px}
   .src{font-size:11px;color:var(--muted)}
 
   #others{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -80,7 +84,7 @@
   #others .mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   #others .small{width:24px;height:24px;font-size:12px}
 
-  .toast{position:fixed;z-index:700;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 66px);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+  .toast{position:fixed;z-index:700;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 66px);background:var(--ink);color:#fff;padding:8px 14px;border-radius:14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);width:max-content;max-width:90vw;text-align:center}
 
   .me{width:18px;height:18px;border-radius:50%;background:#1d72f3;border:3px solid #fff;box-shadow:0 0 0 7px rgba(29,114,243,.22)}
   .pinA{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -91,82 +95,263 @@
   .leaflet-control-zoom{display:none}
 
   @media (min-width:800px){
-    #sheet{left:max(12px,env(safe-area-inset-left,0px));right:auto;top:calc(var(--safe-t) + 66px);bottom:12px;width:380px;max-height:none;border-radius:18px;padding-bottom:14px}
+    #sheet{left:max(12px,env(safe-area-inset-left,0px));right:auto;top:calc(var(--safe-t) + 66px);bottom:12px;width:400px;max-height:none;border-radius:18px;padding-bottom:14px}
     #grab{display:none}
-    #top{right:auto;width:380px}
-    #layers{right:auto;left:400px;top:calc(var(--safe-t) + 66px)}
+    #top{right:auto;width:400px}
+    #layers{right:auto;left:420px;top:calc(var(--safe-t) + 66px)}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="map" aria-label="香港地圖"></div>
+<div id="map"></div>
 
 <div id="top">
-  <button class="pill" id="origin" aria-label="出發地">
-    <span style="font-size:18px">📍</span>
-    <span style="min-width:0"><div class="lbl">出發地</div><div class="val" id="originVal">正在取得你的位置…</div></span>
+  <button class="pill" id="origin">
+    <span style="font-size:18px" aria-hidden="true">📍</span>
+    <span style="min-width:0"><div class="lbl" data-t="origin"></div><div class="val" id="originVal"></div></span>
   </button>
-  <button class="pill round" id="btnLocate" aria-label="用我的位置" title="用我的位置">🎯</button>
-  <button class="pill round" id="btnLayers" aria-label="地圖圖層" title="地圖圖層" aria-expanded="false">🗺️</button>
+  <select class="pill round" id="lang" aria-label="Language 語言">
+    <option value="zh-HK">粵</option>
+    <option value="zh-CN">普</option>
+    <option value="en">EN</option>
+    <option value="es">ES</option>
+    <option value="hi">हि</option>
+  </select>
+  <button class="pill round" id="btnLocate">🎯</button>
+  <button class="pill round" id="btnLayers" aria-expanded="false">🗺️</button>
 </div>
 
 <div id="layers" hidden>
-  <h3>底圖</h3>
+  <h3 data-t="base"></h3>
   <div class="seg" id="baseSeg">
-    <button data-b="gov" aria-pressed="true">地圖</button>
-    <button data-b="img" aria-pressed="false">衛星</button>
+    <button data-b="gov" aria-pressed="true" data-t="mapTxt"></button>
+    <button data-b="img" aria-pressed="false" data-t="sat"></button>
   </div>
-  <h3>路面資料（放大地圖時顯示）</h3>
-  <label><input type="checkbox" id="optNsr" checked> 上落客貨限制（黃線）</label>
-  <label><input type="checkbox" id="optMeter" checked> 路邊咪錶位</label>
-  <div class="key"><i style="border-top:6px solid #dc2626"></i>全日不准停車（雙黃線）</div>
-  <div class="key"><i style="border-top:5px solid #f59e0b"></i>限時・現在生效（單黃線）</div>
-  <div class="key"><i style="border-top:4px dashed #f59e0b"></i>限時・現在不生效</div>
-  <div class="key"><i style="border-top:3px dotted #6b7280"></i>只限的士／小巴／貨車</div>
-  <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px"></span>路邊咪錶位</div>
-  <div class="key">點路邊黃線看規則。一切以現場路牌為準。</div>
+  <h3 data-t="roadHdr"></h3>
+  <label><input type="checkbox" id="optNsr" checked> <span data-t="nsr"></span></label>
+  <label><input type="checkbox" id="optMeter" checked> <span data-t="meter"></span></label>
+  <div class="key"><i style="border-top:6px solid #dc2626"></i><span data-t="k1"></span></div>
+  <div class="key"><i style="border-top:5px solid #f59e0b"></i><span data-t="k2"></span></div>
+  <div class="key"><i style="border-top:4px dashed #f59e0b"></i><span data-t="k3"></span></div>
+  <div class="key"><i style="border-top:3px dotted #6b7280"></i><span data-t="k4"></span></div>
+  <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px;flex:none"></span><span data-t="k5"></span></div>
+  <div class="key" data-t="kNote"></div>
 </div>
 
-<section id="sheet" aria-label="搜尋結果">
+<section id="sheet">
   <div id="grab"></div>
-  <div id="cats" role="group" aria-label="找最近的">
-    <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span>油站</button>
-    <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span>充電</button>
-    <button class="cat" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span>停車場</button>
-    <button class="cat" data-c="wc" style="--c:var(--wc)" aria-pressed="false"><span class="em">🚻</span>廁所</button>
-    <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span>石油氣</button>
+  <div id="cats" role="group">
+    <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
+    <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span><span data-cat="fuel"></span></button>
+    <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span><span data-cat="ev"></span></button>
+    <button class="cat" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span><span data-cat="park"></span></button>
+    <button class="cat" data-c="wc" style="--c:var(--wc)" aria-pressed="false"><span class="em">🚻</span><span data-cat="wc"></span></button>
+    <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span><span data-cat="lpg"></span></button>
   </div>
-  <div id="body">
-    <p class="hint" id="intro">揀一樣，即刻幫你搵最近嗰個，並畫出由出發地過去的路線。想由其他地方出發，可以按上面「出發地」再喺地圖上點一下。</p>
-  </div>
+  <div id="heard" hidden></div>
+  <div id="body"><p class="hint" id="intro"></p></div>
 </section>
 
 <script>
-// ===================== Config =====================
-const CAT = {
-  fuel:{label:'油站',   em:'⛽', color:'#c2410c', mode:'car'},
-  ev:  {label:'充電站', em:'🔌', color:'#15803d', mode:'car'},
-  park:{label:'停車場', em:'🅿️', color:'#1d4ed8', mode:'car'},
-  wc:  {label:'廁所',   em:'🚻', color:'#7c3aed', mode:'foot'},
-  lpg: {label:'石油氣站', em:'🔥', color:'#9a3412', mode:'car'},
+// ===================== Languages =====================
+// voice: BCP-47 tag used for speech recognition and speech synthesis
+const I18N = {
+  'zh-HK': {
+    voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    cats:{fuel:'油站', ev:'充電', park:'停車場', wc:'廁所', lpg:'石油氣'},
+    catLong:{fuel:'油站', ev:'充電站', park:'停車場', wc:'廁所', lpg:'石油氣站'},
+    speak:'講', origin:'出發地', me:'我的位置', pick:'地圖上揀的位置', none:'中環（未有定位）', locating:'正在取得你的位置…',
+    locate:'用我的位置', layersBtn:'地圖圖層',
+    intro:'揀一樣，即刻幫你搵最近嗰個，並畫出路線。亦可以㩒 🎤 直接講，例如「最近嘅廁所」。想由其他地方出發，㩒上面「出發地」再喺地圖點一下。',
+    searching:c => `搵緊最近的${c}…`, noneFound:c => `附近搵唔到${c}。`,
+    drive:'車程', walk:'步行', road:'路程', straight:'直線', startNav:'開始導航 ↗', replay:'再讀一次', driveBtn:'駕車', walkBtn:'步行',
+    from:{gps:'由你的位置出發', pick:'由地圖揀的位置出發', none:'由中環出發'}, srcLbl:'資料', navNote:'導航會開啟 Google 地圖',
+    vac:n => `即時空位 ${n}`, full:'已滿', noVac:'冇即時空位資料', fast:'快速', medium:'中速', standard:'標準', bs1363:'三腳插座',
+    acc:'♿ 暢通易達', open:'開放：', hasFast:'有快充', spaces:n => `空位 ${n}`,
+    pickToast:'喺地圖上點一下，設定出發地', originSet:'出發地已設定',
+    gpsDenied:'未允許定位。請喺瀏覽器設定允許位置，或㩒「出發地」喺地圖揀。', gpsFail:'暫時取唔到位置，先用中環。', loadFail:'載入設施資料失敗，請重新整理',
+    base:'底圖', mapTxt:'地圖', sat:'衛星', roadHdr:'路面資料（放大地圖時顯示）', nsr:'上落客貨限制（黃線）', meter:'路邊咪錶位',
+    k1:'全日不准停車（雙黃線）', k2:'限時・現在生效（單黃線）', k3:'限時・現在不生效', k4:'只限的士／小巴／貨車', k5:'路邊咪錶位', kNote:'點路邊黃線睇規則。一切以現場路牌為準。',
+    nsrKind24:'全日禁區（通常為雙黃線）', nsrKindT:'限時禁區（通常為單黃線）', nsrOnly:v => `只限制${v}，私家車一般不受此限`,
+    nsrNo:'✖ 現在不可停車上落客貨', nsrOk:'✔ 現在不在限制時間內', nsrCheck:'請以現場路牌為準', tTime:'時間', tDays:'日子', tApplies:'適用', tRemarks:'備註', tSrc:'資料：運輸署 · 以現場路牌為準',
+    TZ:{1:'24 小時', 2:'上午 8–10 時及下午 5–7 時', 3:'上午 7 時至下午 7 時', 4:'上午 7 時至午夜', 5:'其他時間（見路牌）'},
+    DAY:{1:'每日', 2:'星期日及公眾假期除外', 3:'只限星期日及公眾假期', 4:'其他日子（見路牌）'},
+    VEH:{1:'所有車輛', 2:'的士', 3:'小巴', 4:'貨車', 5:'其他（見備註）'},
+    remark:r => r.replace(/E Tax/g, '的士除外：').replace(/Up\/ ?Off/, '上落客').replace(/Off/, '落客'),
+    mRoadside:'路邊車位', mMeter:'咪錶', mVeh:'車種', mMax:'每次最長', mHours:'收費時間', mNav:'導航去呢度 ↗',
+    listening:'聽緊…請講', notCaught:'聽唔清楚，可以再講一次，例如「最近嘅油站」', noMic:'呢個瀏覽器唔支援語音輸入，請用 Chrome 或 Safari。', heard:'你講：',
+    tapNav:'㩒「開始導航」開 Google 地圖',
+    fmtMin:s => s < 60 ? '1 分鐘' : s < 3600 ? `${Math.round(s/60)} 分鐘` : `${Math.floor(s/3600)} 小時 ${Math.round(s%3600/60)} 分`,
+    fmtDist:m => m < 1000 ? `${Math.round(m/10)*10} 米` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} 公里`,
+    say:(c, n, mode, t, d, extra) => `最近嘅${c}係${n}，${mode === 'foot' ? '行路' : '車程'}大約${t}，${d}。${extra}`,
+    sayVac:n => n > 0 ? `而家仲有${n}個空位。` : '而家已經滿咗。', sayFast:n => `有${n}個快速充電。`, sayNone:c => `附近搵唔到${c}。`,
+  },
+  'zh-CN': {
+    voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    cats:{fuel:'加油站', ev:'充电', park:'停车场', wc:'厕所', lpg:'石油气'},
+    catLong:{fuel:'加油站', ev:'充电站', park:'停车场', wc:'厕所', lpg:'石油气站'},
+    speak:'说话', origin:'出发地', me:'我的位置', pick:'地图上选的位置', none:'中环（未定位）', locating:'正在获取你的位置…',
+    locate:'用我的位置', layersBtn:'地图图层',
+    intro:'选一项，马上帮你找最近的，并画出路线。也可以按 🎤 直接说，例如“最近的厕所”。想从其他地方出发，按上面“出发地”再在地图上点一下。',
+    searching:c => `正在找最近的${c}…`, noneFound:c => `附近找不到${c}。`,
+    drive:'车程', walk:'步行', road:'路程', straight:'直线', startNav:'开始导航 ↗', replay:'再读一次', driveBtn:'驾车', walkBtn:'步行',
+    from:{gps:'从你的位置出发', pick:'从地图选的位置出发', none:'从中环出发'}, srcLbl:'数据', navNote:'导航会打开 Google 地图',
+    vac:n => `实时空位 ${n}`, full:'已满', noVac:'没有实时空位数据', fast:'快速', medium:'中速', standard:'标准', bs1363:'三脚插座',
+    acc:'♿ 无障碍', open:'开放：', hasFast:'有快充', spaces:n => `空位 ${n}`,
+    pickToast:'在地图上点一下，设定出发地', originSet:'出发地已设定',
+    gpsDenied:'未允许定位。请在浏览器设置中允许位置，或按“出发地”在地图上选。', gpsFail:'暂时无法获取位置，先用中环。', loadFail:'加载设施数据失败，请刷新',
+    base:'底图', mapTxt:'地图', sat:'卫星', roadHdr:'路面数据（放大地图时显示）', nsr:'上下客限制（黄线）', meter:'路边咪表车位',
+    k1:'全天禁止停车（双黄线）', k2:'限时・现在生效（单黄线）', k3:'限时・现在不生效', k4:'只限出租车／小巴／货车', k5:'路边咪表车位', kNote:'点路边黄线查看规则。一切以现场路牌为准。',
+    nsrKind24:'全天禁区（通常为双黄线）', nsrKindT:'限时禁区（通常为单黄线）', nsrOnly:v => `只限制${v}，私家车一般不受此限`,
+    nsrNo:'✖ 现在不可停车上下客货', nsrOk:'✔ 现在不在限制时间内', nsrCheck:'请以现场路牌为准', tTime:'时间', tDays:'日子', tApplies:'适用', tRemarks:'备注', tSrc:'数据：运输署 · 以现场路牌为准',
+    TZ:{1:'24 小时', 2:'上午 8–10 时及下午 5–7 时', 3:'上午 7 时至下午 7 时', 4:'上午 7 时至午夜', 5:'其他时间（见路牌）'},
+    DAY:{1:'每天', 2:'星期日及公众假期除外', 3:'只限星期日及公众假期', 4:'其他日子（见路牌）'},
+    VEH:{1:'所有车辆', 2:'出租车', 3:'小巴', 4:'货车', 5:'其他（见备注）'},
+    remark:r => r.replace(/E Tax/g, '出租车除外：').replace(/Up\/ ?Off/, '上下客').replace(/Off/, '下客'),
+    mRoadside:'路边车位', mMeter:'咪表', mVeh:'车种', mMax:'每次最长', mHours:'收费时间', mNav:'导航到这里 ↗',
+    listening:'正在听…请说', notCaught:'没听清楚，请再说一次，例如“最近的加油站”', noMic:'这个浏览器不支持语音输入，请用 Chrome 或 Safari。', heard:'你说：',
+    tapNav:'按“开始导航”打开 Google 地图',
+    fmtMin:s => s < 60 ? '1 分钟' : s < 3600 ? `${Math.round(s/60)} 分钟` : `${Math.floor(s/3600)} 小时 ${Math.round(s%3600/60)} 分`,
+    fmtDist:m => m < 1000 ? `${Math.round(m/10)*10} 米` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} 公里`,
+    say:(c, n, mode, t, d, extra) => `最近的${c}是${n}，${mode === 'foot' ? '步行' : '车程'}大约${t}，${d}。${extra}`,
+    sayVac:n => n > 0 ? `现在还有${n}个空位。` : '现在已经满了。', sayFast:n => `有${n}个快速充电。`, sayNone:c => `附近找不到${c}。`,
+  },
+  en: {
+    voice:'en-GB', gm:'en', html:'en', en:true,
+    cats:{fuel:'Petrol', ev:'Charging', park:'Parking', wc:'Toilet', lpg:'LPG'},
+    catLong:{fuel:'petrol station', ev:'EV charger', park:'car park', wc:'toilet', lpg:'LPG station'},
+    speak:'Speak', origin:'Start from', me:'My location', pick:'Point picked on map', none:'Central (no location yet)', locating:'Finding your location…',
+    locate:'Use my location', layersBtn:'Map layers',
+    intro:'Pick one and we find the nearest and draw the route. You can also tap 🎤 and say, for example, “nearest toilet”. To start somewhere else, tap “Start from” and then tap the map.',
+    searching:c => `Finding the nearest ${c}…`, noneFound:c => `No ${c} found nearby.`,
+    drive:'drive', walk:'walk', road:'by road', straight:'straight line', startNav:'Start navigation ↗', replay:'Read again', driveBtn:'Drive', walkBtn:'Walk',
+    from:{gps:'From your location', pick:'From the point you picked', none:'From Central'}, srcLbl:'Data', navNote:'Navigation opens Google Maps',
+    vac:n => `${n} spaces free now`, full:'Full', noVac:'No live space data', fast:'Fast', medium:'Medium', standard:'Standard', bs1363:'3-pin socket',
+    acc:'♿ Accessible', open:'Open: ', hasFast:'fast charging', spaces:n => `${n} free`,
+    pickToast:'Tap the map to set where you start', originSet:'Start point set',
+    gpsDenied:'Location is blocked. Allow it in your browser settings, or tap “Start from” and pick on the map.', gpsFail:'Could not get your location, using Central for now.', loadFail:'Could not load the places. Please reload.',
+    base:'Base map', mapTxt:'Map', sat:'Satellite', roadHdr:'Road details (zoom in to see)', nsr:'Stopping restrictions (yellow lines)', meter:'On-street meter spaces',
+    k1:'No stopping at any time (double yellow)', k2:'Timed · in force now (single yellow)', k3:'Timed · not in force now', k4:'Taxis / minibuses / goods vehicles only', k5:'On-street meter space', kNote:'Tap a kerb line to see the rule. Street signs always take priority.',
+    nsrKind24:'24-hour restricted zone (usually double yellow)', nsrKindT:'Timed restricted zone (usually single yellow)', nsrOnly:v => `Applies to ${v} only; private cars are usually not affected`,
+    nsrNo:'✖ No stopping to pick up or drop off now', nsrOk:'✔ Outside restricted hours now', nsrCheck:'Check the street sign', tTime:'Hours', tDays:'Days', tApplies:'Applies to', tRemarks:'Remarks', tSrc:'Data: Transport Department · street signs take priority',
+    TZ:{1:'24 hours', 2:'8–10 am and 5–7 pm', 3:'7 am to 7 pm', 4:'7 am to midnight', 5:'Other (see sign)'},
+    DAY:{1:'Every day', 2:'Except Sundays and public holidays', 3:'Sundays and public holidays only', 4:'Other (see sign)'},
+    VEH:{1:'all vehicles', 2:'taxis', 3:'minibuses', 4:'goods vehicles', 5:'others (see remarks)'},
+    remark:r => r.replace(/E Tax/g, 'Except taxi').replace(/Up\/ ?Off/, 'pick-up/drop-off').replace(/\bOff\b/, 'drop-off'),
+    mRoadside:'on-street space', mMeter:'Metered', mVeh:'Vehicle', mMax:'Max stay', mHours:'Charging hours', mNav:'Navigate here ↗',
+    listening:'Listening… speak now', notCaught:'Sorry, I did not catch that. Try “nearest petrol station”.', noMic:'This browser does not support voice input. Use Chrome or Safari.', heard:'You said: ',
+    tapNav:'Tap “Start navigation” to open Google Maps',
+    fmtMin:s => s < 3600 ? `${Math.max(1, Math.round(s/60))} min` : `${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`,
+    fmtDist:m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} km`,
+    sayMin:s => `${Math.max(1, Math.round(s/60))} minutes`, sayDist:m => m < 1000 ? `${Math.round(m/10)*10} metres` : `${(m/1000).toFixed(1)} kilometres`,
+    say:(c, n, mode, t, d, extra) => `The nearest ${c} is ${n}. About ${t} ${mode === 'foot' ? 'on foot' : 'by car'}, ${d}. ${extra}`,
+    sayVac:n => n > 0 ? `${n} spaces are free now.` : 'It is full right now.', sayFast:n => `It has ${n} fast chargers.`, sayNone:c => `No ${c} found nearby.`,
+  },
+  es: {
+    voice:'es-ES', gm:'es', html:'es', en:true,
+    cats:{fuel:'Gasolinera', ev:'Carga', park:'Parking', wc:'Baño', lpg:'GLP'},
+    catLong:{fuel:'gasolinera', ev:'punto de carga', park:'aparcamiento', wc:'baño público', lpg:'estación de GLP'},
+    speak:'Hablar', origin:'Salida', me:'Mi ubicación', pick:'Punto elegido en el mapa', none:'Central (sin ubicación)', locating:'Obteniendo tu ubicación…',
+    locate:'Usar mi ubicación', layersBtn:'Capas del mapa',
+    intro:'Elige una opción y buscamos el lugar más cercano con su ruta. También puedes pulsar 🎤 y decir, por ejemplo, «baño más cercano». Para salir desde otro sitio, pulsa «Salida» y toca el mapa.',
+    searching:c => `Buscando: ${c}…`, noneFound:c => `No hay resultados cerca (${c}).`,
+    drive:'en coche', walk:'a pie', road:'por carretera', straight:'en línea recta', startNav:'Iniciar navegación ↗', replay:'Leer otra vez', driveBtn:'Coche', walkBtn:'A pie',
+    from:{gps:'Desde tu ubicación', pick:'Desde el punto elegido', none:'Desde Central'}, srcLbl:'Datos', navNote:'La navegación se abre en Google Maps',
+    vac:n => `${n} plazas libres ahora`, full:'Lleno', noVac:'Sin datos de plazas en directo', fast:'Rápida', medium:'Media', standard:'Normal', bs1363:'Enchufe de 3 clavijas',
+    acc:'♿ Accesible', open:'Horario: ', hasFast:'carga rápida', spaces:n => `${n} libres`,
+    pickToast:'Toca el mapa para fijar la salida', originSet:'Salida fijada',
+    gpsDenied:'Ubicación bloqueada. Actívala en el navegador o pulsa «Salida» y elige en el mapa.', gpsFail:'No se pudo obtener la ubicación; usamos Central.', loadFail:'No se pudieron cargar los lugares. Recarga la página.',
+    base:'Mapa base', mapTxt:'Mapa', sat:'Satélite', roadHdr:'Datos de la calzada (acerca el mapa)', nsr:'Restricciones de parada (líneas amarillas)', meter:'Parquímetros en la calle',
+    k1:'Prohibido parar siempre (doble línea amarilla)', k2:'Por horario · vigente ahora (línea amarilla)', k3:'Por horario · no vigente ahora', k4:'Solo taxis / minibuses / mercancías', k5:'Plaza con parquímetro', kNote:'Toca una línea para ver la norma. Prevalecen las señales de la calle.',
+    nsrKind24:'Zona restringida 24 h (normalmente doble línea amarilla)', nsrKindT:'Zona restringida por horario (normalmente línea amarilla)', nsrOnly:v => `Solo afecta a ${v}; los coches particulares normalmente no`,
+    nsrNo:'✖ Ahora no se puede parar para subir o bajar', nsrOk:'✔ Ahora fuera del horario restringido', nsrCheck:'Consulta la señal de la calle', tTime:'Horario', tDays:'Días', tApplies:'Afecta a', tRemarks:'Notas', tSrc:'Datos: Transport Department · prevalecen las señales',
+    TZ:{1:'24 horas', 2:'8–10 h y 17–19 h', 3:'7 a 19 h', 4:'7 h a medianoche', 5:'Otro (ver señal)'},
+    DAY:{1:'Todos los días', 2:'Excepto domingos y festivos', 3:'Solo domingos y festivos', 4:'Otro (ver señal)'},
+    VEH:{1:'todos los vehículos', 2:'taxis', 3:'minibuses', 4:'vehículos de mercancías', 5:'otros (ver notas)'},
+    remark:r => r.replace(/E Tax/g, 'Excepto taxis').replace(/Up\/ ?Off/, 'subir/bajar').replace(/\bOff\b/, 'bajar'),
+    mRoadside:'plaza en la calle', mMeter:'Con parquímetro', mVeh:'Vehículo', mMax:'Tiempo máximo', mHours:'Horario de pago', mNav:'Ir hasta aquí ↗',
+    listening:'Escuchando… habla ahora', notCaught:'No te he entendido. Prueba: «gasolinera más cercana».', noMic:'Este navegador no admite voz. Usa Chrome o Safari.', heard:'Has dicho: ',
+    tapNav:'Pulsa «Iniciar navegación» para abrir Google Maps',
+    fmtMin:s => s < 3600 ? `${Math.max(1, Math.round(s/60))} min` : `${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`,
+    fmtDist:m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`,
+    sayMin:s => `${Math.max(1, Math.round(s/60))} minutos`, sayDist:m => m < 1000 ? `${Math.round(m/10)*10} metros` : `${(m/1000).toFixed(1).replace('.', ',')} kilómetros`,
+    say:(c, n, mode, t, d, extra) => `Lo más cercano (${c}) es ${n}. Unos ${t} ${mode === 'foot' ? 'a pie' : 'en coche'}, ${d}. ${extra}`,
+    sayVac:n => n > 0 ? `Ahora hay ${n} plazas libres.` : 'Ahora está lleno.', sayFast:n => `Tiene ${n} cargadores rápidos.`, sayNone:c => `No hay resultados cerca (${c}).`,
+  },
+  hi: {
+    voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    cats:{fuel:'पेट्रोल', ev:'चार्जिंग', park:'पार्किंग', wc:'शौचालय', lpg:'LPG'},
+    catLong:{fuel:'पेट्रोल पंप', ev:'चार्जिंग स्टेशन', park:'पार्किंग', wc:'शौचालय', lpg:'LPG स्टेशन'},
+    speak:'बोलें', origin:'शुरुआत', me:'मेरी जगह', pick:'नक्शे पर चुनी जगह', none:'सेंट्रल (लोकेशन नहीं मिली)', locating:'आपकी लोकेशन ली जा रही है…',
+    locate:'मेरी लोकेशन', layersBtn:'नक्शे की परतें',
+    intro:'एक चुनें, हम सबसे नज़दीकी जगह ढूंढकर रास्ता दिखाएंगे। आप 🎤 दबाकर बोल भी सकते हैं, जैसे “सबसे नज़दीकी शौचालय”। कहीं और से शुरू करने के लिए ऊपर “शुरुआत” दबाएं और नक्शे पर टैप करें।',
+    searching:c => `सबसे नज़दीकी ${c} ढूंढ रहे हैं…`, noneFound:c => `आसपास कोई ${c} नहीं मिला।`,
+    drive:'गाड़ी से', walk:'पैदल', road:'सड़क से', straight:'सीधी दूरी', startNav:'नेविगेशन शुरू करें ↗', replay:'फिर से सुनें', driveBtn:'गाड़ी', walkBtn:'पैदल',
+    from:{gps:'आपकी जगह से', pick:'चुनी गई जगह से', none:'सेंट्रल से'}, srcLbl:'स्रोत', navNote:'नेविगेशन Google Maps में खुलेगा',
+    vac:n => `अभी ${n} जगह खाली`, full:'भरा हुआ', noVac:'खाली जगह की लाइव जानकारी नहीं', fast:'फ़ास्ट', medium:'मीडियम', standard:'स्टैंडर्ड', bs1363:'3-पिन सॉकेट',
+    acc:'♿ सुलभ', open:'खुला: ', hasFast:'फ़ास्ट चार्जिंग', spaces:n => `${n} खाली`,
+    pickToast:'शुरुआत तय करने के लिए नक्शे पर टैप करें', originSet:'शुरुआत तय हो गई',
+    gpsDenied:'लोकेशन की अनुमति नहीं है। ब्राउज़र सेटिंग में अनुमति दें, या “शुरुआत” दबाकर नक्शे पर चुनें।', gpsFail:'अभी लोकेशन नहीं मिली, सेंट्रल से दिखा रहे हैं।', loadFail:'जगहों की जानकारी लोड नहीं हुई। पेज रीलोड करें।',
+    base:'बेस नक्शा', mapTxt:'नक्शा', sat:'सैटेलाइट', roadHdr:'सड़क की जानकारी (ज़ूम करने पर)', nsr:'रुकने की पाबंदी (पीली लाइनें)', meter:'सड़क किनारे मीटर पार्किंग',
+    k1:'हर समय रुकना मना (दोहरी पीली लाइन)', k2:'समय-सीमित · अभी लागू (एक पीली लाइन)', k3:'समय-सीमित · अभी लागू नहीं', k4:'सिर्फ़ टैक्सी / मिनीबस / माल वाहन', k5:'मीटर पार्किंग', kNote:'नियम देखने के लिए लाइन पर टैप करें। सड़क पर लगे बोर्ड को ही मानें।',
+    nsrKind24:'पूरे दिन प्रतिबंधित (आमतौर पर दोहरी पीली लाइन)', nsrKindT:'समय-सीमित प्रतिबंध (आमतौर पर एक पीली लाइन)', nsrOnly:v => `सिर्फ़ ${v} पर लागू; निजी कारों पर आमतौर पर नहीं`,
+    nsrNo:'✖ अभी यहाँ रुककर चढ़ना-उतरना मना है', nsrOk:'✔ अभी पाबंदी का समय नहीं है', nsrCheck:'सड़क पर लगा बोर्ड देखें', tTime:'समय', tDays:'दिन', tApplies:'लागू', tRemarks:'टिप्पणी', tSrc:'स्रोत: Transport Department · बोर्ड को ही मानें',
+    TZ:{1:'24 घंटे', 2:'सुबह 8–10 और शाम 5–7', 3:'सुबह 7 से शाम 7', 4:'सुबह 7 से आधी रात', 5:'अन्य (बोर्ड देखें)'},
+    DAY:{1:'हर दिन', 2:'रविवार और सार्वजनिक छुट्टी को छोड़कर', 3:'सिर्फ़ रविवार और सार्वजनिक छुट्टी', 4:'अन्य (बोर्ड देखें)'},
+    VEH:{1:'सभी वाहन', 2:'टैक्सी', 3:'मिनीबस', 4:'माल वाहन', 5:'अन्य (टिप्पणी देखें)'},
+    remark:r => r.replace(/E Tax/g, 'टैक्सी को छूट').replace(/Up\/ ?Off/, 'चढ़ना/उतरना').replace(/\bOff\b/, 'उतरना'),
+    mRoadside:'सड़क किनारे पार्किंग', mMeter:'मीटर', mVeh:'वाहन', mMax:'अधिकतम समय', mHours:'शुल्क का समय', mNav:'यहाँ नेविगेट करें ↗',
+    listening:'सुन रहे हैं… बोलिए', notCaught:'समझ नहीं आया। फिर से कहें, जैसे “सबसे नज़दीकी पेट्रोल पंप”।', noMic:'यह ब्राउज़र आवाज़ नहीं पहचानता। Chrome या Safari इस्तेमाल करें।', heard:'आपने कहा: ',
+    tapNav:'Google Maps खोलने के लिए “नेविगेशन शुरू करें” दबाएं',
+    fmtMin:s => s < 3600 ? `${Math.max(1, Math.round(s/60))} मिनट` : `${Math.floor(s/3600)} घंटे ${Math.round(s%3600/60)} मिनट`,
+    fmtDist:m => m < 1000 ? `${Math.round(m/10)*10} मीटर` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} किमी`,
+    sayMin:s => `${Math.max(1, Math.round(s/60))} मिनट`, sayDist:m => m < 1000 ? `${Math.round(m/10)*10} मीटर` : `${(m/1000).toFixed(1)} किलोमीटर`,
+    say:(c, n, mode, t, d, extra) => `सबसे नज़दीकी ${c}: ${n}. ${mode === 'foot' ? 'पैदल' : 'गाड़ी से'} लगभग ${t}, ${d}. ${extra}`,
+    sayVac:n => n > 0 ? `अभी ${n} जगह खाली है।` : 'अभी भरा हुआ है।', sayFast:n => `यहाँ ${n} फ़ास्ट चार्जर हैं।`, sayNone:c => `आसपास कोई ${c} नहीं मिला।`,
+  },
 };
+function pickLang() {
+  try { const s = localStorage.getItem('lang'); if (s && I18N[s]) return s; } catch (e) {}
+  const n = (navigator.language || '').toLowerCase();
+  if (n.startsWith('zh')) return /cn|sg|hans/.test(n) ? 'zh-CN' : 'zh-HK';
+  if (n.startsWith('es')) return 'es';
+  if (n.startsWith('hi')) return 'hi';
+  if (n.startsWith('en')) return 'en';
+  return 'zh-HK';
+}
+let lang = pickLang(), T = I18N[lang];
+
+// Voice command keywords, recognised in every language at once
+const KEYWORDS = {
+  lpg:  ['石油氣','石油气','lpg','glp','gas licuado','एलपीजी','एल पी जी','एलपीजी'],
+  ev:   ['充電','充电','電動車','电动车','charg','electric','ev ','cargar','carga','eléctric','चार्ज','इलेक्ट्रिक'],
+  wc:   ['廁所','厕所','洗手間','洗手间','公廁','公厕','toilet','restroom','bathroom','loo','washroom','baño','bano','aseo','servicio','शौचालय','टॉयलेट','बाथरूम','वॉशरूम'],
+  park: ['停車','停车','泊車','泊车','車位','车位','park','aparca','estaciona','पार्क'],
+  fuel: ['油站','加油','入油','汽油','petrol','gas station','fuel','gasolina','combustible','पेट्रोल','ईंधन','डीजल'],
+};
+const CMD = {
+  next: ['下一個','下一个','下個','下个','第二個','next','another','siguiente','otro','otra','अगला','दूसरा'],
+  nav:  ['導航','导航','出發','出发','帶我去','带我去','navigate','take me','go there','navegar','llévame','llevame','vamos','नेविगेट','ले चलो','चलो'],
+  walk: ['行路','步行','走路','walk','a pie','caminando','पैदल'],
+  drive:['揸車','開車','开车','駕車','驾车','drive','by car','en coche','conducir','गाड़ी'],
+};
+
+// ===================== Config =====================
+const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, lpg:{color:'#9a3412', mode:'car'}};
 const ROUTER = {car:'https://routing.openstreetmap.de/routed-car', foot:'https://routing.openstreetmap.de/routed-foot'};
-const DEFAULT_POS = [22.2819, 114.1582]; // Central, used until GPS answers
+const DEFAULT_POS = [22.2819, 114.1582];
 
 // ===================== Map =====================
-const map = L.map('map', {preferCanvas:true, renderer:L.canvas({tolerance:8}), maxZoom:20, zoomControl:false, attributionControl:true})
-  .setView(DEFAULT_POS, 16);
+const map = L.map('map', {preferCanvas:true, renderer:L.canvas({tolerance:8}), maxZoom:20, zoomControl:false}).setView(DEFAULT_POS, 16);
 const G = 'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz';
-const govAttr = '© 地政總署 · 資料：運輸署、環保署、食環署';
+const attr = '© Lands Department 地政總署 · TD · EPD · FEHD';
 const bases = {
-  gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:govAttr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:20})]),
-  img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:govAttr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:19})]),
+  gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:20})]),
+  img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:19})]),
 };
 let base = bases.gov.addTo(map);
-const catLayer = L.layerGroup().addTo(map);     // all places of the chosen type (small dots)
-const resLayer = L.layerGroup().addTo(map);     // numbered nearest results
-const routeLayer = L.layerGroup().addTo(map);
+const catLayer = L.layerGroup().addTo(map), resLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map);
 
 // ===================== Helpers =====================
 const $ = s => document.querySelector(s);
@@ -176,11 +361,13 @@ function dist(a, b) {
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLng/2)**2;
   return 2*6371000*Math.asin(Math.sqrt(h));
 }
-const fmtD = m => m < 1000 ? Math.round(m/10)*10 + ' 米' : (m/1000).toFixed(m < 10000 ? 1 : 0) + ' 公里';
-const fmtT = s => s < 60 ? '1 分鐘' : s < 3600 ? Math.round(s/60) + ' 分鐘' : Math.floor(s/3600) + ' 小時 ' + Math.round(s%3600/60) + ' 分';
+const SRC = {'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
+const srcName = s => (SRC[s] || [s, s, s])[lang === 'zh-HK' ? 0 : lang === 'zh-CN' ? 1 : 2];
+const nameOf = p => (T.en && p.ne) ? p.ne : p.n;
+const addrOf = p => (T.en && p.ae) ? p.ae : p.a;
 let toastTimer;
-function toast(msg, ms = 3000) {
-  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+function toast(msg, ms = 3500) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
 }
 async function getJSON(url, ms = 12000) {
@@ -189,22 +376,45 @@ async function getJSON(url, ms = 12000) {
   finally { clearTimeout(t); }
 }
 
-// ===================== Location =====================
-const state = {gps:null, origin:null, originSrc:'none', picking:false, cat:null, results:[], sel:0, mode:'car', follow:true};
-let meMarker = null, accCircle = null, originMarker = null;
+// ===================== Static text =====================
+function applyLang() {
+  T = I18N[lang];
+  document.documentElement.lang = T.html;
+  $('#lang').value = lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[el.dataset.t]);
+  document.querySelectorAll('[data-cat]').forEach(el => el.textContent = T.cats[el.dataset.cat]);
+  $('#btnLocate').setAttribute('aria-label', T.locate); $('#btnLocate').title = T.locate;
+  $('#btnLayers').setAttribute('aria-label', T.layersBtn); $('#btnLayers').title = T.layersBtn;
+  $('#origin').setAttribute('aria-label', T.origin);
+  $('#map').setAttribute('aria-label', T.mapTxt);
+  const intro = $('#intro'); if (intro) intro.textContent = T.intro;
+  showOriginLabel();
+  if (state.cat && state.results.length) renderResults();
+  redrawRoadData();
+}
+$('#lang').onchange = e => {
+  lang = e.target.value;
+  try { localStorage.setItem('lang', lang); } catch (err) {}
+  speechSynthesis?.cancel?.();
+  applyLang();
+};
 
+// ===================== Location =====================
+const state = {gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+let meMarker = null, accCircle = null, originMarker = null;
+function showOriginLabel() {
+  $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? T.pick : state.locating ? T.locating : T.none;
+}
 function setOrigin(latlng, src) {
   state.origin = latlng; state.originSrc = src;
-  $('#originVal').textContent = src === 'gps' ? '我的位置' : src === 'pick' ? '地圖上揀的位置' : '中環（未有定位）';
-  if (src === 'gps') { if (originMarker) { map.removeLayer(originMarker); originMarker = null; } }
-  else {
-    if (!originMarker) originMarker = L.marker(latlng, {icon:L.divIcon({className:'', html:'<div class="pinA"></div>', iconSize:[22,22], iconAnchor:[11,24]}), zIndexOffset:900}).addTo(map);
-    originMarker.setLatLng(latlng);
-  }
+  showOriginLabel();
+  if (src === 'gps') { if (originMarker) { map.removeLayer(originMarker); originMarker = null; } return; }
+  if (!originMarker) originMarker = L.marker(latlng, {icon:L.divIcon({className:'', html:'<div class="pinA"></div>', iconSize:[22,22], iconAnchor:[11,24]}), zIndexOffset:900, interactive:false}).addTo(map);
+  originMarker.setLatLng(latlng);
 }
 function onGps(p) {
   const ll = [p.coords.latitude, p.coords.longitude], first = !state.gps;
-  state.gps = ll;
+  state.gps = ll; state.locating = false;
   if (!meMarker) {
     accCircle = L.circle(ll, {radius:p.coords.accuracy, color:'#1d72f3', weight:1, fillOpacity:.08, interactive:false}).addTo(map);
     meMarker = L.marker(ll, {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[18,18]}), zIndexOffset:1000, interactive:false}).addTo(map);
@@ -213,14 +423,12 @@ function onGps(p) {
     const moved = state.origin ? dist(state.origin, ll) : Infinity;
     setOrigin(ll, 'gps');
     if (first) { map.setView(ll, 16); if (state.cat) findNearest(state.cat); }
-    else if (state.cat && moved > 300) findNearest(state.cat, {quiet:true}); // re-check as you drive
+    else if (state.cat && moved > 300) findNearest(state.cat, {quiet:true}); // keep the answer fresh while you drive
   }
 }
 function onGpsErr(e) {
-  if (!state.gps) {
-    setOrigin(DEFAULT_POS, 'none');
-    toast(e.code === 1 ? '未允許定位。請在瀏覽器設定允許位置，或按「出發地」喺地圖揀。' : '暫時取唔到位置，先用中環；可按「出發地」喺地圖揀。', 5000);
-  }
+  state.locating = false;
+  if (!state.gps) { setOrigin(DEFAULT_POS, 'none'); toast(e.code === 1 ? T.gpsDenied : T.gpsFail, 6000); }
 }
 function startGps() {
   if (!navigator.geolocation) return onGpsErr({code:0});
@@ -228,17 +436,14 @@ function startGps() {
 }
 $('#btnLocate').onclick = () => {
   if (state.gps) { setOrigin(state.gps, 'gps'); map.setView(state.gps, Math.max(map.getZoom(), 16)); if (state.cat) findNearest(state.cat); }
-  else { toast('定位中…'); startGps(); }
+  else { state.locating = true; showOriginLabel(); startGps(); }
 };
-$('#origin').onclick = () => {
-  state.picking = true;
-  toast('喺地圖上點一下，設定出發地', 4000);
-};
+$('#origin').onclick = () => { state.picking = true; toast(T.pickToast, 4000); };
 map.on('click', e => {
   if (!state.picking) return;
   state.picking = false;
   setOrigin([e.latlng.lat, e.latlng.lng], 'pick');
-  toast('出發地已設定');
+  toast(T.originSet);
   if (state.cat) findNearest(state.cat);
 });
 
@@ -246,167 +451,214 @@ map.on('click', e => {
 let POIS = [];
 const ready = (async () => {
   POIS = await getJSON('data/pois.json', 30000);
-  // Live car park vacancy from Transport Department
-  try {
-    const [info, vac] = await Promise.all([
-      getJSON('https://api.data.gov.hk/v1/carpark-info-vacancy?data=info&lang=zh_TW'),
-      getJSON('https://api.data.gov.hk/v1/carpark-info-vacancy?data=vacancy&vehicleTypes=privateCar'),
+  try { // live car park vacancy, Transport Department
+    const api = 'https://api.data.gov.hk/v1/carpark-info-vacancy';
+    const [info, infoEn, vac] = await Promise.all([
+      getJSON(api + '?data=info&lang=zh_TW'),
+      getJSON(api + '?data=info&lang=en_US').catch(() => ({results:[]})),
+      getJSON(api + '?data=vacancy&vehicleTypes=privateCar'),
     ]);
+    const en = {}; for (const t of infoEn.results || []) en[t.park_Id] = t;
     const vmap = {};
     for (const v of vac.results || []) { const pc = (v.privateCar || [])[0]; if (pc && pc.vacancy >= 0) vmap[v.park_Id] = pc; }
     const parks = POIS.filter(p => p.c === 'park');
     for (const t of info.results || []) {
       if (!t.latitude) continue;
-      const ll = [+t.latitude, +t.longitude], v = vmap[t.park_Id];
+      const ll = [+t.latitude, +t.longitude], v = vmap[t.park_Id], e = en[t.park_Id] || {};
       let m = null, best = 80;
       for (const p of parks) { const d = dist(ll, [p.y, p.x]); if (d < best) { best = d; m = p; } }
       if (!m) { m = {c:'park', n:t.name, a:t.displayAddress || '', y:ll[0], x:ll[1], s:'運輸署'}; POIS.push(m); parks.push(m); }
-      m.td = t.park_Id;
-      if (t.displayAddress && !m.a) m.a = t.displayAddress;
+      m.td = 1;
+      if (!m.ne && e.name) m.ne = e.name;
+      if (!m.ae && e.displayAddress) m.ae = e.displayAddress;
       if (v) { m.vac = v.vacancy; m.vt = (v.lastupdate || '').slice(11, 16); }
       if (t.opening_status) m.open = t.opening_status === 'OPEN';
     }
   } catch (e) { console.warn('TD vacancy unavailable', e); }
-})().catch(e => { toast('載入設施資料失敗，請重新整理'); throw e; });
+})().catch(e => { toast(T.loadFail); throw e; });
 
 // ===================== Search & routing =====================
 let searchId = 0;
-async function findNearest(cat, {quiet = false} = {}) {
+async function findNearest(cat, {quiet = false, speak = false} = {}) {
   const id = ++searchId;
   state.cat = cat; state.mode = CAT[cat].mode;
-  document.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat));
-  if (!quiet) $('#body').innerHTML = `<p class="hint">搵緊最近的${CAT[cat].label}…</p>`;
+  document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat));
+  if (!quiet) $('#body').innerHTML = `<p class="hint">${esc(T.searching(T.catLong[cat]))}</p>`;
   await ready;
   if (!state.origin) setOrigin(state.gps || DEFAULT_POS, state.gps ? 'gps' : 'none');
   const o = state.origin;
-  let cands = POIS.filter(p => p.c === cat && !(cat === 'park' && p.open === false))
+  const cands = POIS.filter(p => p.c === cat && p.open !== false)
     .map(p => ({p, d:dist(o, [p.y, p.x])})).sort((a, b) => a.d - b.d).slice(0, 10);
-
-  // Rank by real road time where the router answers
-  try {
+  try { // rank by real travel time
     const coords = [o, ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const t = await getJSON(`${ROUTER[state.mode]}/table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 8000);
     cands.forEach((c, i) => { c.t = t.durations[0][i+1]; c.rd = t.distances?.[0]?.[i+1]; });
-    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 ? 1e6 : 0); // full car parks go last
+    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 ? 1e6 : 0); // full car parks last
     cands.sort((a, b) => score(a) - score(b));
-  } catch (e) { if (cat === 'park') cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
+  } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
   if (id !== searchId) return;
   state.results = cands.slice(0, 6);
   drawCategory(cat);
-  select(0, {fit: !quiet});
+  await select(0, {fit:!quiet});
+  if (speak) speakResult();
 }
-
 function drawCategory(cat) {
   catLayer.clearLayers();
-  const col = CAT[cat].color;
   for (const p of POIS) if (p.c === cat)
-    L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:col, fillOpacity:.85})
-      .on('click', () => pickPlace(p)).addTo(catLayer);
+    L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.85}).on('click', () => pickPlace(p)).addTo(catLayer);
 }
 function pickPlace(p) {
-  // Tapped a dot that is not in the list: put it first
-  const d = dist(state.origin, [p.y, p.x]);
-  state.results = [{p, d}, ...state.results.filter(r => r.p !== p)].slice(0, 6);
+  state.results = [{p, d:dist(state.origin, [p.y, p.x])}, ...state.results.filter(r => r.p !== p)].slice(0, 6);
   select(0);
 }
-
 let routeId = 0;
 async function select(i, {fit = true} = {}) {
   state.sel = i;
   const r = state.results[i];
   renderResults();
   if (!r) return;
-  const id = ++routeId;
+  const id = ++routeId, o = state.origin, dst = [r.p.y, r.p.x];
   routeLayer.clearLayers();
-  const o = state.origin, dst = [r.p.y, r.p.x];
+  let pts;
   try {
     const j = await getJSON(`${ROUTER[state.mode]}/route/v1/driving/${o[1]},${o[0]};${dst[1]},${dst[0]}?overview=full&geometries=geojson`);
     if (id !== routeId) return;
     const rt = j.routes[0];
     r.t = rt.duration; r.rd = rt.distance;
-    const line = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-    L.polyline(line, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
-    L.polyline(line, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
-    if (fit) map.fitBounds(L.latLngBounds(line).extend(o), {paddingTopLeft:sheetPad().tl, paddingBottomRight:sheetPad().br, maxZoom:18});
+    pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+    L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
+    L.polyline(pts, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) {
     if (id !== routeId) return;
-    L.polyline([o, dst], {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer);
-    if (fit) map.fitBounds(L.latLngBounds([o, dst]), {paddingTopLeft:sheetPad().tl, paddingBottomRight:sheetPad().br, maxZoom:18});
+    pts = [o, dst];
+    L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer);
   }
+  if (fit) { const pad = sheetPad(); map.fitBounds(L.latLngBounds(pts).extend(o), {paddingTopLeft:pad.tl, paddingBottomRight:pad.br, maxZoom:18}); }
   renderResults();
 }
 function sheetPad() {
   const s = $('#sheet').getBoundingClientRect();
   return innerWidth >= 800 ? {tl:[s.right + 20, 80], br:[40, 40]} : {tl:[30, 80], br:[30, innerHeight - s.top + 20]};
 }
-
 function facts(p) {
   const f = [];
-  if (p.c === 'park') {
-    if (p.vac != null) f.push(`<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${p.vac > 0 ? '即時空位 ' + p.vac : '已滿'}${p.vt ? '（' + p.vt + '）' : ''}</span>`);
-    else f.push('<span class="fact">冇即時空位資料</span>');
-  }
+  if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
   if (p.c === 'ev') {
-    const [s, m, q] = p.ev || [0,0,0];
-    if (q) f.push(`<span class="fact good">快速 ${q}</span>`);
-    if (m) f.push(`<span class="fact">中速 ${m}</span>`);
-    if (s) f.push(`<span class="fact">標準 ${s}</span>`);
-    if (p.plugs) f.push(`<span class="fact">${esc(p.plugs)}</span>`);
+    const [s, m, q] = p.ev || [0, 0, 0];
+    if (q) f.push(`<span class="fact good">${T.fast} ${q}</span>`);
+    if (m) f.push(`<span class="fact">${T.medium} ${m}</span>`);
+    if (s) f.push(`<span class="fact">${T.standard} ${s}</span>`);
+    if (p.plugs?.length) f.push(`<span class="fact">${esc(p.plugs.map(([k, n]) => (k === 'BS1363' ? T.bs1363 : k) + '×' + n).join(', '))}</span>`);
   }
   if (p.c === 'wc') {
-    if (p.acc) f.push('<span class="fact good">♿ 暢通易達</span>');
-    if (p.h) f.push(`<span class="fact">開放：${esc(p.h)}</span>`);
+    if (p.acc) f.push(`<span class="fact good">${T.acc}</span>`);
+    const h = T.en ? (p.he || p.h) : p.h;
+    if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
   }
   return f.join('');
 }
-function gmaps(p) {
-  const o = state.origin;
-  return `https://www.google.com/maps/dir/?api=1&origin=${o[0]},${o[1]}&destination=${p.y},${p.x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}`;
-}
-
+const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${p.y},${p.x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}&hl=${T.gm}`;
 function renderResults() {
-  const cat = state.cat, c = CAT[cat], body = $('#body');
+  const cat = state.cat, col = CAT[cat].color, body = $('#body');
   resLayer.clearLayers();
-  if (!state.results.length) { body.innerHTML = `<p class="hint">附近搵唔到${c.label}。</p>`; return; }
+  if (!state.results.length) { body.innerHTML = `<p class="hint">${esc(T.noneFound(T.catLong[cat]))}</p>`; return; }
   state.results.forEach((r, i) => {
     const sel = i === state.sel;
-    L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${c.color}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
+    L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${col}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
       .on('click', () => select(i)).addTo(resLayer);
   });
   const r = state.results[state.sel], p = r.p;
-  const fromLabel = state.originSrc === 'gps' ? '由你的位置' : state.originSrc === 'pick' ? '由地圖揀的位置' : '由中環';
   body.innerHTML = `
     <article class="card">
-      <div class="head"><div class="badge" style="background:${c.color}">${state.sel+1}</div>
-        <div style="min-width:0"><h2>${esc(p.n)}</h2><div class="addr">${esc(p.a)}</div></div></div>
+      <div class="head"><div class="badge" style="background:${col}">${state.sel+1}</div>
+        <div style="min-width:0"><h2>${esc(nameOf(p))}</h2><div class="addr">${esc(addrOf(p))}</div></div></div>
       <div class="stats">
-        <div class="stat"><b>${r.t != null ? fmtT(r.t) : '—'}</b><span>${state.mode === 'foot' ? '步行' : '車程'}</span></div>
-        <div class="stat"><b>${fmtD(r.rd ?? r.d)}</b><span>${r.rd != null ? '路程' : '直線'}</span></div>
+        <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${state.mode === 'foot' ? T.walk : T.drive}</span></div>
+        <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
       </div>
       <div class="facts">${facts(p)}</div>
       <div class="actions">
-        <a class="btn primary" href="${gmaps(p)}" target="_blank" rel="noopener">開始導航 ↗</a>
-        <div class="modes seg" style="flex:none">
-          <button data-m="car" aria-pressed="${state.mode === 'car'}" aria-label="駕車">🚗</button>
-          <button data-m="foot" aria-pressed="${state.mode === 'foot'}" aria-label="步行">🚶</button>
-        </div>
+        <a class="btn primary" id="navBtn" href="${gmaps(p)}" target="_blank" rel="noopener">${T.startNav}</a>
+        <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
+        <button class="iconbtn" id="modeBtn" aria-label="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}" title="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}">${state.mode === 'foot' ? '🚗' : '🚶'}</button>
       </div>
-      <div class="src">${fromLabel}出發 · 資料：${esc(p.s)}${p.td ? '、運輸署' : ''} · 導航會開啟 Google 地圖</div>
+      <div class="src">${esc(T.from[state.originSrc])} · ${T.srcLbl}: ${esc(srcName(p.s))}${p.td && p.s !== '運輸署' ? ' + ' + srcName('運輸署') : ''} · ${esc(T.navNote)}</div>
     </article>
-    ${state.results.length > 1 ? `<ul id="others" aria-label="其他附近的${c.label}">` + state.results.map((x, i) => i === state.sel ? '' : `
-      <li><button data-i="${i}"><span class="badge small" style="background:${c.color}">${i+1}</span>
-        <span style="min-width:0;flex:1"><div class="nm">${esc(x.p.n)}</div>
-        <div class="mt">${x.t != null ? fmtT(x.t) + ' · ' : ''}${fmtD(x.rd ?? x.d)}${x.p.c === 'park' && x.p.vac != null ? ' · ' + (x.p.vac > 0 ? '空位 ' + x.p.vac : '已滿') : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · 有快充' : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+    ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
+      <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
+        <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
+        <div class="mt">${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
-  body.querySelectorAll('.modes button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; select(state.sel); });
+  $('#sayBtn').onclick = speakResult;
+  $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
 }
-document.querySelectorAll('.cat').forEach(b => b.onclick = () => findNearest(b.dataset.c));
+document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => findNearest(b.dataset.c));
+
+// ===================== Voice =====================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = T.voice;
+  const vs = speechSynthesis.getVoices(), base = T.voice.split('-')[0];
+  u.voice = vs.find(v => v.lang.replace('_', '-') === T.voice) || vs.find(v => v.lang.toLowerCase().startsWith(base)) || null;
+  speechSynthesis.speak(u);
+}
+function speakResult() {
+  const r = state.results[state.sel];
+  if (!r) return speak(T.sayNone(T.catLong[state.cat]));
+  const p = r.p, d = r.rd ?? r.d;
+  let extra = '';
+  if (p.c === 'park' && p.vac != null) extra = T.sayVac(p.vac);
+  if (p.c === 'ev' && p.ev?.[2]) extra = T.sayFast(p.ev[2]);
+  const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
+  speak(T.say(T.catLong[state.cat], nameOf(p), state.mode, t, (T.sayDist || T.fmtDist)(d), extra));
+}
+const has = (s, list) => list.some(k => s.includes(k));
+function handleSpeech(alts) {
+  const heard = alts[0] || '';
+  $('#heard').hidden = false; $('#heard').textContent = T.heard + heard;
+  for (const raw of alts) {
+    const s = ' ' + raw.toLowerCase() + ' ';
+    if (has(s, CMD.next) && state.results.length > 1) { select((state.sel + 1) % state.results.length).then(speakResult); return; }
+    if (has(s, CMD.nav) && state.results.length && !Object.values(KEYWORDS).some(k => has(s, k))) {
+      const w = window.open($('#navBtn').href, '_blank');
+      if (!w) { speak(T.tapNav); toast(T.tapNav); }
+      return;
+    }
+    const cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
+    if (cat) {
+      findNearest(cat, {speak:true}).then(() => {
+        if (has(s, CMD.walk) && state.mode !== 'foot') { state.mode = 'foot'; select(state.sel).then(speakResult); }
+        else if (has(s, CMD.drive) && state.mode !== 'car') { state.mode = 'car'; select(state.sel).then(speakResult); }
+      });
+      return;
+    }
+  }
+  speak(T.notCaught); toast(T.notCaught);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$('#mic').onclick = () => {
+  if (!SR) { toast(T.noMic, 5000); speak(T.noMic); return; }
+  if (rec) { rec.abort(); return; }
+  speechSynthesis?.cancel?.();
+  rec = new SR();
+  rec.lang = T.voice; rec.interimResults = false; rec.maxAlternatives = 3;
+  $('#mic').classList.add('on');
+  $('#heard').hidden = false; $('#heard').textContent = T.listening;
+  rec.onresult = e => handleSpeech([...e.results[0]].map(a => a.transcript));
+  rec.onerror = e => { if (e.error === 'not-allowed') toast(T.noMic); else if (e.error !== 'aborted') toast(T.notCaught); };
+  rec.onend = () => { rec = null; $('#mic').classList.remove('on'); if ($('#heard').textContent === T.listening) $('#heard').hidden = true; };
+  rec.start();
+};
+window.speechSynthesis?.getVoices?.(); // warm up the voice list
 
 // ===================== Layers panel =====================
 $('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
-  map.removeLayer(base); base = bases[b.dataset.b].addTo(map); base.eachLayer(l => l.bringToBack?.());
+  map.removeLayer(base); base = bases[b.dataset.b].addTo(map);
   document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 
@@ -415,9 +667,6 @@ const TILE = 0.01, ROAD_MIN_ZOOM = 16, METER_MIN_ZOOM = 17;
 const nsrLayer = L.layerGroup().addTo(map), meterLayer = L.layerGroup().addTo(map);
 const tileCache = {}, drawn = new Set();
 let showNsr = true, showMeter = true, parkDesc = null, drawGen = 0;
-const VEH = {1:'所有車輛', 2:'的士', 3:'小巴', 4:'貨車', 5:'其他（見備註）'};
-const TZ = {1:'24 小時', 2:'上午 8–10 時及下午 5–7 時', 3:'上午 7 時至下午 7 時', 4:'上午 7 時至午夜', 5:'其他時間（見路牌）'};
-const DAY = {1:'每日', 2:'星期日及公眾假期除外', 3:'只限星期日及公眾假期', 4:'其他日子（見路牌）'};
 function activeNow(f, now = new Date()) {
   const h = now.getHours() + now.getMinutes()/60, sun = now.getDay() === 0;
   if (f.d === 2 && sun) return false;
@@ -442,13 +691,10 @@ function nsrStyle(f) {
 }
 function nsrPopup(f) {
   const a = activeNow(f), some = f.v === 2 || f.v === 3 || f.v === 4;
-  const kind = f.t === 1 ? '全日禁區（通常為雙黃線）' : '限時禁區（通常為單黃線）';
-  const verdict = some ? `<span class="rule-ok">只限制${VEH[f.v]}</span>，私家車一般不受此限`
-    : a === true ? '<span class="rule-no">✖ 現在不可停車上落客貨</span>'
-    : a === false ? '<span class="rule-ok">✔ 現在不在限制時間內</span>' : '請以現場路牌為準';
-  return `<b>🚦 ${kind}</b><br>${verdict}<br>時間：${TZ[f.t]}<br>日子：${DAY[f.d]}<br>適用：${VEH[f.v]}`
-    + (f.r ? `<br>備註：${esc(f.r).replace(/E Tax/g, '的士除外：').replace(/Up\/ ?Off/, '上落客').replace(/Off/, '落客')}` : '')
-    + '<br><small>資料：運輸署 · 以現場路牌為準</small>';
+  const verdict = some ? `<span class="rule-ok">${esc(T.nsrOnly(T.VEH[f.v]))}</span>`
+    : a === true ? `<span class="rule-no">${T.nsrNo}</span>` : a === false ? `<span class="rule-ok">${T.nsrOk}</span>` : esc(T.nsrCheck);
+  return `<b>🚦 ${esc(f.t === 1 ? T.nsrKind24 : T.nsrKindT)}</b><br>${verdict}<br>${T.tTime}: ${esc(T.TZ[f.t])}<br>${T.tDays}: ${esc(T.DAY[f.d])}<br>${T.tApplies}: ${esc(T.VEH[f.v])}`
+    + (f.r ? `<br>${T.tRemarks}: ${esc(T.remark(f.r))}` : '') + `<br><small>${esc(T.tSrc)}</small>`;
 }
 const getTile = k => tileCache[k] ??= fetch(`data/tiles/${k}.json`).then(r => r.ok ? r.json() : {n:[], p:[]}).catch(() => ({n:[], p:[]}));
 async function drawRoadData() {
@@ -469,9 +715,9 @@ async function drawRoadData() {
     if (needM) for (const [la, lo, di] of t.p) {
       const d = parkDesc[di] || [];
       L.circleMarker([la, lo], {radius:4, color:'#fff', weight:1, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
-        .bindPopup(() => `<b>🅿 ${esc(d[0])} 路邊${d[1] === 'M' ? '咪錶' : ''}車位</b><br>車種：${esc(d[2])}`
-          + (d[3] ? `<br>每次最長：${esc(d[3])}` : '') + (d[4] ? `<br>收費時間：${esc(d[4])}` : '') + (d[5] ? `<br>備註：${esc(d[5])}` : '')
-          + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">導航去呢度 ↗</a>`)
+        .bindPopup(() => `<b>🅿 ${esc(d[0])} · ${d[1] === 'M' ? T.mMeter + ' ' : ''}${T.mRoadside}</b><br>${T.mVeh}: ${esc(d[2])}`
+          + (d[3] ? `<br>${T.mMax}: ${esc(d[3])}` : '') + (d[4] ? `<br>${T.mHours}: ${esc(d[4])}` : '') + (d[5] ? `<br>${esc(d[5])}` : '')
+          + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&hl=${T.gm}" target="_blank" rel="noopener">${T.mNav}</a>`)
         .addTo(meterLayer);
     }
   }
@@ -483,10 +729,8 @@ $('#optNsr').onchange = e => { showNsr = e.target.checked; redrawRoadData(); };
 $('#optMeter').onchange = e => { showMeter = e.target.checked; redrawRoadData(); };
 
 // ===================== Start =====================
-setOrigin(DEFAULT_POS, 'none');
-$('#originVal').textContent = '正在取得你的位置…';
+applyLang();
 startGps();
-drawRoadData();
 </script>
 </body>
 </html>

@@ -41,7 +41,8 @@ def main(src, out):
         if not cat:
             continue
         item = {"c": cat, "n": p["CHINESENAME"] or p["ENGLISHNAME"], "a": p["C_ADDRESS"] or p["E_ADDRESS"] or "",
-                "y": round(lat, 6), "x": round(lng, 6), "s": "地政總署"}
+                "y": round(lat, 6), "x": round(lng, 6), "s": "地政總署",
+                "ne": p["ENGLISHNAME"] or "", "ae": p["E_ADDRESS"] or ""}
         if p.get("TEL_NO"):
             item["tel"] = p["TEL_NO"]
         if cat == "wc":
@@ -58,13 +59,14 @@ def main(src, out):
         quick = sum(num(k) for k in p if (k.startswith("QUICK_") or k.startswith("FAST_")) and k.endswith("_no"))
         plugs = []
         for key, label in [("CHAdeMO", "CHAdeMO"), ("CCS_DC_COMBO", "CCS"), ("IEC62196", "Type 2"),
-                           ("SAEJ1772", "J1772"), ("GB_T", "GB/T"), ("BS1363", "三腳插座")]:
+                           ("SAEJ1772", "J1772"), ("GB_T", "GB/T"), ("BS1363", "BS1363")]:
             n = sum(num(k) for k in p if key in k and k.endswith("_no"))
             if n:
-                plugs.append(f"{label}×{n}")
+                plugs.append([label, n])
         pois.append({"c": "ev", "n": p.get("LOCATION_TC") or p.get("LOCATION_EN"), "a": p.get("ADDRESS_TC") or "",
                      "y": round(lat, 6), "x": round(lng, 6), "s": "環境保護署",
-                     "ev": [std, med, quick], "plugs": "、".join(plugs)})
+                     "ev": [std, med, quick], "plugs": plugs,
+                     "ne": p.get("LOCATION_EN") or "", "ae": p.get("ADDRESS_EN") or ""})
 
     # FEHD toilets (merge accessible / universal toilets at the same spot)
     fehd = []
@@ -74,19 +76,21 @@ def main(src, out):
         if kind not in ("公廁", "暢通易達洗手間", "通用洗手間", "公共浴室"):
             continue
         item = {"c": "wc", "n": p.get("NAME_TC") or p.get("NAME_EN"), "a": p.get("ADDRESS_TC") or "",
-                "y": round(lat, 6), "x": round(lng, 6), "s": "食環署"}
+                "y": round(lat, 6), "x": round(lng, 6), "s": "食環署",
+                "ne": p.get("NAME_EN") or "", "ae": p.get("ADDRESS_EN") or ""}
+        hours_en = (p.get("NSEARCH04_EN") or "").strip()
         hours = (p.get("NSEARCH04_TC") or "").strip()
         same = near(item, fehd, 30)
         if same:
             if kind in ("暢通易達洗手間", "通用洗手間"):
                 same["acc"] = 1
             if hours and not same.get("h"):
-                same["h"] = hours
+                same["h"], same["he"] = hours, hours_en
             continue
         if kind in ("暢通易達洗手間", "通用洗手間"):
             item["acc"] = 1
         if hours:
-            item["h"] = hours
+            item["h"], item["he"] = hours, hours_en
         fehd.append(item)
     pois += fehd
     # LandsD toilets not already covered by FEHD (e.g. park and pier toilets)
