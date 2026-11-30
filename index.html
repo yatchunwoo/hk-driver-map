@@ -240,6 +240,7 @@
 
 <section id="sheet">
   <div id="grab"></div>
+  <form id="originForm" class="nbform" style="flex:none"><input id="oq" type="search" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:0"><button type="button" id="oMe" class="iconbtn" aria-label="GPS">🎯</button></form>
   <form id="searchForm" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button type="submit" id="qBtn">🔍</button></form>
   <div id="cats" role="group">
     <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
@@ -261,7 +262,7 @@
 // voice: BCP-47 tag used for speech recognition and speech synthesis
 const I18N = {
   'zh-HK': {
-    voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    voice:'zh-HK', gm:'zh-TW', html:'zh-HK', originPh2:'出發地（例如：觀塘）', etaLbl:'預計到達',
     addStop:'中途站', stopPh:'打中途站，例如：海港城', viaArrive:n => `到達中途站：${n}`, sayVia:n => `中途經${n}。`,
     departLbl:'出發', departNow:'而家出發', choiceTitle:'你而家唔喺出發地', choiceGps:'由我而家位置出發', choiceVia:'先去出發地，再去目的地',
     choiceSim:'模擬行一次（預覽路線）', cancelLbl:'取消',
@@ -342,7 +343,7 @@ const I18N = {
     sayVac:n => n > 0 ? `而家仲有${n}個空位。` : '而家已經滿咗。', sayFast:n => `有${n}個快速充電。`, sayNone:c => `附近搵唔到${c}。`,
   },
   'zh-CN': {
-    voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    voice:'zh-CN', gm:'zh-CN', html:'zh-CN', originPh2:'出发地（例如：观塘）', etaLbl:'预计到达',
     addStop:'中途站', stopPh:'输入中途站，例如：海港城', viaArrive:n => `到达中途站：${n}`, sayVia:n => `途经${n}。`,
     departLbl:'出发', departNow:'现在出发', choiceTitle:'你现在不在出发地', choiceGps:'从我现在的位置出发', choiceVia:'先去出发地，再去目的地',
     choiceSim:'模拟行驶一次（预览路线）', cancelLbl:'取消',
@@ -423,7 +424,7 @@ const I18N = {
     sayVac:n => n > 0 ? `现在还有${n}个空位。` : '现在已经满了。', sayFast:n => `有${n}个快速充电。`, sayNone:c => `附近找不到${c}。`,
   },
   en: {
-    voice:'en-GB', gm:'en', html:'en', en:true,
+    voice:'en-GB', gm:'en', html:'en', en:true, originPh2:'Start from (e.g. Kwun Tong)', etaLbl:'Arrive',
     addStop:'Add stop', stopPh:'Add a stop, e.g. Harbour City', viaArrive:n => `Arriving at stop: ${n}`, sayVia:n => `Stopping at ${n}.`,
     departLbl:'Leave', departNow:'Leave now', choiceTitle:'You are not at the start point', choiceGps:'Start from where I am', choiceVia:'Go to the start point first',
     choiceSim:'Preview: simulate the drive', cancelLbl:'Cancel',
@@ -505,7 +506,7 @@ const I18N = {
     sayVac:n => n > 0 ? `${n} spaces are free now.` : 'It is full right now.', sayFast:n => `It has ${n} fast chargers.`, sayNone:c => `No ${c} found nearby.`,
   },
   es: {
-    voice:'es-ES', gm:'es', html:'es', en:true,
+    voice:'es-ES', gm:'es', html:'es', en:true, originPh2:'Salida (p. ej. Kwun Tong)', etaLbl:'Llegada',
     addStop:'Añadir parada', stopPh:'Añade una parada, p. ej. Harbour City', viaArrive:n => `Llegas a la parada: ${n}`, sayVia:n => `Con paradas en ${n}.`,
     departLbl:'Salida', departNow:'Salir ahora', choiceTitle:'No estás en el punto de salida', choiceGps:'Salir desde donde estoy', choiceVia:'Ir primero al punto de salida',
     choiceSim:'Vista previa: simular el trayecto', cancelLbl:'Cancelar',
@@ -587,7 +588,7 @@ const I18N = {
     sayVac:n => n > 0 ? `Ahora hay ${n} plazas libres.` : 'Ahora está lleno.', sayFast:n => `Tiene ${n} cargadores rápidos.`, sayNone:c => `No hay resultados cerca (${c}).`,
   },
   hi: {
-    voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    voice:'hi-IN', gm:'hi', html:'hi', en:true, originPh2:'शुरुआत (जैसे Kwun Tong)', etaLbl:'पहुँचें',
     addStop:'स्टॉप जोड़ें', stopPh:'स्टॉप लिखें, जैसे Harbour City', viaArrive:n => `स्टॉप पर पहुँचे: ${n}`, sayVia:n => `${n} पर रुकते हुए।`,
     departLbl:'निकलें', departNow:'अभी निकलें', choiceTitle:'आप शुरुआत की जगह पर नहीं हैं', choiceGps:'जहाँ हूँ वहीं से शुरू करें', choiceVia:'पहले शुरुआत की जगह जाएँ',
     choiceSim:'पूर्वावलोकन: यात्रा का सिमुलेशन', cancelLbl:'रद्द करें',
@@ -806,6 +807,8 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const state = {stops:[], depart:null, govOnly:false, vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
+  const oq = document.getElementById('oq');
+  if (oq && document.activeElement !== oq) { oq.value = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : ''; oq.placeholder = T.originPh2; }
   $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
 }
 function setOrigin(latlng, src, name = '') {
@@ -1592,6 +1595,7 @@ function renderDest() {
           ${state.depart ? `<button class="chip" id="departNow" style="padding:2px 8px;font-size:12px">${esc(T.departNow)}</button>` : ''}</span></div>
       <div class="stats">
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${T.drive}</span></div>
+        ${r.t != null ? `<div class="stat"><b>🕒 ${new Date(tripStart() + r.t * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'})}</b><span>${esc(T.etaLbl)}</span></div>` : ''}
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
@@ -1660,6 +1664,9 @@ function renderNorth() {
   $('#nbGo').onclick = () => setDest({n:nameOf(HZMB_HK), a:HZMB_HK.a, y:HZMB_HK.y, x:HZMB_HK.x});
 }
 $('#nbBtn').onclick = renderNorth;
+$('#oq').onfocus = e => e.target.select();
+$('#originForm').onsubmit = e => { e.preventDefault(); $('#oq').blur(); state.searchFor = 'origin'; runSearch($('#oq').value); };
+$('#oMe').onclick = () => { if (state.gps) { setOrigin(state.gps, 'gps'); originChosen(); } else { state.locating = true; showOriginLabel(); startGps(); } };
 
 // ===================== In-page navigation =====================
 const NAV = {on:false, sim:null};
