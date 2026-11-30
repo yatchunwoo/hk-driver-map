@@ -52,7 +52,7 @@ def tile_key(lat, lng):
 
 
 def main(src, out):
-    tiles = defaultdict(lambda: {"n": [], "p": []})
+    tiles = defaultdict(lambda: {"n": [], "p": [], "s": []})
 
     # No-stopping restrictions (lines)
     gml = open(os.path.join(src, "NSR.gml"), encoding="utf-8").read()
@@ -89,6 +89,23 @@ def main(src, out):
             tiles[tile_key(la, lo)]["p"].append([round(la, 6), round(lo, 6), desc_idx[k]])
             n += 1
     print("On-street spaces:", n, "descriptions:", len(desc))
+
+    # Speed limits (lines); roads not listed are 50 km/h. A line is stored in every tile it touches.
+    gml = open(os.path.join(src, "SPEED_LIMIT.gml"), encoding="utf-8").read()
+    n = 0
+    for obj in gml.split("<core:cityObjectMember>")[1:]:
+        a = dict(re.findall(r'name="(\w+)">\s*<gen:value>([^<]*)<', obj))
+        m = re.match(r"(\d+)", a.get("SPEED_LIMIT") or "")
+        if not m:
+            continue
+        for pl in re.findall(r"<gml:posList>([^<]+)</gml:posList>", obj):
+            v = list(map(float, pl.split()))
+            pts = [hk80_to_wgs84(v[i], v[i + 1]) for i in range(0, len(v), 2)]
+            coords = [[round(la, 5), round(lo, 5)] for la, lo in pts]
+            for k in {tile_key(la, lo) for la, lo in pts}:
+                tiles[k]["s"].append([int(m.group(1)), coords])
+            n += 1
+    print("Speed limit lines:", n)
 
     os.makedirs(os.path.join(out, "tiles"), exist_ok=True)
     for k, v in tiles.items():

@@ -58,6 +58,26 @@
   #mic{background:var(--mic);color:#fff}
   #mic.on{animation:pulse 1s infinite}
   @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(190,18,60,.25)}}
+  #navUI{position:fixed;inset:0;z-index:800;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+  #navUI > *{pointer-events:auto}
+  #navTop{margin:calc(var(--safe-t) + 8px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));background:#0f3d3e;color:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  #navArrow{font-size:40px;line-height:1;flex:none}
+  #navDist{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  #navText{font-size:16px;font-weight:600;line-height:1.3}
+  #navLanes{display:flex;gap:3px;margin-top:6px}
+  #navLanes span{min-width:26px;height:30px;border-radius:6px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
+  #navLanes span.ok{background:#fff;color:#0f3d3e;opacity:1;font-weight:800}
+  #navHint{font-size:13px;color:#fde68a;margin-top:4px}
+  #navAlert{margin:6px auto 0;background:#b91c1c;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  #navBottom{margin:0 max(8px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 8px) max(8px,env(safe-area-inset-left,0px));background:var(--panel);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 -2px 16px rgba(0,0,0,.25)}
+  #navLimit{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;border:6px solid #dc2626;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#111;font-variant-numeric:tabular-nums}
+  #navLimit.over{animation:pulse 0.8s infinite;box-shadow:0 0 0 6px rgba(220,38,38,.35)}
+  #navSpeed{flex:none;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+  #navSpeed b{font-size:24px}#navSpeed small{font-size:11px;color:var(--muted)}
+  #navSpeed.over b{color:var(--no)}
+  #navRemain{flex:1;min-width:0;font-size:14px;font-weight:600}
+  #navEnd{flex:none;background:var(--no);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700}
+  .navOn #sheet,.navOn #top,.navOn #layers{display:none!important}
   #vehModal{position:fixed;inset:0;z-index:900;background:rgba(10,20,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
   #vehModal .box{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
   #vehModal h2{margin:0;font-size:20px}#vehModal p{margin:0;font-size:13px;color:var(--muted)}
@@ -145,6 +165,12 @@
 </head>
 <body>
 <div id="map"></div>
+<div id="navUI" hidden>
+  <div id="navTop"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navDist"></div><div id="navText"></div><div id="navLanes"></div><div id="navHint"></div></div></div>
+  <div id="navAlert" hidden></div>
+  <div style="flex:1"></div>
+  <div id="navBottom"><div id="navLimit">50</div><div id="navSpeed"><b>0</b><small>km/h</small></div><div id="navRemain"></div><button id="navEnd"></button></div>
+</div>
 <div id="vehModal" hidden role="dialog" aria-modal="true" aria-labelledby="vehAsk"><div class="box"><h2 id="vehAsk" data-t="vehAsk"></h2><p data-t="vehWhy"></p><div class="grid" id="vehGrid"></div></div></div>
 
 <div id="top">
@@ -212,6 +238,13 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    navStart:'開始導航', navEnd:'結束', navNeedGps:'要開定位先可以喺網頁導航。', navArrive:'已經到達目的地。', navReroute:'重新計路線…', navGoogle:'用 Google 地圖',
+    navRemain:(t, d, eta) => `尚餘 ${t} · ${d} · ${eta} 到`,
+    mv:{left:'左轉', right:'右轉', slightleft:'稍向左轉', slightright:'稍向右轉', sharpleft:'急左轉', sharpright:'急右轉', straight:'直行', uturn:'掉頭', merge:'併線',
+      onramp:'上斜路', offramp:'落斜路出口', forkleft:'分岔路靠左', forkright:'分岔路靠右', keepleft:'靠左行', keepright:'靠右行', arrive:'到達目的地'},
+    mvRound:e => `喺迴旋處第 ${e} 個出口出`, mvAlong:r => `沿${r}直行`, mvText:(a, r) => a + (r ? `入${r}` : ''), inDist:d => `${d}後`,
+    lane:(side, n) => `請提早轉去${{left:'左邊', right:'右邊', mid:'中間'}[side]}${n}條線`,
+    overSpeed:n => `你超速喇，限速${n}公里。`, camAhead:(k, d) => `前面${d}有${k === 'sec' ? '測速相機' : '衝紅燈相機'}`,
     warnTitle:'⚠️ 溫馨提示', rlcWarn:(n, l) => `沿途有 ${n} 個衝紅燈攝影機：${l}`, secWarn:(n, l) => `沿途有 ${n} 個測速攝影機箱（唔一定有相機）：${l}`,
     dblWarn:'目的地附近係全日禁區（雙黃線），唔好停車上落客，以免被抄牌。', sglOn:t => `目的地附近係限時禁區（單黃線，${t}），預計到達時生效，唔好停車上落客。`,
     sglOff:t => `目的地附近係限時禁區（單黃線，${t}），預計到達時唔生效，但都要留意路牌。`, sayWarn:(r, c) => `溫馨提示：沿途有${[r ? r + '個衝紅燈攝影機' : '', c ? c + '個測速攝影機箱' : ''].filter(Boolean).join('同')}，請小心駕駛。`,
@@ -275,6 +308,13 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    navStart:'开始导航', navEnd:'结束', navNeedGps:'需要开启定位才能在网页导航。', navArrive:'已经到达目的地。', navReroute:'重新规划路线…', navGoogle:'用 Google 地图',
+    navRemain:(t, d, eta) => `还剩 ${t} · ${d} · ${eta} 到`,
+    mv:{left:'左转', right:'右转', slightleft:'稍向左转', slightright:'稍向右转', sharpleft:'急左转', sharpright:'急右转', straight:'直行', uturn:'掉头', merge:'并线',
+      onramp:'上匝道', offramp:'从出口下匝道', forkleft:'岔路靠左', forkright:'岔路靠右', keepleft:'靠左行驶', keepright:'靠右行驶', arrive:'到达目的地'},
+    mvRound:e => `在环岛第 ${e} 个出口出`, mvAlong:r => `沿${r}直行`, mvText:(a, r) => a + (r ? `进入${r}` : ''), inDist:d => `${d}后`,
+    lane:(side, n) => `请提前转到${{left:'左边', right:'右边', mid:'中间'}[side]}${n}条车道`,
+    overSpeed:n => `你超速了，限速${n}公里。`, camAhead:(k, d) => `前方${d}有${k === 'sec' ? '测速相机' : '闯红灯相机'}`,
     warnTitle:'⚠️ 温馨提示', rlcWarn:(n, l) => `沿途有 ${n} 个闯红灯摄影机：${l}`, secWarn:(n, l) => `沿途有 ${n} 个测速摄影机箱（不一定有相机）：${l}`,
     dblWarn:'目的地附近是全天禁区（双黄线），不要停车上下客，以免被罚。', sglOn:t => `目的地附近是限时禁区（单黄线，${t}），预计到达时生效，不要停车上下客。`,
     sglOff:t => `目的地附近是限时禁区（单黄线，${t}），预计到达时不生效，但仍要留意路牌。`, sayWarn:(r, c) => `温馨提示：沿途有${[r ? r + '个闯红灯摄影机' : '', c ? c + '个测速摄影机箱' : ''].filter(Boolean).join('和')}，请小心驾驶。`,
@@ -338,6 +378,13 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    navStart:'Start', navEnd:'End', navNeedGps:'Turn on location to navigate here.', navArrive:'You have arrived.', navReroute:'Rerouting…', navGoogle:'Use Google Maps',
+    navRemain:(t, d, eta) => `${t} · ${d} · arrive ${eta}`,
+    mv:{left:'Turn left', right:'Turn right', slightleft:'Bear left', slightright:'Bear right', sharpleft:'Sharp left', sharpright:'Sharp right', straight:'Go straight', uturn:'Make a U-turn', merge:'Merge',
+      onramp:'Take the ramp', offramp:'Take the exit', forkleft:'Keep left at the fork', forkright:'Keep right at the fork', keepleft:'Keep left', keepright:'Keep right', arrive:'Arrive at your destination'},
+    mvRound:e => `At the roundabout, take exit ${e}`, mvAlong:r => `Continue on ${r}`, mvText:(a, r) => a + (r ? ` onto ${r}` : ''), inDist:d => `In ${d}, `,
+    lane:(side, n) => `Move early into the ${n} ${{left:'left', right:'right', mid:'middle'}[side]} lane${n > 1 ? 's' : ''}`,
+    overSpeed:n => `You are over the ${n} limit.`, camAhead:(k, d) => `${k === 'sec' ? 'Speed camera' : 'Red light camera'} in ${d}`,
     warnTitle:'⚠️ Heads-up', rlcWarn:(n, l) => `${n} red light camera(s) on the way: ${l}`, secWarn:(n, l) => `${n} speed camera box(es) on the way (not always armed): ${l}`,
     dblWarn:'The destination is in a 24-hour no-stopping zone (double yellow). Do not stop to pick up or drop off; you may get a ticket.', sglOn:t => `The destination is in a timed no-stopping zone (single yellow, ${t}) that will be in force when you arrive. Do not stop there.`,
     sglOff:t => `The destination has a timed no-stopping zone (single yellow, ${t}), not in force when you arrive. Still check the signs.`, sayWarn:(r, c) => `Heads-up: ${[r ? r + ' red light cameras' : '', c ? c + ' speed camera boxes' : ''].filter(Boolean).join(' and ')} on the way. Drive carefully.`,
@@ -402,6 +449,13 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    navStart:'Iniciar', navEnd:'Salir', navNeedGps:'Activa la ubicación para navegar aquí.', navArrive:'Has llegado.', navReroute:'Recalculando…', navGoogle:'Usar Google Maps',
+    navRemain:(t, d, eta) => `${t} · ${d} · llegada ${eta}`,
+    mv:{left:'Gira a la izquierda', right:'Gira a la derecha', slightleft:'Ligeramente a la izquierda', slightright:'Ligeramente a la derecha', sharpleft:'Giro cerrado a la izquierda', sharpright:'Giro cerrado a la derecha', straight:'Sigue recto', uturn:'Cambio de sentido', merge:'Incorpórate',
+      onramp:'Toma la rampa', offramp:'Toma la salida', forkleft:'En la bifurcación, a la izquierda', forkright:'En la bifurcación, a la derecha', keepleft:'Mantente a la izquierda', keepright:'Mantente a la derecha', arrive:'Llegas a tu destino'},
+    mvRound:e => `En la rotonda, toma la salida ${e}`, mvAlong:r => `Sigue por ${r}`, mvText:(a, r) => a + (r ? ` hacia ${r}` : ''), inDist:d => `En ${d}, `,
+    lane:(side, n) => `Cámbiate pronto a ${n === 1 ? 'el carril' : `los ${n} carriles`} de la ${{left:'izquierda', right:'derecha', mid:'zona central'}[side]}`,
+    overSpeed:n => `Vas por encima del límite de ${n}.`, camAhead:(k, d) => `${k === 'sec' ? 'Radar' : 'Cámara de semáforo'} en ${d}`,
     warnTitle:'⚠️ Aviso', rlcWarn:(n, l) => `${n} cámara(s) de semáforo en rojo en el camino: ${l}`, secWarn:(n, l) => `${n} cabina(s) de radar en el camino (no siempre activas): ${l}`,
     dblWarn:'El destino está en zona de prohibido parar las 24 h (doble línea amarilla). No pares para subir o bajar: te pueden multar.', sglOn:t => `El destino está en zona de prohibido parar por horario (línea amarilla, ${t}), vigente a tu llegada. No pares allí.`,
     sglOff:t => `El destino tiene zona de prohibido parar por horario (línea amarilla, ${t}), no vigente a tu llegada. Revisa igualmente las señales.`, sayWarn:(r, c) => `Aviso: ${[r ? r + ' cámaras de semáforo' : '', c ? c + ' cabinas de radar' : ''].filter(Boolean).join(' y ')} en el camino. Conduce con cuidado.`,
@@ -466,6 +520,13 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    navStart:'शुरू करें', navEnd:'बंद करें', navNeedGps:'यहाँ नेविगेट करने के लिए लोकेशन चालू करें।', navArrive:'आप पहुँच गए।', navReroute:'रास्ता फिर से निकाल रहे हैं…', navGoogle:'Google Maps इस्तेमाल करें',
+    navRemain:(t, d, eta) => `${t} · ${d} · ${eta} पहुँचें`,
+    mv:{left:'बाएँ मुड़ें', right:'दाएँ मुड़ें', slightleft:'हल्का बाएँ', slightright:'हल्का दाएँ', sharpleft:'तेज़ बाएँ', sharpright:'तेज़ दाएँ', straight:'सीधे चलें', uturn:'यू-टर्न लें', merge:'लेन में मिलें',
+      onramp:'रैंप पर चढ़ें', offramp:'एग्ज़िट लें', forkleft:'दोराहे पर बाएँ रहें', forkright:'दोराहे पर दाएँ रहें', keepleft:'बाएँ रहें', keepright:'दाएँ रहें', arrive:'मंज़िल पर पहुँचें'},
+    mvRound:e => `गोल चक्कर पर ${e}वाँ एग्ज़िट लें`, mvAlong:r => `${r} पर सीधे चलें`, mvText:(a, r) => (r ? `${r} की ओर ` : '') + a, inDist:d => `${d} बाद `,
+    lane:(side, n) => `पहले से ${{left:'बाईं', right:'दाईं', mid:'बीच की'}[side]} ${n} लेन में आ जाएँ`,
+    overSpeed:n => `आप ${n} की सीमा से तेज़ चल रहे हैं।`, camAhead:(k, d) => `${d} आगे ${k === 'sec' ? 'स्पीड कैमरा' : 'रेड लाइट कैमरा'}`,
     warnTitle:'⚠️ ध्यान दें', rlcWarn:(n, l) => `रास्ते में ${n} रेड लाइट कैमरा: ${l}`, secWarn:(n, l) => `रास्ते में ${n} स्पीड कैमरा बॉक्स (हमेशा चालू नहीं): ${l}`,
     dblWarn:'मंज़िल पर 24 घंटे रुकना मना है (दोहरी पीली लाइन)। सवारी चढ़ाने-उतारने के लिए न रुकें, चालान हो सकता है।', sglOn:t => `मंज़िल पर समय-सीमित पाबंदी (एक पीली लाइन, ${t}) पहुँचने के समय लागू होगी। वहाँ न रुकें।`,
     sglOff:t => `मंज़िल पर समय-सीमित पाबंदी (एक पीली लाइन, ${t}) पहुँचने के समय लागू नहीं होगी। फिर भी बोर्ड देखें।`, sayWarn:(r, c) => `ध्यान दें: रास्ते में ${[r ? r + ' रेड लाइट कैमरा' : '', c ? c + ' स्पीड कैमरा बॉक्स' : ''].filter(Boolean).join(' और ')} हैं। सावधानी से चलाएँ।`,
@@ -666,6 +727,7 @@ function setOrigin(latlng, src, name = '') {
   originMarker.setLatLng(latlng);
 }
 function onGps(p) {
+  if (NAV.on && !NAV.sim) navFix(p.coords);
   const ll = [p.coords.latitude, p.coords.longitude], first = !state.gps;
   state.gps = ll; state.locating = false;
   if (!meMarker) {
@@ -1160,7 +1222,8 @@ function renderResults() {
       ${cat === 'fuel' && OIL ? fuelControls() : ''}
       ${p.url ? `<a class="src" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>` : ''}
       <div class="actions">
-        <a class="btn primary" id="navBtn" href="${gmaps(p)}" target="_blank" rel="noopener">${T.startNav}</a>
+        <button class="btn primary" id="navGo">▶ ${esc(T.navStart)}</button>
+        <a class="iconbtn" id="navBtn" href="${gmaps(p)}" target="_blank" rel="noopener" title="${esc(T.navGoogle)}" aria-label="${esc(T.navGoogle)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;color:var(--ink)">G</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
         <button class="iconbtn" id="modeBtn" aria-label="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}" title="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}">${state.mode === 'foot' ? '🚗' : '🚶'}</button>
       </div>
@@ -1174,6 +1237,7 @@ function renderResults() {
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   bindGov();
   $('#sayBtn').onclick = speakResult;
+  $('#navGo').onclick = () => startNav({y:p.y, x:p.x, n:nameOf(p)});
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
   body.querySelectorAll('#fuelType button').forEach(b => b.onclick = () => {
     state.fuelType = b.dataset.k;
@@ -1335,7 +1399,8 @@ function renderDest() {
       ${warnHtml(r.warn)}
       ${costHtml()}
       <div class="actions">
-        <a class="btn primary" id="navBtn" href="${navUrl}" target="_blank" rel="noopener">${T.startNav}</a>
+        <button class="btn primary" id="navGo">▶ ${esc(T.navStart)}</button>
+        <a class="iconbtn" id="navBtn" href="${navUrl}" target="_blank" rel="noopener" title="${esc(T.navGoogle)}" aria-label="${esc(T.navGoogle)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;color:var(--ink)">G</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
       ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥'}[b.cat]}</span>
@@ -1349,6 +1414,7 @@ function renderDest() {
       <div class="src">${esc(T.from[state.originSrc])} · 地址：OGCIO ALS · ${esc(T.navNote)}</div>
     </article>`;
   $('#sayBtn').onclick = speakDest;
+  $('#navGo').onclick = () => startNav({y:d.y, x:d.x, n:d.n});
   $('#body').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => {
     if (b.classList.contains('along')) { state.near = null; state.along = destRoute?.pts || densify(state.origin, [d.y, d.x]); }
     else { state.along = null; state.near = state.dest; }
@@ -1362,6 +1428,163 @@ function renderDest() {
   $('#chgOrigin').onclick = askOrigin;
   $('#startHere').onclick = () => { setOrigin([d.y, d.x], 'pick'); destLayer.clearLayers(); routeLayer.clearLayers(); state.dest = null; $('#body').innerHTML = `<p class="hint">${esc(T.originSet)}</p>`; toast(T.originSet); };
 }
+
+// ===================== In-page navigation =====================
+const NAV = {on:false, sim:null};
+const MV_ICON = {left:'⬅️', right:'➡️', slightleft:'↖️', slightright:'↗️', sharpleft:'↙️', sharpright:'↘️', straight:'⬆️', uturn:'↩️', merge:'⤴️',
+  onramp:'↗️', offramp:'↘️', forkleft:'↖️', forkright:'↗️', keepleft:'↖️', keepright:'↗️', roundabout:'🔄', arrive:'🏁'};
+const LANE_ICON = {left:'↰', 'slight left':'↖', 'sharp left':'↰', right:'↱', 'slight right':'↗', 'sharp right':'↱', straight:'↑', uturn:'↶', none:'↑'};
+function mvKey(m) {
+  const t = m.type, mod = (m.modifier || 'straight').replace(' ', '');
+  if (t === 'arrive') return 'arrive';
+  if (/roundabout|rotary/.test(t)) return 'roundabout';
+  if (t === 'on ramp') return 'onramp';
+  if (t === 'off ramp') return 'offramp';
+  if (t === 'fork') return mod.includes('left') ? 'forkleft' : 'forkright';
+  if (t === 'merge') return 'merge';
+  if (t === 'new name' || t === 'continue' || t === 'depart') return mod === 'slightleft' ? 'keepleft' : mod === 'slightright' ? 'keepright' : /left|right|uturn/.test(mod) ? mod : 'straight';
+  return MV_ICON[mod] ? mod : 'straight';
+}
+const roadName = n => { if (!n) return ''; const i = n.search(/[A-Za-z]/); return lang.startsWith('zh') ? (i > 0 ? n.slice(0, i).trim() : n) : (i >= 0 ? n.slice(i).trim() : n); };
+function stepText(st) {
+  if (st.key === 'roundabout') return T.mvRound(st.exit || 1) + (st.road ? ' · ' + st.road : '');
+  if (st.key === 'straight') return st.road ? T.mvAlong(st.road) : T.mv.straight;
+  return T.mvText(T.mv[st.key] || T.mv.straight, st.key === 'arrive' ? '' : st.road);
+}
+function laneAdvice(lanes) { // which side the valid lanes are on
+  if (!lanes?.length) return null;
+  const ok = lanes.map(l => l.valid), n = ok.filter(Boolean).length;
+  if (!n || n === ok.length) return null;
+  const first = ok.indexOf(true), last = ok.lastIndexOf(true);
+  return {side:first === 0 ? 'left' : last === ok.length - 1 ? 'right' : 'mid', n};
+}
+async function buildNav(from, dest) {
+  const mode = state.mode === 'foot' ? 'foot' : 'car';
+  const j = await osrm(mode, `route/v1/driving/${from[1]},${from[0]};${dest.x},${dest.y}?overview=full&geometries=geojson&steps=true`, 9000);
+  const rt = j.routes[0], pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  let from_i = 0;
+  const steps = rt.legs[0].steps.map(st => {
+    const loc = [st.maneuver.location[1], st.maneuver.location[0]];
+    let bi = from_i, bd = Infinity;
+    for (let i = from_i; i < pts.length; i++) { const d = dist(pts[i], loc); if (d < bd) { bd = d; bi = i; } if (d > bd + 300) break; }
+    from_i = bi;
+    return {at:cum[bi], key:mvKey(st.maneuver), road:roadName(st.name || st.ref || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
+  });
+  const cams = (await loadCameras()).map(c => {
+    let bi = -1, bd = 30; for (let i = 0; i < pts.length - 1; i++) { const d = segDist([c.y, c.x], pts[i], pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
+    return bi < 0 ? null : {c, at:cum[bi], said:false};
+  }).filter(Boolean);
+  return {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, mode, idx:0, off:0};
+}
+async function startNav(dest) {
+  if (!state.gps && !NAV.simOk) { toast(T.navNeedGps, 5000); speak(T.navNeedGps); return; }
+  const from = state.gps || state.origin;
+  try { Object.assign(NAV, {on:true, dest, route:await buildNav(from, dest), lastWarn:0, limit:50, arrived:false}); }
+  catch (e) { NAV.on = false; toast(T.navReroute); return; }
+  document.body.classList.add('navOn'); $('#navUI').hidden = false; $('#navEnd').textContent = T.navEnd;
+  map.removeLayer(nsrLayer); map.removeLayer(meterLayer); map.removeLayer(catLayer);
+  try { NAV.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  routeLayer.clearLayers();
+  NAV.line = L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer);
+  map.setView(from, 17);
+  navFix({latitude:from[0], longitude:from[1], speed:null});
+}
+function endNav() {
+  NAV.on = false; NAV.sim && clearInterval(NAV.sim); NAV.sim = null;
+  document.body.classList.remove('navOn'); $('#navUI').hidden = true;
+  nsrLayer.addTo(map); meterLayer.addTo(map); catLayer.addTo(map);
+  try { NAV.lock?.release(); } catch (e) {}
+  if (state.dest && !state.cat) setDest(state.dest); else if (state.cat) select(state.sel);
+}
+$('#navEnd').onclick = endNav;
+function speedLimitAt(q) { // nearest Transport Department speed-limit line within 25 m, else 50 km/h
+  const k = `${Math.floor(q[0] / TILE)}_${Math.floor(q[1] / TILE)}`, v = TILEV[k];
+  if (!v) { getTile(k); return NAV.limit || 50; } // loads in the background; use the last known limit meanwhile
+  let best = 25, lim = 50;
+  for (const [l, c] of v.s || []) for (let i = 0; i < c.length - 1; i++) { const d = segDist(q, c[i], c[i + 1]); if (d < best) { best = d; lim = l; } }
+  return lim;
+}
+function beep() {
+  try { const a = NAV.ac ||= new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {}
+}
+async function navFix(c) {
+  if (!NAV.on) return;
+  const R = NAV.route, q = [c.latitude, c.longitude], now = Date.now();
+  // where are we on the route?
+  let bi = R.idx, bd = Infinity;
+  for (let i = Math.max(0, R.idx - 5); i < Math.min(R.pts.length - 1, R.idx + 120); i++) { const d = segDist(q, R.pts[i], R.pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
+  R.idx = bi;
+  const pos = R.cum[bi] + Math.min(dist(R.pts[bi], q), R.cum[bi + 1] - R.cum[bi] || 0);
+  // speed: GPS speed, or from the last two fixes
+  let kmh = c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null;
+  if (kmh == null && NAV.last) { const dt = (now - NAV.last.t) / 1000; if (dt > 0.5) kmh = dist(NAV.last.q, q) / dt * 3.6; }
+  NAV.last = {q, t:now};
+  if (bd > 50) { // off the route: recalculate after three fixes
+    if (++R.off >= 3 && !NAV.busy) {
+      NAV.busy = true; $('#navText').textContent = T.navReroute; speak(T.navReroute);
+      try { NAV.route = await buildNav(q, NAV.dest); routeLayer.clearLayers(); L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer); } catch (e) {}
+      NAV.busy = false; return;
+    }
+  } else R.off = 0;
+  if (!NAV.sim) map.panTo(q, {animate:true}); else map.setView(q, map.getZoom(), {animate:false});
+  // next manoeuvre
+  const next = R.steps.find(st => st.at > pos + 8 && st.key !== 'straight') || R.steps[R.steps.length - 1];
+  const dNext = Math.max(0, next.at - pos), remain = Math.max(0, R.total - pos);
+  $('#navArrow').textContent = MV_ICON[next.key] || '⬆️';
+  $('#navDist').textContent = T.fmtDist(dNext);
+  $('#navText').textContent = stepText(next);
+  const lanes = next.lanes || [];
+  $('#navLanes').innerHTML = lanes.length > 1 ? lanes.map(l => `<span class="${l.valid ? 'ok' : ''}">${LANE_ICON[l.indications?.[0]] || '↑'}</span>`).join('') : '';
+  const adv = laneAdvice(lanes);
+  $('#navHint').textContent = adv && dNext < 900 ? T.lane(adv.side, adv.n) : '';
+  // voice prompts: far / near (with lane advice) / now
+  const far = (kmh || 0) > 60 ? 1000 : 500;
+  // each turn gets at most three prompts: early (with lane advice), ~200 m, and at the turn.
+  // A prompt only fires if the previous one was more than 150 m earlier, so nothing repeats.
+  if (next.key !== 'straight') {
+    const end = T.en ? '. ' : '。', laneTxt = adv ? T.lane(adv.side, adv.n) + end : '';
+    const ahead = step => T.inDist((T.sayDist || T.fmtDist)(Math.round(dNext / step) * step)) + stepText(next) + end + laneTxt;
+    const stage = dNext <= 60 ? 'now' : dNext <= 250 ? 'near' : dNext <= far ? 'far' : null;
+    if (stage && !next.said.has(stage) && (stage === 'now' || next.lastAt == null || next.lastAt - dNext > 150)) {
+      next.said.add(stage); next.lastAt = dNext;
+      speak(stage === 'now' ? stepText(next) : ahead(stage === 'far' ? 50 : 10));
+    }
+  }
+  // cameras ahead
+  const cam = R.cams.find(x => !x.said && x.at - pos > 0 && x.at - pos < 400);
+  if (cam) { cam.said = true; const txt = T.camAhead(cam.c.k, (T.sayDist || T.fmtDist)(Math.round((cam.at - pos) / 50) * 50)); speak(txt); navAlert('📸 ' + txt); }
+  // speed limit and speeding
+  const lim = speedLimitAt(q); NAV.limit = lim;
+  $('#navLimit').textContent = lim;
+  const over = kmh != null && kmh > lim + 5;
+  $('#navLimit').classList.toggle('over', over); $('#navSpeed').classList.toggle('over', over);
+  $('#navSpeed b').textContent = kmh != null ? Math.round(kmh) : '–';
+  if (over && now - NAV.lastWarn > 20000) { NAV.lastWarn = now; beep(); speak(T.overSpeed(lim)); navAlert('⚠️ ' + T.overSpeed(lim)); }
+  // remaining
+  const left = R.dur * remain / Math.max(1, R.total);
+  const eta = new Date(now + left * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'});
+  $('#navRemain').textContent = T.navRemain(T.fmtMin(left), T.fmtDist(remain), eta);
+  if (remain < 30 && !NAV.arrived) { NAV.arrived = true; speak(T.navArrive); navAlert('🏁 ' + T.navArrive); setTimeout(endNav, 6000); }
+}
+let navAlertT;
+function navAlert(t) { const a = $('#navAlert'); a.textContent = t; a.hidden = false; clearTimeout(navAlertT); navAlertT = setTimeout(() => a.hidden = true, 6000); }
+// Drive along the route without GPS (for trying it out): navSim(50) -> 50 km/h
+window.navSim = (kmh = 40, fast = 1) => { // fast: time speed-up for testing
+  if (!NAV.on) return 'start navigation first';
+  NAV.sim && clearInterval(NAV.sim);
+  let along = 0;
+  NAV.sim = setInterval(() => {
+    const R = NAV.route; along += kmh / 3.6 * fast;
+    let i = R.cum.findIndex(c => c > along); if (i < 0) { clearInterval(NAV.sim); i = R.pts.length - 1; }
+    const a = R.pts[Math.max(0, i - 1)], b = R.pts[i], f = (along - R.cum[Math.max(0, i - 1)]) / Math.max(1, R.cum[i] - R.cum[Math.max(0, i - 1)]);
+    const q = [a[0] + (b[0] - a[0]) * Math.min(1, f), a[1] + (b[1] - a[1]) * Math.min(1, f)];
+    meMarker ? meMarker.setLatLng(q) : (meMarker = L.marker(q, {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[18,18]}), zIndexOffset:1000}).addTo(map));
+    navFix({latitude:q[0], longitude:q[1], speed:kmh / 3.6});
+  }, 1000);
+  return 'simulating';
+};
 
 // ===================== Voice =====================
 function speak(text) {
@@ -1402,8 +1625,7 @@ function handleSpeech(alts) {
     if (has(s, CMD.next) && state.results.length > 1) { select((state.sel + 1) % state.results.length).then(speakResult); return; }
     const navOnly = CMD.nav.reduce((t, k) => t.split(k).join(''), s).replace(/[\s.,!?。，！？]/g, '').length <= 2;
     if (has(s, CMD.nav) && navOnly && $('#navBtn') && !Object.values(KEYWORDS).some(k => has(s, k))) {
-      const w = window.open($('#navBtn').href, '_blank');
-      if (!w) { speak(T.tapNav); toast(T.tapNav); }
+      if ($('#navGo')) $('#navGo').click(); else { const w = window.open($('#navBtn').href, '_blank'); if (!w) { speak(T.tapNav); toast(T.tapNav); } }
       return;
     }
     let cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
@@ -1489,7 +1711,8 @@ function nsrPopup(f) {
   return `<b>🚦 ${esc(f.t === 1 ? T.nsrKind24 : T.nsrKindT)}</b><br>${verdict}<br>${T.tTime}: ${esc(T.TZ[f.t])}<br>${T.tDays}: ${esc(T.DAY[f.d])}<br>${T.tApplies}: ${esc(T.VEH[f.v])}`
     + (f.r ? `<br>${T.tRemarks}: ${esc(T.remark(f.r))}` : '') + `<br><small>${esc(T.tSrc)}</small>`;
 }
-const getTile = k => tileCache[k] ??= fetch(`data/tiles/${k}.json`).then(r => r.ok ? r.json() : {n:[], p:[]}).catch(() => ({n:[], p:[]}));
+const TILEV = {}; // loaded tiles, for synchronous lookups (speed limits while navigating)
+const getTile = k => tileCache[k] ??= fetch(`data/tiles/${k}.json`).then(r => r.ok ? r.json() : {n:[], p:[], s:[]}).catch(() => ({n:[], p:[], s:[]})).then(v => (TILEV[k] = v));
 async function drawRoadData() {
   const z = map.getZoom();
   if (z < ROAD_MIN_ZOOM) { drawGen++; nsrLayer.clearLayers(); meterLayer.clearLayers(); drawn.clear(); return; }
