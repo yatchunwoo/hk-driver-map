@@ -10,6 +10,13 @@
 
 搜尋地點：地標來自地政總署 iGeoCom（`data/places.json`），地址來自政府資訊科技總監辦公室「地址查詢服務」（als.gov.hk，即時查詢）。
 
+## 收費資料
+
+- 隧道費：運輸署道路網絡（`data/tolls.json`，`tools/build_tolls.py`，私家車，海隧／東隧／西隧／大欖按時段收費；星期日當假期計，公眾假期未有計入）。
+- 停車場時租同限高：運輸署停車場基本資料（即時讀取，約 150 個有時租）。
+- 充電收費：政府未有公開數據。
+- 油費：按消委會牌價同用戶設定嘅油耗（預設每公升 10 公里）估算。
+
 ## 油價
 
 `data/oilprice.json` 由 GitHub Actions（`.github/workflows/oilprice.yml`）每日 06:15 同 12:15 自動由消委會更新。手動更新：`python tools/update_oilprice.py data`。

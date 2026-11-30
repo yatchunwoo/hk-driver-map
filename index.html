@@ -160,6 +160,8 @@
   <div class="key"><i style="border-top:3px dotted #6b7280"></i><span data-t="k4"></span></div>
   <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px;flex:none"></span><span data-t="k5"></span></div>
   <div class="key" data-t="kNote"></div>
+  <h3 data-t="kmL"></h3>
+  <input type="number" id="optKmL" min="3" max="40" step="0.5" inputmode="decimal" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
   <a href="privacy.html" style="font-size:13px;color:var(--brand)" data-t="privacy"></a>
 </div>
 
@@ -185,6 +187,12 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    walkTo:m => `泊車後行去目的地 ${m}`, doorTotal:m => `連行路共約 ${m}`, sayWalk:m => `泊車後行過去大約${m}。`,
+    costTitle:'今次行程費用', fuelEst:(y, k, pr) => `油費約 $${y}（每公升行 ${k} 公里 · $${pr}/公升）`, parkFee:(n, p) => `泊車：${n} · 時租 $${p}`,
+    noFeeData:'泊車收費：目的地附近未有資料', evFee:'充電收費：政府未有公開數據，以現場為準', tripTotal:t => `單程約 $${t}（未計泊車）`,
+    kmL:'油耗：每公升行幾多公里', sayFuel:y => `油費大約${y}蚊。`, sayTotal:t => `單程大約${t}蚊，未計泊車。`,
+    noToll:'唔使隧道費', tollTotal:t => `隧道費合共 $${t}`, tollNote:'按預計經過時間計', perHour:p => `時租 $${p}`, heightLim:h => `限高 ${h} 米`,
+    sayToll:(n, t) => `途經${n}，隧道費大約${t}蚊。`, sayFee:p => `時租${p}蚊。`,
     originPh:'打出發地點，例如：沙田新城市廣場', originTip:'打出發地點，或者喺地圖上點一下', nowDest:'出發地已設定，而家打你想去嘅地方。',
     tripFrom:'由', tripTo:'去', bestTitle:'最近嘅設施', nearTag:'目的地附近', alongTag:'沿途', offRoute:d => `離路線 ${d}`, alongChips:'沿途搵：',
     sayBest:(c, n) => `${c}最近係${n}。`,
@@ -227,6 +235,12 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    walkTo:m => `停车后步行到目的地 ${m}`, doorTotal:m => `连步行共约 ${m}`, sayWalk:m => `停车后步行大约${m}。`,
+    costTitle:'本次行程费用', fuelEst:(y, k, pr) => `油费约 $${y}（每升行 ${k} 公里 · $${pr}/升）`, parkFee:(n, p) => `停车：${n} · 时租 $${p}`,
+    noFeeData:'停车收费：目的地附近暂无资料', evFee:'充电收费：政府未公开数据，以现场为准', tripTotal:t => `单程约 $${t}（未计停车）`,
+    kmL:'油耗：每升行多少公里', sayFuel:y => `油费大约${y}港元。`, sayTotal:t => `单程大约${t}港元，未计停车。`,
+    noToll:'不用隧道费', tollTotal:t => `隧道费合计 $${t}`, tollNote:'按预计经过时间计算', perHour:p => `时租 $${p}`, heightLim:h => `限高 ${h} 米`,
+    sayToll:(n, t) => `途经${n}，隧道费大约${t}港元。`, sayFee:p => `时租${p}港元。`,
     originPh:'输入出发地点，例如：沙田新城市广场', originTip:'输入出发地点，或者在地图上点一下', nowDest:'出发地已设定，现在输入你想去的地方。',
     tripFrom:'从', tripTo:'到', bestTitle:'最近的设施', nearTag:'目的地附近', alongTag:'沿途', offRoute:d => `离路线 ${d}`, alongChips:'沿途找：',
     sayBest:(c, n) => `${c}最近是${n}。`,
@@ -269,6 +283,12 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    walkTo:m => `${m} walk from the car park`, doorTotal:m => `about ${m} door to door`, sayWalk:m => `Then about ${m} on foot.`,
+    costTitle:'Trip costs', fuelEst:(y, k, pr) => `Fuel about $${y} (${k} km per litre · $${pr}/L)`, parkFee:(n, p) => `Parking: ${n} · $${p}/hour`,
+    noFeeData:'Parking charges: no data near your destination', evFee:'Charging prices: not published in government data, check on site', tripTotal:t => `One way about $${t} (before parking)`,
+    kmL:'Fuel economy: km per litre', sayFuel:y => `Fuel about ${y} dollars.`, sayTotal:t => `About ${t} dollars one way, before parking.`,
+    noToll:'No tolls', tollTotal:t => `Tolls total $${t}`, tollNote:'at your expected time through', perHour:p => `$${p}/hour`, heightLim:h => `Height limit ${h} m`,
+    sayToll:(n, t) => `Via ${n}. Tolls about ${t} dollars.`, sayFee:p => `Parking is ${p} dollars an hour.`,
     originPh:'Starting point, e.g. New Town Plaza', originTip:'Type a starting point, or tap the map', nowDest:'Start point set. Now type where you are going.',
     tripFrom:'From', tripTo:'To', bestTitle:'Nearest places', nearTag:'near destination', alongTag:'on the way', offRoute:d => `${d} off the route`, alongChips:'On the way:',
     sayBest:(c, n) => `Nearest ${c}: ${n}.`,
@@ -312,6 +332,12 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    walkTo:m => `${m} a pie desde el parking`, doorTotal:m => `unos ${m} en total`, sayWalk:m => `Luego unos ${m} a pie.`,
+    costTitle:'Coste del viaje', fuelEst:(y, k, pr) => `Combustible unos $${y} (${k} km por litro · $${pr}/L)`, parkFee:(n, p) => `Parking: ${n} · $${p}/hora`,
+    noFeeData:'Tarifas de parking: sin datos cerca del destino', evFee:'Precio de carga: no publicado en datos oficiales, consúltalo allí', tripTotal:t => `Solo ida unos $${t} (sin parking)`,
+    kmL:'Consumo: km por litro', sayFuel:y => `Combustible unos ${y} dólares.`, sayTotal:t => `Unos ${t} dólares solo ida, sin contar el parking.`,
+    noToll:'Sin peajes', tollTotal:t => `Peajes: $${t} en total`, tollNote:'según la hora prevista de paso', perHour:p => `$${p}/hora`, heightLim:h => `Altura máx. ${h} m`,
+    sayToll:(n, t) => `Por ${n}. Peajes de unos ${t} dólares.`, sayFee:p => `Aparcar cuesta ${p} dólares la hora.`,
     originPh:'Punto de salida, p. ej. New Town Plaza', originTip:'Escribe el punto de salida o toca el mapa', nowDest:'Salida fijada. Ahora escribe adónde vas.',
     tripFrom:'Desde', tripTo:'Hasta', bestTitle:'Lo más cercano', nearTag:'cerca del destino', alongTag:'en el camino', offRoute:d => `a ${d} de la ruta`, alongChips:'En el camino:',
     sayBest:(c, n) => `${c} más cercano: ${n}.`,
@@ -355,6 +381,12 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    walkTo:m => `पार्किंग से पैदल ${m}`, doorTotal:m => `कुल लगभग ${m}`, sayWalk:m => `फिर पैदल लगभग ${m}।`,
+    costTitle:'यात्रा का ख़र्च', fuelEst:(y, k, pr) => `ईंधन लगभग $${y} (${k} किमी प्रति लीटर · $${pr}/लीटर)`, parkFee:(n, p) => `पार्किंग: ${n} · $${p}/घंटा`,
+    noFeeData:'पार्किंग शुल्क: मंज़िल के पास जानकारी नहीं', evFee:'चार्जिंग शुल्क: सरकारी डेटा में नहीं, मौके पर देखें', tripTotal:t => `एक तरफ़ लगभग $${t} (पार्किंग के बिना)`,
+    kmL:'माइलेज: किमी प्रति लीटर', sayFuel:y => `ईंधन लगभग ${y} डॉलर।`, sayTotal:t => `एक तरफ़ लगभग ${t} डॉलर, पार्किंग के बिना।`,
+    noToll:'कोई टोल नहीं', tollTotal:t => `कुल टोल $${t}`, tollNote:'अनुमानित गुज़रने के समय के हिसाब से', perHour:p => `$${p}/घंटा`, heightLim:h => `ऊँचाई सीमा ${h} मीटर`,
+    sayToll:(n, t) => `${n} से होकर। टोल लगभग ${t} डॉलर।`, sayFee:p => `पार्किंग ${p} डॉलर प्रति घंटा।`,
     originPh:'शुरुआत की जगह, जैसे New Town Plaza', originTip:'शुरुआत की जगह लिखें या नक्शे पर टैप करें', nowDest:'शुरुआत तय हो गई। अब लिखें कि कहाँ जाना है।',
     tripFrom:'से', tripRev:true, tripTo:'तक', bestTitle:'सबसे नज़दीकी जगहें', nearTag:'मंज़िल के पास', alongTag:'रास्ते में', offRoute:d => `रास्ते से ${d}`, alongChips:'रास्ते में ढूंढें:',
     sayBest:(c, n) => `सबसे नज़दीकी ${c}: ${n}.`,
@@ -498,7 +530,7 @@ $('#lang').onchange = e => {
 };
 
 // ===================== Location =====================
-const state = {dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const state = {kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
@@ -557,15 +589,89 @@ map.on('click', e => {
 });
 
 // ===================== Places data =====================
-let POIS = [], OIL = null;
-const offerText = o => typeof o.offer === 'string' ? o.offer : (o.offer?.[lang] || o.offer?.['zh-HK'] || o.offer?.en || Object.values(o.offer || {})[0] || '');
+let POIS = [], OIL = null, TOLLS = [];
+const offerText = o => typeof o.offer === 'string' ? o.offer : (o.offer?.[lang] || (T.en ? o.offer?.en || o.offer?.['zh-HK'] : o.offer?.['zh-HK'] || o.offer?.en) || Object.values(o.offer || {})[0] || '');
+// "07:00 - 23:00 $20 per hour (private car)" -> [{s:420, e:1380, p:20}]
+function parseHourly(txt) {
+  const out = []; let carSection = true;
+  for (const line of txt.split(/<br\s*\/?>|\n/i)) {
+    const l = line.trim(); if (!l) continue;
+    if (/motor ?cycle|goods|coach|lorry|bus/i.test(l) && !/private car/i.test(l)) { if (!/\$/.test(l)) carSection = false; continue; }
+    if (/private car/i.test(l) && !/\$/.test(l)) { carSection = true; continue; }
+    const m = l.match(/(?:(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*)?\$\s?(\d+(?:\.\d+)?)\s*(?:per hour|\/\s*hour|\/hr)/i);
+    if (m && (carSection || /private car/i.test(l)))
+      out.push(m[1] ? {s:+m[1] * 60 + +m[2], e:+m[3] * 60 + +m[4], p:+m[5]} : {s:0, e:1440, p:+m[5]});
+  }
+  return out;
+}
+function feeNow(p, when = new Date()) {
+  if (!p.hr?.length) return null;
+  const t = when.getHours() * 60 + when.getMinutes();
+  const hit = p.hr.find(h => h.e > h.s ? t >= h.s && t < h.e : t >= h.s || t < h.e);
+  return (hit || p.hr[0]).p;
+}
+function segDist(q, a, b) { // metres from point q to segment ab (local flat approximation)
+  const k = Math.cos(q[0] * Math.PI / 180), X = p => [(p[1] - q[1]) * 111320 * k, (p[0] - q[0]) * 111320];
+  const [ax, ay] = X(a), [bx, by] = X(b), dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+function tollPrice(t, when) {
+  if (t.fixed != null) return t.fixed;
+  const list = t.tv?.[when.getDay() === 0 ? 'B' : 'A'] || t.tv?.A || [];
+  const m = when.getHours() * 60 + when.getMinutes() + when.getSeconds() / 60;
+  return (list.find(([a, b]) => m >= a && m <= b + 0.99) || list[0] || [0, 0, 0])[2];
+}
+function routeTolls(pts, duration) { // tunnels / bridges whose toll point the route passes
+  const out = [];
+  for (const t of TOLLS) {
+    let best = Infinity, at = 0;
+    for (const q of t.pts) for (let i = 0; i < pts.length - 1; i++) { const d = segDist(q, pts[i], pts[i + 1]); if (d < best) { best = d; at = i; } }
+    if (best < 40) {
+      const when = new Date(Date.now() + (duration || 0) * 1000 * at / Math.max(1, pts.length - 1));
+      out.push({t, price:tollPrice(t, when), at});
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+const tollName = x => (T.en && x.t.ne) ? x.t.ne : x.t.n;
+const money = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+function tripCost() {
+  const r = destRoute || {}, d = state.dest;
+  const km = (r.rd ?? (d ? dist(state.origin, [d.y, d.x]) * 1.3 : 0)) / 1000;
+  const prices = Object.values(OIL?.prices?.[state.fuelType] || {});
+  const pr = prices.length ? Math.min(...prices) : null;
+  const fuel = pr != null ? Math.round(km / state.kmL * pr) : null;
+  const tolls = r.tolls ? r.tolls.reduce((a, x) => a + x.price, 0) : 0;
+  // nearest car park with a published hourly charge, within 600 m of the destination
+  const pk = d && POIS.filter(p => p.c === 'park' && p.open !== false && feeNow(p) != null)
+    .map(p => ({p, dd:dist([d.y, d.x], [p.y, p.x])})).filter(x => x.dd <= 600).sort((a, b) => a.dd - b.dd)[0];
+  return {fuel, pr, tolls, pk, total:(fuel || 0) + tolls};
+}
+function costHtml() {
+  const c = tripCost(), rows = [];
+  rows.push(tollHtml(destRoute?.tolls));
+  if (c.fuel != null) rows.push(`<div class="facts"><span class="fact">⛽ ${esc(T.fuelEst(c.fuel, state.kmL, c.pr.toFixed(2)))}</span></div>`);
+  rows.push(`<div class="facts"><span class="fact">🅿️ ${esc(c.pk ? T.parkFee(nameOf(c.pk.p), money(feeNow(c.pk.p))) : T.noFeeData)}</span></div>`);
+  rows.push(`<div class="facts"><span class="fact">🔌 ${esc(T.evFee)}</span></div>`);
+  rows.push(`<div class="facts"><span class="fact good" style="font-weight:700">💰 ${esc(T.tripTotal(money(c.total)))}</span></div>`);
+  return `<div class="hint">${esc(T.costTitle)}</div>` + rows.join('');
+}
+function tollHtml(list) {
+  if (!list) return '';
+  if (!list.length) return `<div class="facts"><span class="fact">🚇 ${esc(T.noToll)}</span></div>`;
+  const total = list.reduce((a, x) => a + x.price, 0);
+  return `<div class="facts">${list.map(x => `<span class="fact">🚇 ${esc(tollName(x))} $${money(x.price)}</span>`).join('')}${list.length > 1 ? `<span class="fact good">${esc(T.tollTotal(money(total)))}</span>` : ''}</div><div class="src">${esc(T.tollNote)}</div>`;
+}
+const sayTolls = list => list?.length ? T.sayToll(list.map(tollName).join(T.en ? ', ' : '、'), money(list.reduce((a, x) => a + x.price, 0))) : '';
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
 const ready = (async () => {
   const [pois, oil, offers] = await Promise.all([
     getJSON('data/pois.json', 30000),
     getJSON('data/oilprice.json').catch(() => null),
     getJSON('data/offers.json').catch(() => []),
-  ]);
+    getJSON('data/tolls.json').catch(() => ({tolls:[]})),
+  ]).then(([a, b, c, d]) => { TOLLS = d.tolls || []; return [a, b, c]; });
   POIS = pois; OIL = oil;
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
   for (const o of offers || []) {
@@ -589,13 +695,28 @@ const ready = (async () => {
       let m = null, best = 80;
       for (const p of parks) { const d = dist(ll, [p.y, p.x]); if (d < best) { best = d; m = p; } }
       if (!m) { m = {c:'park', n:t.name, a:t.displayAddress || '', y:ll[0], x:ll[1], s:'運輸署'}; POIS.push(m); parks.push(m); }
-      m.td = 1;
+      m.td = 1; m.tdId = t.park_Id;
+      // parking concessions published by the car park (Transport Department data)
+      const pv = (t.privateCar?.privileges || []).map((x, i) => ({zh:x.description, en:(e.privateCar?.privileges || [])[i]?.description})).filter(x => x.zh);
+      for (const x of pv) POIS.push({c:'offer', n:t.name, ne:e.name, a:t.displayAddress || '', ae:e.displayAddress, y:ll[0], x:ll[1], s:'運輸署', offer:{'zh-HK':x.zh.replace(/\n/g, '；'), en:(x.en || '').replace(/\n/g, '; ')}});
       if (!m.ne && e.name) m.ne = e.name;
       if (!m.ae && e.displayAddress) m.ae = e.displayAddress;
       if (v) { m.vac = v.vacancy; m.vt = (v.lastupdate || '').slice(11, 16); }
       if (t.opening_status) m.open = t.opening_status === 'OPEN';
     }
   } catch (e) { console.warn('TD vacancy unavailable', e); }
+  try { // hourly charges and height limits (Transport Department car park basic info)
+    const info = await getJSON('https://resource.data.one.gov.hk/td/carpark/basic_info_all.json', 20000);
+    const parks = POIS.filter(p => p.c === 'park');
+    for (const b of info.car_park || []) {
+      let m = parks.find(p => p.tdId === b.park_id);
+      if (!m) { let best = 80; for (const p of parks) { const d = dist([b.latitude, b.longitude], [p.y, p.x]); if (d < best) { best = d; m = p; } } }
+      if (!m) continue;
+      if (b.height) m.hgt = b.height;
+      const hr = parseHourly(b.remark_en || '');
+      if (hr.length) m.hr = hr;
+    }
+  } catch (e) { console.warn('car park basic info unavailable', e); }
   // link each deal to the car park / place it belongs to (within 80 m)
   const offs = POIS.filter(p => p.c === 'offer');
   if (offs.length) for (const p of POIS) if (p.c !== 'offer') {
@@ -634,6 +755,11 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     cands.sort((a, b) => score(a) - score(b));
   } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
   if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.dd - b.dd); // closest to where you are going
+  if (state.near && cat === 'park') try { // how long you walk from each car park to the destination
+    const coords = [[state.near.y, state.near.x], ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
+    const w = await osrm('foot', `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
+    cands.forEach((c, i) => { c.wt = w.durations[0][i + 1]; });
+  } catch (e) { cands.forEach(c => { c.wt = c.dd / 1.2; }); } // fallback: straight line at walking pace
   if (cat === 'fuel' && state.fuelSort === 'cheap') // cheapest of the nearby stations, then quickest
     cands.sort((a, b) => (fuelPrice(a.p) ?? 1e3) - (fuelPrice(b.p) ?? 1e3) || (a.t ?? a.d) - (b.t ?? b.d));
   if (id !== searchId) return;
@@ -666,12 +792,24 @@ async function select(i, {fit = true} = {}) {
     const rt = j.routes[0];
     r.t = rt.duration; r.rd = rt.distance;
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+    r.tolls = state.mode === 'car' ? routeTolls(pts, rt.duration) : [];
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:state.mode === 'foot' ? '#7c3aed' : '#1d72f3', weight:5, dashArray:state.mode === 'foot' ? '1 9' : null, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) {
     if (id !== routeId) return;
     pts = [o, dst];
     L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer);
+  }
+  if (state.near && r.p.c === 'park' && state.mode === 'car') { // walking leg: car park -> destination
+    const nd = [state.near.y, state.near.x];
+    let wpts = [dst, nd];
+    try {
+      const w = await osrm('foot', `route/v1/driving/${dst[1]},${dst[0]};${nd[1]},${nd[0]}?overview=full&geometries=geojson`, 6000);
+      if (id !== routeId) return;
+      wpts = w.routes[0].geometry.coordinates.map(([lo, la]) => [la, lo]); r.wt = w.routes[0].duration;
+    } catch (e) {}
+    L.polyline(wpts, {color:'#7c3aed', weight:5, dashArray:'1 9', lineCap:'round', interactive:false}).addTo(routeLayer);
+    pts = pts.concat(wpts);
   }
   if (fit) { const pad = sheetPad(); map.fitBounds(L.latLngBounds(pts).extend(o), {paddingTopLeft:pad.tl, paddingBottomRight:pad.br, maxZoom:18}); }
   renderResults();
@@ -682,6 +820,8 @@ function sheetPad() {
 }
 function facts(p) {
   const f = [];
+  if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
+  if (p.c === 'park' && p.hgt) f.push(`<span class="fact">↕ ${esc(T.heightLim(p.hgt))}</span>`);
   if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
   if (p.c === 'ev') {
     const [s, m, q] = p.ev || [0, 0, 0];
@@ -728,6 +868,8 @@ function renderResults() {
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${state.mode === 'foot' ? T.walk : T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? r.d))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
       </div>
+      ${tollHtml(r.tolls)}
+      ${r.wt != null ? `<div class="facts"><span class="fact good">🚶 ${esc(T.walkTo(T.fmtMin(r.wt)))}</span>${r.t != null ? `<span class="fact">⏱ ${esc(T.doorTotal(T.fmtMin(r.t + r.wt)))}</span>` : ''}</div>` : ''}
       <div class="facts">${r.ar != null ? `<span class="fact good">🛣️ ${esc(T.alongTag)} · ${esc(T.offRoute(T.fmtDist(r.ar)))}</span>` : ''}${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
       ${cat === 'fuel' && OIL ? fuelControls() : ''}
       ${p.url ? `<a class="src" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>` : ''}
@@ -742,7 +884,7 @@ function renderResults() {
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' && feeNow(x.p) != null ? ' · ' + esc(T.perHour(money(feeNow(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   $('#sayBtn').onclick = speakResult;
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
@@ -767,6 +909,8 @@ function drawOffers() {
         pickPlace(p);
       }).addTo(offerLayer);
 }
+$('#optKmL').value = state.kmL;
+$('#optKmL').onchange = e => { const v = +e.target.value; if (v >= 3 && v <= 40) { state.kmL = v; try { localStorage.setItem('kmL', v); } catch (err) {} if (state.dest && !state.cat) renderDest(); } };
 $('#optOffers').onchange = e => { showOffers = e.target.checked; drawOffers(); };
 document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state.near = null; state.along = null; findNearest(b.dataset.c); });
 
@@ -859,10 +1003,16 @@ async function setDest(d, {speak:say = false} = {}) {
     const j = await osrm('car', `route/v1/driving/${o[1]},${o[0]};${d.x},${d.y}?overview=full&geometries=geojson`);
     const rt = j.routes[0];
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-    destRoute = {t:rt.duration, rd:rt.distance, pts};
+    destRoute = {t:rt.duration, rd:rt.distance, pts, tolls:routeTolls(pts, rt.duration)};
     L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
     L.polyline(pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
   } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
+  if (state.dest !== d) return;
+  const bp = tripBest().find(b => b.cat === 'park');
+  if (bp) try {
+    const w = await osrm('foot', `route/v1/driving/${bp.p.x},${bp.p.y};${d.x},${d.y}?overview=false`, 6000);
+    destRoute.walk = w.routes[0].duration;
+  } catch (e) { destRoute.walk = bp.dd / 1.2; }
   if (state.dest !== d) return;
   const pad = sheetPad(); map.fitBounds(L.latLngBounds(pts).extend(o), {paddingTopLeft:pad.tl, paddingBottomRight:pad.br, maxZoom:17});
   renderDest();
@@ -871,8 +1021,8 @@ async function setDest(d, {speak:say = false} = {}) {
 function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
-  const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '')).join(' ');
-  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + best);
+  const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
+  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -889,13 +1039,14 @@ function renderDest() {
         <div class="stat"><b>${r.t != null ? esc(T.fmtMin(r.t)) : '—'}</b><span>${T.drive}</span></div>
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
       </div>
+      ${costHtml()}
       <div class="actions">
         <a class="btn primary" id="navBtn" href="${navUrl}" target="_blank" rel="noopener">${T.startNav}</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
       ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽'}[b.cat]}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
-        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
+        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
       <div class="hint">${esc(T.nearDest)}</div>
       <div class="chips">${chip('park', '🅿️')}${chip('fuel', '⛽')}${chip('ev', '🔌')}${chip('wc', '🚻')}${chip('offer', '🎁')}</div>
       <div class="hint">${esc(T.alongChips)}</div>
@@ -936,8 +1087,11 @@ function speakResult() {
   if (p.c === 'park' && p.vac != null) extra = T.sayVac(p.vac);
   if (p.c === 'ev' && p.ev?.[2]) extra = T.sayFast(p.ev[2]);
   if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) extra = T.sayPrice(T.fuelTypes[state.fuelType], pr.toFixed(2)); }
+  if (p.c === 'park' && feeNow(p) != null) extra += ' ' + T.sayFee(money(feeNow(p)));
+  if (r.wt != null) extra += ' ' + T.sayWalk((T.sayMin || T.fmtMin)(r.wt));
   const offs = p.c === 'offer' ? [p] : (p.offers || []);
   if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
+  extra += ' ' + sayTolls(r.tolls);
   const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
   speak(T.say(T.catLong[state.cat], nameOf(p), state.mode, t, (T.sayDist || T.fmtDist)(d), extra));
 }

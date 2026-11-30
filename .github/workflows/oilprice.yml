@@ -1,4 +1,4 @@
-name: Update fuel prices
+name: Update fuel prices and tolls
 on:
   schedule:
     - cron: "15 22,4 * * *"   # 06:15 and 12:15 Hong Kong time
@@ -14,12 +14,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/update_oilprice.py data
+      - run: python tools/build_tolls.py data
       - name: Commit if changed
         run: |
-          if [ -n "$(git status --porcelain data/oilprice.json)" ]; then
+          if [ -n "$(git status --porcelain data/oilprice.json data/tolls.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-            git add data/oilprice.json
-            git commit -m "更新油價"
+            git add data/oilprice.json data/tolls.json
+            git commit -m "更新油價／隧道費"
             git push
           fi
