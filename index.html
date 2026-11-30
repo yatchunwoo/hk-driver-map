@@ -208,6 +208,10 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    feeUnknown:'💲 收費：未有公開資料', feeUnknownShort:'收費未知',
+    evPark:'泊車收費', evParkNone:'泊車收費：未有資料', evParkNote:'充電費以外，泊車費可能另計，以現場為準', payLbl:'付款：',
+    payNames:{octopus:'八達通', visa:'Visa', master:'Mastercard', cash:'現金', alipay:'支付寶'}, evPayNone:'充電付款方式：政府未有公開資料，請睇營運商 App 或現場',
+    govTag:'🏛️ 政府停車場', govOnly:'🏛️ 只睇政府停車場', govNone:'附近冇政府停車場資料。', meterHint:'路邊政府咪錶位：放大地圖就會見到藍點',
     veh:{petrol:'私家車（汽油）', diesel:'私家車（柴油）', ev:'電動車', taxi:'的士', goods:'貨車（輕型）', moto:'電單車'},
     vehAsk:'你揸咩車？', vehWhy:'用嚟計隧道費、油費同上落客規則，之後可以喺 🗺️ 改。', vehLbl:'車種', taxiOk:'的士豁免，可以上落客',
     elecEst:(y, e, pr) => `電費約 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'電動車耗電：每百公里幾多度', sayElec:y => `電費大約${y}蚊。`,
@@ -229,8 +233,8 @@ const I18N = {
     fuelTypes:{std:'無鉛', prem:'特級', diesel:'柴油'}, priceToday:'今日牌價', perL:'/公升', sortNear:'最近', sortCheap:'最平',
     samePrice:'今日各油公司牌價一樣；實際價錢要睇會員同信用卡優惠。', priceSrc:d => `油價：消委會（${d}）`,
     sponsor:'贊助', until:d => `至 ${d}`, noOffers:'附近暫時未有登記嘅優惠。知道邊度有泊車或商場優惠？歡迎報料。',
-    report:'報料優惠 ↗', reportNote:'報料會公開顯示喺 GitHub，請唔好寫個人資料。', offersLayer:'優惠（🎁）',
-    reportTitle:'優惠報料：', reportBody:'地點／停車場／商場：\n優惠內容：\n有效期：\n資料來源（連結或相片）：\n',
+    report:'報料收費／優惠 ↗', reportNote:'報料會公開顯示喺 GitHub，請唔好寫個人資料。', offersLayer:'優惠（🎁）',
+    reportTitle:'優惠報料：', reportBody:'地點／停車場／商場：\n時租／收費：\n優惠內容：\n有效期：\n資料來源（連結或相片）：\n',
     sayPrice:(type, price) => `今日${type}牌價每公升${price}蚊。`, sayOffer:t => `優惠：${t}。`,
     cats:{fuel:'油站', ev:'充電', park:'停車場', wc:'廁所', lpg:'石油氣', offer:'優惠'},
     catLong:{fuel:'油站', ev:'充電站', park:'停車場', wc:'廁所', lpg:'石油氣站', offer:'優惠'},
@@ -262,6 +266,10 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    feeUnknown:'💲 收费：暂无公开资料', feeUnknownShort:'收费未知',
+    evPark:'停车收费', evParkNone:'停车收费：暂无资料', evParkNote:'充电费以外，停车费可能另计，以现场为准', payLbl:'付款：',
+    payNames:{octopus:'八达通', visa:'Visa', master:'Mastercard', cash:'现金', alipay:'支付宝'}, evPayNone:'充电付款方式：政府未公开资料，请看营运商 App 或现场',
+    govTag:'🏛️ 政府停车场', govOnly:'🏛️ 只看政府停车场', govNone:'附近没有政府停车场资料。', meterHint:'路边政府咪表位：放大地图就会看到蓝点',
     veh:{petrol:'私家车（汽油）', diesel:'私家车（柴油）', ev:'电动车', taxi:'出租车', goods:'货车（轻型）', moto:'摩托车'},
     vehAsk:'你开什么车？', vehWhy:'用来计算隧道费、油费和上下客规则，之后可以在 🗺️ 修改。', vehLbl:'车种', taxiOk:'出租车豁免，可以上下客',
     elecEst:(y, e, pr) => `电费约 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'电动车耗电：每百公里多少度', sayElec:y => `电费大约${y}港元。`,
@@ -283,8 +291,8 @@ const I18N = {
     fuelTypes:{std:'无铅', prem:'特级', diesel:'柴油'}, priceToday:'今日牌价', perL:'/升', sortNear:'最近', sortCheap:'最便宜',
     samePrice:'今天各油公司牌价相同；实际价格要看会员和信用卡优惠。', priceSrc:d => `油价：消委会（${d}）`,
     sponsor:'赞助', until:d => `至 ${d}`, noOffers:'附近暂时没有登记的优惠。知道哪里有停车或商场优惠？欢迎报料。',
-    report:'报料优惠 ↗', reportNote:'报料会公开显示在 GitHub，请不要写个人资料。', offersLayer:'优惠（🎁）',
-    reportTitle:'优惠报料：', reportBody:'地点／停车场／商场：\n优惠内容：\n有效期：\n资料来源（链接或照片）：\n',
+    report:'报料收费／优惠 ↗', reportNote:'报料会公开显示在 GitHub，请不要写个人资料。', offersLayer:'优惠（🎁）',
+    reportTitle:'优惠报料：', reportBody:'地点／停车场／商场：\n时租／收费：\n优惠内容：\n有效期：\n资料来源（链接或照片）：\n',
     sayPrice:(type, price) => `今天${type}牌价每升${price}港元。`, sayOffer:t => `优惠：${t}。`,
     cats:{fuel:'加油站', ev:'充电', park:'停车场', wc:'厕所', lpg:'石油气', offer:'优惠'},
     catLong:{fuel:'加油站', ev:'充电站', park:'停车场', wc:'厕所', lpg:'石油气站', offer:'优惠'},
@@ -316,6 +324,10 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    feeUnknown:'💲 Charges: not published', feeUnknownShort:'charges unknown',
+    evPark:'Parking charge', evParkNone:'Parking charge: no data', evParkNote:'Parking may be charged on top of charging, check on site', payLbl:'Pay by: ',
+    payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Cash', alipay:'Alipay'}, evPayNone:'How to pay for charging: not in government data, check the operator app or on site',
+    govTag:'🏛️ Government car park', govOnly:'🏛️ Government car parks only', govNone:'No government car parks nearby in the data.', meterHint:'Government street meters: zoom in to see the blue dots',
     veh:{petrol:'Private car (petrol)', diesel:'Private car (diesel)', ev:'Electric car', taxi:'Taxi', goods:'Light goods vehicle', moto:'Motorcycle'},
     vehAsk:'What do you drive?', vehWhy:'Used for tolls, fuel costs and stopping rules. Change it any time in 🗺️.', vehLbl:'Vehicle', taxiOk:'Taxis exempt: you may pick up / drop off',
     elecEst:(y, e, pr) => `Electricity about $${y} (${e} kWh per 100 km · $${pr}/kWh)`, evEff:'EV use: kWh per 100 km', sayElec:y => `Electricity about ${y} dollars.`,
@@ -337,8 +349,8 @@ const I18N = {
     fuelTypes:{std:'Standard', prem:'Premium', diesel:'Diesel'}, priceToday:'Pump price today', perL:'/L', sortNear:'Nearest', sortCheap:'Cheapest',
     samePrice:'All oil companies list the same price today. What you actually pay depends on member and credit card discounts.', priceSrc:d => `Prices: Consumer Council (${d})`,
     sponsor:'Sponsored', until:d => `until ${d}`, noOffers:'No deals listed nearby yet. Know a parking or mall deal? Tell us.',
-    report:'Report a deal ↗', reportNote:'Reports are public on GitHub. Do not include personal details.', offersLayer:'Deals (🎁)',
-    reportTitle:'Deal report: ', reportBody:'Place / car park / mall:\nDeal:\nValid until:\nSource (link or photo):\n',
+    report:'Report charges or a deal ↗', reportNote:'Reports are public on GitHub. Do not include personal details.', offersLayer:'Deals (🎁)',
+    reportTitle:'Deal report: ', reportBody:'Place / car park / mall:\nHourly charge:\nDeal:\nValid until:\nSource (link or photo):\n',
     sayPrice:(type, price) => `Today's ${type.toLowerCase()} pump price is ${price} dollars a litre.`, sayOffer:t => `Deal: ${t}.`,
     cats:{fuel:'Petrol', ev:'Charging', park:'Parking', wc:'Toilet', lpg:'LPG', offer:'Deals'},
     catLong:{fuel:'petrol station', ev:'EV charger', park:'car park', wc:'toilet', lpg:'LPG station', offer:'deal'},
@@ -371,6 +383,10 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    feeUnknown:'💲 Tarifas: no publicadas', feeUnknownShort:'tarifa desconocida',
+    evPark:'Tarifa de parking', evParkNone:'Tarifa de parking: sin datos', evParkNote:'El parking puede cobrarse aparte de la carga; consúltalo allí', payLbl:'Pago: ',
+    payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Efectivo', alipay:'Alipay'}, evPayNone:'Pago de la carga: no figura en datos oficiales; consulta la app del operador o allí',
+    govTag:'🏛️ Aparcamiento del Gobierno', govOnly:'🏛️ Solo del Gobierno', govNone:'No hay aparcamientos del Gobierno cerca en los datos.', meterHint:'Parquímetros del Gobierno: acerca el mapa para ver los puntos azules',
     veh:{petrol:'Coche (gasolina)', diesel:'Coche (diésel)', ev:'Coche eléctrico', taxi:'Taxi', goods:'Furgoneta de carga', moto:'Moto'},
     vehAsk:'¿Qué conduces?', vehWhy:'Se usa para peajes, combustible y normas de parada. Puedes cambiarlo en 🗺️.', vehLbl:'Vehículo', taxiOk:'Taxis exentos: puedes subir y bajar pasajeros',
     elecEst:(y, e, pr) => `Electricidad unos $${y} (${e} kWh/100 km · $${pr}/kWh)`, evEff:'Consumo VE: kWh por 100 km', sayElec:y => `Electricidad unos ${y} dólares.`,
@@ -392,8 +408,8 @@ const I18N = {
     fuelTypes:{std:'Normal', prem:'Súper', diesel:'Diésel'}, priceToday:'Precio de hoy', perL:'/L', sortNear:'Más cerca', sortCheap:'Más barata',
     samePrice:'Hoy todas las petroleras tienen el mismo precio. Lo que pagas depende de los descuentos de socio y de tarjeta.', priceSrc:d => `Precios: Consumer Council (${d})`,
     sponsor:'Patrocinado', until:d => `hasta ${d}`, noOffers:'Aún no hay ofertas registradas cerca. ¿Conoces una oferta de parking o de centro comercial? Avísanos.',
-    report:'Enviar una oferta ↗', reportNote:'Los avisos son públicos en GitHub. No incluyas datos personales.', offersLayer:'Ofertas (🎁)',
-    reportTitle:'Oferta: ', reportBody:'Lugar / parking / centro comercial:\nOferta:\nVálida hasta:\nFuente (enlace o foto):\n',
+    report:'Enviar tarifas u ofertas ↗', reportNote:'Los avisos son públicos en GitHub. No incluyas datos personales.', offersLayer:'Ofertas (🎁)',
+    reportTitle:'Oferta: ', reportBody:'Lugar / parking / centro comercial:\nTarifa por hora:\nOferta:\nVálida hasta:\nFuente (enlace o foto):\n',
     sayPrice:(type, price) => `Precio de hoy (${type}): ${price.replace('.', ',')} dólares por litro.`, sayOffer:t => `Oferta: ${t}.`,
     cats:{fuel:'Gasolinera', ev:'Carga', park:'Parking', wc:'Baño', lpg:'GLP', offer:'Ofertas'},
     catLong:{fuel:'gasolinera', ev:'punto de carga', park:'aparcamiento', wc:'baño público', lpg:'estación de GLP', offer:'oferta'},
@@ -426,6 +442,10 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    feeUnknown:'💲 शुल्क: प्रकाशित नहीं', feeUnknownShort:'शुल्क अज्ञात',
+    evPark:'पार्किंग शुल्क', evParkNone:'पार्किंग शुल्क: जानकारी नहीं', evParkNote:'चार्जिंग के अलावा पार्किंग शुल्क अलग लग सकता है, मौके पर देखें', payLbl:'भुगतान: ',
+    payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'नकद', alipay:'Alipay'}, evPayNone:'चार्जिंग भुगतान: सरकारी डेटा में नहीं, ऑपरेटर ऐप या मौके पर देखें',
+    govTag:'🏛️ सरकारी पार्किंग', govOnly:'🏛️ सिर्फ़ सरकारी पार्किंग', govNone:'आसपास कोई सरकारी पार्किंग दर्ज नहीं।', meterHint:'सरकारी मीटर पार्किंग: नीले बिंदु देखने के लिए ज़ूम करें',
     veh:{petrol:'निजी कार (पेट्रोल)', diesel:'निजी कार (डीज़ल)', ev:'इलेक्ट्रिक कार', taxi:'टैक्सी', goods:'हल्का माल वाहन', moto:'मोटरसाइकिल'},
     vehAsk:'आप कौन सी गाड़ी चलाते हैं?', vehWhy:'टोल, ईंधन ख़र्च और रुकने के नियमों के लिए। 🗺️ में कभी भी बदलें।', vehLbl:'वाहन', taxiOk:'टैक्सी को छूट: सवारी चढ़ा/उतार सकते हैं',
     elecEst:(y, e, pr) => `बिजली लगभग $${y} (${e} kWh/100 किमी · $${pr}/kWh)`, evEff:'EV खपत: kWh प्रति 100 किमी', sayElec:y => `बिजली लगभग ${y} डॉलर।`,
@@ -447,8 +467,8 @@ const I18N = {
     fuelTypes:{std:'स्टैंडर्ड', prem:'प्रीमियम', diesel:'डीज़ल'}, priceToday:'आज का दाम', perL:'/लीटर', sortNear:'सबसे पास', sortCheap:'सबसे सस्ता',
     samePrice:'आज सभी तेल कंपनियों का दाम एक जैसा है। असली कीमत मेंबरशिप और क्रेडिट कार्ड छूट पर निर्भर है।', priceSrc:d => `दाम: Consumer Council (${d})`,
     sponsor:'प्रायोजित', until:d => `${d} तक`, noOffers:'आसपास अभी कोई ऑफ़र दर्ज नहीं है। पार्किंग या मॉल का कोई ऑफ़र पता है? हमें बताएं।',
-    report:'ऑफ़र बताएं ↗', reportNote:'जानकारी GitHub पर सार्वजनिक दिखेगी। निजी जानकारी न लिखें।', offersLayer:'ऑफ़र (🎁)',
-    reportTitle:'ऑफ़र: ', reportBody:'जगह / पार्किंग / मॉल:\nऑफ़र:\nकब तक:\nस्रोत (लिंक या फ़ोटो):\n',
+    report:'शुल्क या ऑफ़र बताएं ↗', reportNote:'जानकारी GitHub पर सार्वजनिक दिखेगी। निजी जानकारी न लिखें।', offersLayer:'ऑफ़र (🎁)',
+    reportTitle:'ऑफ़र: ', reportBody:'जगह / पार्किंग / मॉल:\nप्रति घंटा शुल्क:\nऑफ़र:\nकब तक:\nस्रोत (लिंक या फ़ोटो):\n',
     sayPrice:(type, price) => `आज ${type} का दाम ${price} डॉलर प्रति लीटर है।`, sayOffer:t => `ऑफ़र: ${t}.`,
     cats:{fuel:'पेट्रोल', ev:'चार्जिंग', park:'पार्किंग', wc:'शौचालय', lpg:'LPG', offer:'ऑफ़र'},
     catLong:{fuel:'पेट्रोल पंप', ev:'चार्जिंग स्टेशन', park:'पार्किंग', wc:'शौचालय', lpg:'LPG स्टेशन', offer:'ऑफ़र'},
@@ -604,7 +624,7 @@ const VEH_ICON = {petrol:'🚗', diesel:'🚙', ev:'🔋', taxi:'🚕', goods:'�
 const TOLL_CLASS = {petrol:'PC', diesel:'PC', ev:'PC', taxi:'TA', goods:'LGV', moto:'MC'};
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const state = {vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const state = {govOnly:false, vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
@@ -663,7 +683,7 @@ map.on('click', e => {
 });
 
 // ===================== Places data =====================
-let POIS = [], OIL = null, TOLLS = [];
+let POIS = [], OIL = null, TOLLS = [], GPA = [];
 const offerText = o => typeof o.offer === 'string' ? o.offer : (o.offer?.[lang] || (T.en ? o.offer?.en || o.offer?.['zh-HK'] : o.offer?.['zh-HK'] || o.offer?.en) || Object.values(o.offer || {})[0] || '');
 // "07:00 - 23:00 $20 per hour (private car)" -> [{s:420, e:1380, p:20}]
 function parseHourly(txt) {
@@ -749,6 +769,7 @@ function tollHtml(list) {
   return `<div class="facts">${list.map(x => `<span class="fact">🚇 ${esc(tollName(x))} $${money(x.price)}</span>`).join('')}${list.length > 1 ? `<span class="fact good">${esc(T.tollTotal(money(total)))}</span>` : ''}</div><div class="src">${esc(T.tollNote)}</div>`;
 }
 const sayTolls = list => list?.length ? T.sayToll(list.map(tollName).join(T.en ? ', ' : '、'), money(list.reduce((a, x) => a + x.price, 0))) : '';
+const parkInfo = p => p.c === 'park' && (feeNow(p) != null || !!p.feeTxt || p.vac != null);
 const evMinKwh = p => { const v = (p.live?.c || []).map(c => c.kwh).filter(v => v != null); return v.length ? Math.min(...v) : null; };
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
 let EV_T = 0;
@@ -765,6 +786,18 @@ async function loadEvLive() { // live chargers, prices and power (EPD, via /api/
       m.lid = e.id; m.live = e;
     }
     EV_T = j.t;
+    const parks = POIS.filter(p => p.c === 'park');
+    for (const g of GPA) {
+      const site = POIS.find(p => p.c === 'ev' && p.live && (p.n || '').includes(g.n));
+      let m = parks.find(p => (p.n || '').includes(g.n)) || (site && parks.find(p => dist([site.y, site.x], [p.y, p.x]) < 80));
+      if (!m && site) { m = {c:'park', n:g.n + '停車場', ne:g.ne ? g.ne + ' Car Park' : '', a:g.a, y:site.y, x:site.x, s:'政府產業署'}; POIS.push(m); parks.push(m); }
+      if (!m) continue;
+      m.gov = 1; m.feeTxt = {zh:g.fee, en:g.feee || g.fee};
+      const h = g.fee.match(/每小時[:：]\s*\$(\d+)/), hh = g.fee.match(/每半小時[:：]\s*\$(\d+)/);
+      if (!m.hr && (h || hh)) m.hr = [{s:0, e:1440, p:h ? +h[1] : 2 * +hh[1]}];
+      if (site) site.parkRef = m;
+    }
+    for (const p of POIS) if (p.c === 'park' && /政府|市政大廈|Government/i.test((p.n || '') + (p.ne || ''))) p.gov = 1;
     if (state.cat === 'ev' && state.results.length) renderResults();
     if (state.dest && !state.cat) renderDest();
   } catch (e) { console.warn('EV live data unavailable', e); }
@@ -775,7 +808,8 @@ const ready = (async () => {
     getJSON('data/oilprice.json').catch(() => null),
     getJSON('data/offers.json').catch(() => []),
     getJSON('data/tolls.json').catch(() => ({tolls:[]})),
-  ]).then(([a, b, c, d]) => { TOLLS = d.tolls || []; return [a, b, c]; });
+    getJSON('data/gpa_parks.json').catch(() => []),
+  ]).then(([a, b, c, d, g]) => { TOLLS = d.tolls || []; GPA = g || []; return [a, b, c]; });
   POIS = pois; OIL = oil;
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
   for (const o of offers || []) {
@@ -800,6 +834,8 @@ const ready = (async () => {
       for (const p of parks) { const d = dist(ll, [p.y, p.x]); if (d < best) { best = d; m = p; } }
       if (!m) { m = {c:'park', n:t.name, a:t.displayAddress || '', y:ll[0], x:ll[1], s:'運輸署'}; POIS.push(m); parks.push(m); }
       m.td = 1; m.tdId = t.park_Id;
+      if (t.nature === 'government') m.gov = 1;
+      if (t.paymentMethods?.length) m.pay = t.paymentMethods;
       // parking concessions published by the car park (Transport Department data)
       const pv = (t.privateCar?.privileges || []).map((x, i) => ({zh:x.description, en:(e.privateCar?.privileges || [])[i]?.description})).filter(x => x.zh);
       for (const x of pv) POIS.push({c:'offer', n:t.name, ne:e.name, a:t.displayAddress || '', ae:e.displayAddress, y:ll[0], x:ll[1], s:'運輸署', offer:{'zh-HK':x.zh.replace(/\n/g, '；'), en:(x.en || '').replace(/\n/g, '; ')}});
@@ -852,17 +888,20 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     state.results = cands; drawCategory(cat); await select(0, {fit:!quiet}); if (speak) speakResult();
     return;
   }
-  const cands = POIS.filter(p => p.c === cat && p.open !== false)
+  const cands = POIS.filter(p => p.c === cat && p.open !== false && !(cat === 'park' && state.govOnly && !p.gov))
     .map(p => ({p, d:dist(o, [p.y, p.x]), dd:state.near ? dist(center, [p.y, p.x]) : null}))
-    .sort((a, b) => (a.dd ?? a.d) - (b.dd ?? b.d)).slice(0, 10);
+    .sort((a, b) => (a.dd ?? a.d) - (b.dd ?? b.d));
+  const top = cands.splice(0, 10);
+  if (cat === 'park') { const far = (top[top.length - 1]?.dd ?? top[top.length - 1]?.d ?? 0) * 1.6; top.push(...cands.filter(c => parkInfo(c.p) && (c.dd ?? c.d) <= far).slice(0, 4)); }
+  cands.length = 0; cands.push(...top);
   try { // rank by real travel time
     const coords = [o, ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const t = await osrm(state.mode, `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
     cands.forEach((c, i) => { c.t = t.durations[0][i+1]; c.rd = t.distances?.[0]?.[i+1]; });
-    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 || c.p.live?.a === 0 ? 1e6 : 0); // full car parks / busy chargers last
+    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 || c.p.live?.a === 0 ? 1e6 : 0) + (c.p.c === 'park' && !parkInfo(c.p) ? 120 : 0); // full last; known charges get a 2-minute edge
     cands.sort((a, b) => score(a) - score(b));
   } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
-  if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.dd - b.dd); // closest to where you are going
+  if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || (a.dd + (parkInfo(a.p) ? 0 : 100)) - (b.dd + (parkInfo(b.p) ? 0 : 100))); // closest to where you are going; known charges count as 100 m closer
   if (state.near && cat === 'park') try { // how long you walk from each car park to the destination
     const coords = [[state.near.y, state.near.x], ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const w = await osrm('foot', `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
@@ -928,7 +967,10 @@ function sheetPad() {
 }
 function facts(p) {
   const f = [];
+  if (p.c === 'park' && feeNow(p) == null && !p.feeTxt) f.push(`<span class="fact bad">${esc(T.feeUnknown)}</span>`);
   if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
+  if (p.c === 'park' && p.gov) f.push(`<span class="fact good">${esc(T.govTag)}</span>`);
+  if (p.c === 'park' && p.pay) f.push(`<span class="fact">💳 ${esc(T.payLbl + p.pay.map(k => T.payNames[k] || k).join('、'))}</span>`);
   if (p.c === 'park' && p.feeTxt) f.push(`<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? p.feeTxt.zh || p.feeTxt.en : p.feeTxt.en || p.feeTxt.zh)}</div></details>`);
   if (p.c === 'park' && p.hgt) f.push(`<span class="fact">↕ ${esc(T.heightLim(p.hgt))}</span>`);
   if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
@@ -940,8 +982,12 @@ function facts(p) {
       + (c.kwh != null ? `<span>${esc(T.perKwh(money(c.kwh)))}</span>` : '')
       + (c.hr != null ? `<span>${esc(c.hr === 0 ? T.freeCharge : T.perHrC(money(c.hr)))}</span>` : '')
       + (c.idle ? `<span>${esc(T.idleFee(money(c.idle)))}</span>` : '') + '</div>').join('');
+    const pk = p.parkRef || POIS.filter(x => x.c === 'park' && (x.feeTxt || x.hr) && dist([p.y, p.x], [x.y, x.x]) < 60).sort((a, b) => dist([p.y, p.x], [a.y, a.x]) - dist([p.y, p.x], [b.y, b.x]))[0];
+    const pkHtml = pk ? `<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px"><span class="fact">🅿️ ${esc(T.evPark)}${feeNow(pk) != null ? ' · ' + esc(T.perHour(money(feeNow(pk)))) : ''}</span>${pk.gov ? `<span class="fact">${esc(T.govTag)}</span>` : ''}${pk.pay ? `<span class="fact">💳 ${esc(T.payLbl + pk.pay.map(k => T.payNames[k] || k).join('、'))}</span>` : ''}`
+        + (pk.feeTxt ? `<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? pk.feeTxt.zh || pk.feeTxt.en : pk.feeTxt.en || pk.feeTxt.zh)}</div></details>` : '') + `<span class="src">${esc(T.evParkNote)}</span></div>`
+      : `<span class="fact">🅿️ ${esc(T.evParkNone)}</span>`;
     const op = lang.startsWith('zh') ? (e.op || e.ope) : (e.ope || e.op);
-    return f.join('') + `<div class="evrows" style="flex-basis:100%">${rows}</div>` + (op ? `<span class="fact">${esc(T.evOp + op)}</span>` : '')
+    return f.join('') + `<div class="evrows" style="flex-basis:100%">${rows}</div>` + (op ? `<span class="fact">${esc(T.evOp + op)}</span>` : '') + pkHtml + `<span class="fact">💳 ${esc(T.evPayNone)}</span>`
       + `<div class="src" style="flex-basis:100%">${esc(T.evLiveSrc(new Date(EV_T).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'})))}</div>`;
   }
   if (p.c === 'ev') {
@@ -957,8 +1003,12 @@ function facts(p) {
     if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
   }
   if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) f.push(`<span class="fact">${T.priceToday} · ${T.fuelTypes[state.fuelType]} $${pr.toFixed(2)}${T.perL}</span>`); }
-  for (const o of (p.c === 'offer' ? [p] : p.offers || []))
-    f.push(`<span class="fact offer">🎁 ${esc(offerText(o))}${o.until ? ' · ' + esc(T.until(o.until)) : ''}</span>` + (o.sponsor ? `<span class="fact sponsor">${T.sponsor}</span>` : ''));
+  for (const o of (p.c === 'offer' ? [p] : p.offers || [])) {
+    const full = offerText(o), parts = full.split(/[；;]\s*/).filter(Boolean);
+    let short = parts[0] || full; if (short.length > 90) short = short.slice(0, 88) + '…';
+    f.push(`<span class="fact offer">🎁 ${esc(short)}${o.until ? ' · ' + esc(T.until(o.until)) : ''}</span>` + (o.sponsor ? `<span class="fact sponsor">${T.sponsor}</span>` : '')
+      + (short !== full ? `<details class="fee" style="flex-basis:100%"><summary>🎁 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(full.replace(/[；;]\s*/g, '\n'))}</div></details>` : ''));
+  }
   return f.join('');
 }
 const reportUrl = () => `https://github.com/yatchunwoo/hk-driver-map/issues/new?title=${encodeURIComponent(T.reportTitle)}&body=${encodeURIComponent(T.reportBody)}`;
@@ -974,14 +1024,16 @@ const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin
 function renderResults() {
   const cat = state.cat, col = CAT[cat].color, body = $('#body');
   resLayer.clearLayers();
-  if (!state.results.length) { body.innerHTML = `<p class="hint">${esc(cat === 'offer' ? T.noOffers : T.noneFound(T.catLong[cat]))}</p>` + (cat === 'offer' ? reportHtml() : ''); return; }
+  const govBar = cat === 'park' ? `<div class="chips"><button class="chip" id="govOnly" aria-pressed="${state.govOnly}" style="${state.govOnly ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${esc(T.govOnly)}</button></div><div class="src">🔵 ${esc(T.meterHint)}</div>` : '';
+  const bindGov = () => { const g = $('#govOnly'); if (g) g.onclick = () => { state.govOnly = !state.govOnly; findNearest('park'); }; };
+  if (!state.results.length) { body.innerHTML = govBar + `<p class="hint">${esc(cat === 'offer' ? T.noOffers : cat === 'park' && state.govOnly ? T.govNone : T.noneFound(T.catLong[cat]))}</p>` + (cat === 'offer' ? reportHtml() : ''); bindGov(); return; }
   state.results.forEach((r, i) => {
     const sel = i === state.sel;
     L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${col}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
       .on('click', () => select(i)).addTo(resLayer);
   });
   const r = state.results[state.sel], p = r.p;
-  body.innerHTML = `
+  body.innerHTML = govBar + `
     <article class="card">
       <div class="head"><div class="badge" style="background:${col}">${state.sel+1}</div>
         <div style="min-width:0"><h2>${esc(nameOf(p))}</h2><div class="addr">${esc(addrOf(p))}</div></div></div>
@@ -1005,8 +1057,9 @@ function renderResults() {
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' && feeNow(x.p) != null ? ' · ' + esc(T.perHour(money(feeNow(x.p)))) : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.gov ? ' · 🏛️' : ''}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' ? ' · ' + esc(feeNow(x.p) != null ? T.perHour(money(feeNow(x.p))) : x.p.feeTxt ? '💲' : T.feeUnknownShort) : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
+  bindGov();
   $('#sayBtn').onclick = speakResult;
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
   body.querySelectorAll('#fuelType button').forEach(b => b.onclick = () => {
