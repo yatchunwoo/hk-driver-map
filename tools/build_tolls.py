@@ -54,28 +54,31 @@ def main(out, folder=None):
                                     "pts": [points[i] for i in (r["FEATURE_ID_1"], r["FEATURE_ID_2"]) if i in points]})
         return t
 
-    # private cars only; latest tariff already in force
+    # vehicle classes: PC private car, TA taxi, LGV light goods (time-varying tables call it OTH), MC motorcycle
+    FIXED_CLS, TV_CLS = ("PC", "TA", "LGV", "MC"), ("PC", "TA", "OTH", "MC")
     best = {}
     for r in fixed:
-        if r["VEHICLE_CLASS_DESCRIPTION"] != "PC" or day(r["EFFECTIVE_DATE"]) > today:
+        cls = r["VEHICLE_CLASS_DESCRIPTION"]
+        if cls not in FIXED_CLS or day(r["EFFECTIVE_DATE"]) > today:
             continue
-        t = entry(r)
-        if t and (r["TUNNEL_BRIDGE_NAME"] not in best or day(r["EFFECTIVE_DATE"]) > best[r["TUNNEL_BRIDGE_NAME"]]):
-            best[r["TUNNEL_BRIDGE_NAME"]] = day(r["EFFECTIVE_DATE"])
-            t["fixed"] = float(r["GAZETTED_TOLL"])
+        t, key = entry(r), (r["TUNNEL_BRIDGE_NAME"], cls)
+        if t and (key not in best or day(r["EFFECTIVE_DATE"]) > best[key]):
+            best[key] = day(r["EFFECTIVE_DATE"])
+            t.setdefault("fixed", {})["LGV" if cls == "LGV" else cls] = float(r["GAZETTED_TOLL"])
     latest = {}
     for r in varying:
-        if r["VEHICLE_CLASS_DESCRIPTION"] == "PC" and day(r["EFFECTIVE_DATE"]) <= today:
-            k = r["TUNNEL_BRIDGE_NAME"]
+        if r["VEHICLE_CLASS_DESCRIPTION"] in TV_CLS and day(r["EFFECTIVE_DATE"]) <= today:
+            k = (r["TUNNEL_BRIDGE_NAME"], r["VEHICLE_CLASS_DESCRIPTION"])
             latest[k] = max(latest.get(k, day(r["EFFECTIVE_DATE"])), day(r["EFFECTIVE_DATE"]))
     for r in varying:
-        k = r["TUNNEL_BRIDGE_NAME"]
-        if r["VEHICLE_CLASS_DESCRIPTION"] != "PC" or k not in latest or day(r["EFFECTIVE_DATE"]) != latest[k]:
+        cls = r["VEHICLE_CLASS_DESCRIPTION"]
+        k = (r["TUNNEL_BRIDGE_NAME"], cls)
+        if k not in latest or day(r["EFFECTIVE_DATE"]) != latest[k]:
             continue
         t = entry(r)
         if t:
             # day code A: Monday to Saturday; B: Sundays and public holidays
-            t.setdefault("tv", {}).setdefault(r["DAY_OF_WEEK"], []).append(
+            t.setdefault("tv", {}).setdefault("LGV" if cls == "OTH" else cls, {}).setdefault(r["DAY_OF_WEEK"], []).append(
                 [minutes(r["START_TIME"]), minutes(r["END_TIME"]), float(r["GAZETTED_TOLL"])])
     rows = [t for t in tolls.values() if t["pts"] and ("fixed" in t or "tv" in t)]
     path = os.path.join(out, "tolls.json")
@@ -85,7 +88,7 @@ def main(out, folder=None):
     with open(os.path.join(out, "tolls.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": today.isoformat(), "tolls": rows}, f, ensure_ascii=False, separators=(",", ":"))
     for t in rows:
-        print(t["ne"], t.get("fixed"), {k: len(v) for k, v in t.get("tv", {}).items()}, len(t["pts"]))
+        print(t["ne"], t.get("fixed"), {k: {d: len(x) for d, x in v.items()} for k, v in t.get("tv", {}).items()}, len(t["pts"]))
 
 
 if __name__ == "__main__":

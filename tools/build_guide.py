@@ -59,14 +59,14 @@ def main(site):
             f"<td>${oil['prices'].get(k, {}).get(b, 0):.2f}</td>" for k, _ in FUELS) + "</tr>" for b in brands)
 
     # tolls
-    fixed = sorted([t for t in tolls if t.get("fixed") is not None], key=lambda t: t["fixed"])
-    fixed_rows = "".join(f"<tr><th scope='row'>{e(t['n'])}<span class='en'>{e(t['ne'])}</span></th><td>${t['fixed']:g}</td></tr>" for t in fixed)
+    fixed = sorted([t for t in tolls if (t.get("fixed") or {}).get("PC") is not None], key=lambda t: t["fixed"]["PC"])
+    fixed_rows = "".join(f"<tr><th scope='row'>{e(t['n'])}<span class='en'>{e(t['ne'])}</span></th><td>${t['fixed']['PC']:g}</td></tr>" for t in fixed)
     tv_html = ""
-    for t in [t for t in tolls if t.get("tv")]:
+    for t in [t for t in tolls if (t.get("tv") or {}).get("PC")]:
         parts = []
         for code, label in (("A", "星期一至六"), ("B", "星期日及公眾假期")):
-            if t["tv"].get(code):
-                rows = "".join(f"<tr><td>{a}–{b}</td><td>{p}</td></tr>" for a, b, p in bands(t["tv"][code]))
+            if t["tv"]["PC"].get(code):
+                rows = "".join(f"<tr><td>{a}–{b}</td><td>{p}</td></tr>" for a, b, p in bands(t["tv"]["PC"][code]))
                 parts.append(f"<div class='tv'><h4>{label}</h4><table><thead><tr><th>時間</th><th>收費</th></tr></thead><tbody>{rows}</tbody></table></div>")
         tv_html += f"<section class='tunnel'><h3>{e(t['n'])} <span class='en'>{e(t['ne'])}</span></h3><div class='tvs'>{''.join(parts)}</div></section>"
 

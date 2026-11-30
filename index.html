@@ -58,6 +58,13 @@
   #mic{background:var(--mic);color:#fff}
   #mic.on{animation:pulse 1s infinite}
   @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(190,18,60,.25)}}
+  #vehModal{position:fixed;inset:0;z-index:900;background:rgba(10,20,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+  #vehModal .box{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+  #vehModal h2{margin:0;font-size:20px}#vehModal p{margin:0;font-size:13px;color:var(--muted)}
+  #vehModal .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #vehModal .grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;background:var(--soft);font-weight:700;font-size:14px;text-align:center}
+  #vehModal .grid button span{font-size:28px}
+  @media (min-width:800px){#vehModal{align-items:center}}
   #searchForm{flex:none;display:flex;gap:6px}
   #q{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
   #q:focus{outline:3px solid var(--accent);outline-offset:1px;background:var(--panel)}
@@ -66,6 +73,12 @@
   .places button{width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   .places .nm{font-weight:600;font-size:15px}.places .mt{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .evrows{display:flex;flex-direction:column;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+  .evrow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--soft)}
+  .evrow b{font-size:14px}.evrow .ok{color:var(--ok);font-weight:700}.evrow .no{color:var(--no);font-weight:700}
+  details.fee{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  details.fee summary{cursor:pointer;font-weight:600}
+  .feetxt{white-space:pre-line;margin-top:6px;color:var(--ink);line-height:1.6}
   .trip{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
   .trip b{color:var(--ink)}
   .best{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -128,6 +141,7 @@
 </head>
 <body>
 <div id="map"></div>
+<div id="vehModal" hidden role="dialog" aria-modal="true" aria-labelledby="vehAsk"><div class="box"><h2 id="vehAsk" data-t="vehAsk"></h2><p data-t="vehWhy"></p><div class="grid" id="vehGrid"></div></div></div>
 
 <div id="top">
   <button class="pill" id="origin">
@@ -161,7 +175,11 @@
   <div class="key"><i style="border-top:3px dotted #6b7280"></i><span data-t="k4"></span></div>
   <div class="key"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0e7490;margin:0 7px;flex:none"></span><span data-t="k5"></span></div>
   <div class="key" data-t="kNote"></div>
-  <h3 data-t="kmL"></h3>
+  <h3 data-t="vehLbl"></h3>
+  <select id="optVeh" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)"></select>
+  <h3 data-t="kmL" id="kmLHdr"></h3>
+  <h3 data-t="evEff" id="evEffHdr" hidden></h3>
+  <input type="number" id="optEvEff" hidden min="5" max="40" step="0.5" inputmode="decimal" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
   <input type="number" id="optKmL" min="3" max="40" step="0.5" inputmode="decimal" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
   <a href="guide.html" style="font-size:13px;color:var(--brand)" data-t="guide"></a>
   <a href="privacy.html" style="font-size:13px;color:var(--brand)" data-t="privacy"></a>
@@ -190,6 +208,12 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    veh:{petrol:'私家車（汽油）', diesel:'私家車（柴油）', ev:'電動車', taxi:'的士', goods:'貨車（輕型）', moto:'電單車'},
+    vehAsk:'你揸咩車？', vehWhy:'用嚟計隧道費、油費同上落客規則，之後可以喺 🗺️ 改。', vehLbl:'車種', taxiOk:'的士豁免，可以上落客',
+    elecEst:(y, e, pr) => `電費約 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'電動車耗電：每百公里幾多度', sayElec:y => `電費大約${y}蚊。`,
+    evFree:n => `而家 ${n} 支空`, evFull:'而家冇空', evNoLive:'冇即時空位資料', evOp:'營運：', perKwh:p => `$${p}/度`, perHrC:p => `$${p}/小時`,
+    freeCharge:'免費', idleFee:p => `佔用費 $${p}/小時`, freeN:n => `空 ${n}`, guns:n => `${n} 支`, feeDetails:'收費詳情', evLiveSrc:t => `充電資料：環保署（${t} 更新）`,
+    sayEvFree:n => `而家有${n}支充電器空。`, sayKwh:p => `每度電${p}蚊。`,
     walkTo:m => `泊車後行去目的地 ${m}`, doorTotal:m => `連行路共約 ${m}`, sayWalk:m => `泊車後行過去大約${m}。`,
     costTitle:'今次行程費用', fuelEst:(y, k, pr) => `油費約 $${y}（每公升行 ${k} 公里 · $${pr}/公升）`, parkFee:(n, p) => `泊車：${n} · 時租 $${p}`,
     noFeeData:'泊車收費：目的地附近未有資料', evFee:'充電收費：政府未有公開數據，以現場為準', tripTotal:t => `單程約 $${t}（未計泊車）`,
@@ -238,6 +262,12 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    veh:{petrol:'私家车（汽油）', diesel:'私家车（柴油）', ev:'电动车', taxi:'出租车', goods:'货车（轻型）', moto:'摩托车'},
+    vehAsk:'你开什么车？', vehWhy:'用来计算隧道费、油费和上下客规则，之后可以在 🗺️ 修改。', vehLbl:'车种', taxiOk:'出租车豁免，可以上下客',
+    elecEst:(y, e, pr) => `电费约 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'电动车耗电：每百公里多少度', sayElec:y => `电费大约${y}港元。`,
+    evFree:n => `现在 ${n} 支空闲`, evFull:'现在没有空闲', evNoLive:'没有实时空位资料', evOp:'营运：', perKwh:p => `$${p}/度`, perHrC:p => `$${p}/小时`,
+    freeCharge:'免费', idleFee:p => `占用费 $${p}/小时`, freeN:n => `空闲 ${n}`, guns:n => `${n} 支`, feeDetails:'收费详情', evLiveSrc:t => `充电资料：环保署（${t} 更新）`,
+    sayEvFree:n => `现在有${n}支充电器空闲。`, sayKwh:p => `每度电${p}港元。`,
     walkTo:m => `停车后步行到目的地 ${m}`, doorTotal:m => `连步行共约 ${m}`, sayWalk:m => `停车后步行大约${m}。`,
     costTitle:'本次行程费用', fuelEst:(y, k, pr) => `油费约 $${y}（每升行 ${k} 公里 · $${pr}/升）`, parkFee:(n, p) => `停车：${n} · 时租 $${p}`,
     noFeeData:'停车收费：目的地附近暂无资料', evFee:'充电收费：政府未公开数据，以现场为准', tripTotal:t => `单程约 $${t}（未计停车）`,
@@ -286,6 +316,12 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    veh:{petrol:'Private car (petrol)', diesel:'Private car (diesel)', ev:'Electric car', taxi:'Taxi', goods:'Light goods vehicle', moto:'Motorcycle'},
+    vehAsk:'What do you drive?', vehWhy:'Used for tolls, fuel costs and stopping rules. Change it any time in 🗺️.', vehLbl:'Vehicle', taxiOk:'Taxis exempt: you may pick up / drop off',
+    elecEst:(y, e, pr) => `Electricity about $${y} (${e} kWh per 100 km · $${pr}/kWh)`, evEff:'EV use: kWh per 100 km', sayElec:y => `Electricity about ${y} dollars.`,
+    evFree:n => `${n} free now`, evFull:'None free now', evNoLive:'No live availability', evOp:'Operator: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/hour`,
+    freeCharge:'Free', idleFee:p => `Idle fee $${p}/hour`, freeN:n => `${n} free`, guns:n => `× ${n}`, feeDetails:'All charges', evLiveSrc:t => `Charger data: EPD (updated ${t})`,
+    sayEvFree:n => `${n} chargers are free now.`, sayKwh:p => `${p} dollars per kilowatt hour.`,
     walkTo:m => `${m} walk from the car park`, doorTotal:m => `about ${m} door to door`, sayWalk:m => `Then about ${m} on foot.`,
     costTitle:'Trip costs', fuelEst:(y, k, pr) => `Fuel about $${y} (${k} km per litre · $${pr}/L)`, parkFee:(n, p) => `Parking: ${n} · $${p}/hour`,
     noFeeData:'Parking charges: no data near your destination', evFee:'Charging prices: not published in government data, check on site', tripTotal:t => `One way about $${t} (before parking)`,
@@ -335,6 +371,12 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    veh:{petrol:'Coche (gasolina)', diesel:'Coche (diésel)', ev:'Coche eléctrico', taxi:'Taxi', goods:'Furgoneta de carga', moto:'Moto'},
+    vehAsk:'¿Qué conduces?', vehWhy:'Se usa para peajes, combustible y normas de parada. Puedes cambiarlo en 🗺️.', vehLbl:'Vehículo', taxiOk:'Taxis exentos: puedes subir y bajar pasajeros',
+    elecEst:(y, e, pr) => `Electricidad unos $${y} (${e} kWh/100 km · $${pr}/kWh)`, evEff:'Consumo VE: kWh por 100 km', sayElec:y => `Electricidad unos ${y} dólares.`,
+    evFree:n => `${n} libres ahora`, evFull:'Ninguno libre ahora', evNoLive:'Sin datos en directo', evOp:'Operador: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/hora`,
+    freeCharge:'Gratis', idleFee:p => `Ocupación $${p}/hora`, freeN:n => `${n} libres`, guns:n => `× ${n}`, feeDetails:'Todas las tarifas', evLiveSrc:t => `Datos de carga: EPD (actualizado ${t})`,
+    sayEvFree:n => `Ahora hay ${n} cargadores libres.`, sayKwh:p => `${String(p).replace('.', ',')} dólares por kilovatio hora.`,
     walkTo:m => `${m} a pie desde el parking`, doorTotal:m => `unos ${m} en total`, sayWalk:m => `Luego unos ${m} a pie.`,
     costTitle:'Coste del viaje', fuelEst:(y, k, pr) => `Combustible unos $${y} (${k} km por litro · $${pr}/L)`, parkFee:(n, p) => `Parking: ${n} · $${p}/hora`,
     noFeeData:'Tarifas de parking: sin datos cerca del destino', evFee:'Precio de carga: no publicado en datos oficiales, consúltalo allí', tripTotal:t => `Solo ida unos $${t} (sin parking)`,
@@ -384,6 +426,12 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    veh:{petrol:'निजी कार (पेट्रोल)', diesel:'निजी कार (डीज़ल)', ev:'इलेक्ट्रिक कार', taxi:'टैक्सी', goods:'हल्का माल वाहन', moto:'मोटरसाइकिल'},
+    vehAsk:'आप कौन सी गाड़ी चलाते हैं?', vehWhy:'टोल, ईंधन ख़र्च और रुकने के नियमों के लिए। 🗺️ में कभी भी बदलें।', vehLbl:'वाहन', taxiOk:'टैक्सी को छूट: सवारी चढ़ा/उतार सकते हैं',
+    elecEst:(y, e, pr) => `बिजली लगभग $${y} (${e} kWh/100 किमी · $${pr}/kWh)`, evEff:'EV खपत: kWh प्रति 100 किमी', sayElec:y => `बिजली लगभग ${y} डॉलर।`,
+    evFree:n => `अभी ${n} खाली`, evFull:'अभी कोई खाली नहीं', evNoLive:'लाइव जानकारी नहीं', evOp:'ऑपरेटर: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/घंटा`,
+    freeCharge:'मुफ़्त', idleFee:p => `रुकने का शुल्क $${p}/घंटा`, freeN:n => `${n} खाली`, guns:n => `× ${n}`, feeDetails:'सारे शुल्क', evLiveSrc:t => `चार्जर डेटा: EPD (${t} अपडेट)`,
+    sayEvFree:n => `अभी ${n} चार्जर खाली हैं।`, sayKwh:p => `${p} डॉलर प्रति यूनिट।`,
     walkTo:m => `पार्किंग से पैदल ${m}`, doorTotal:m => `कुल लगभग ${m}`, sayWalk:m => `फिर पैदल लगभग ${m}।`,
     costTitle:'यात्रा का ख़र्च', fuelEst:(y, k, pr) => `ईंधन लगभग $${y} (${k} किमी प्रति लीटर · $${pr}/लीटर)`, parkFee:(n, p) => `पार्किंग: ${n} · $${p}/घंटा`,
     noFeeData:'पार्किंग शुल्क: मंज़िल के पास जानकारी नहीं', evFee:'चार्जिंग शुल्क: सरकारी डेटा में नहीं, मौके पर देखें', tripTotal:t => `एक तरफ़ लगभग $${t} (पार्किंग के बिना)`,
@@ -542,6 +590,7 @@ function applyLang() {
   showOriginLabel();
   if (state.cat && state.results.length) renderResults();
   redrawRoadData();
+  vehOptions();
 }
 $('#lang').onchange = e => {
   lang = e.target.value;
@@ -551,7 +600,11 @@ $('#lang').onchange = e => {
 };
 
 // ===================== Location =====================
-const state = {kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const VEH_ICON = {petrol:'🚗', diesel:'🚙', ev:'🔋', taxi:'🚕', goods:'🚚', moto:'🏍️'};
+const TOLL_CLASS = {petrol:'PC', diesel:'PC', ev:'PC', taxi:'TA', goods:'LGV', moto:'MC'};
+const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const state = {vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
@@ -638,8 +691,10 @@ function segDist(q, a, b) { // metres from point q to segment ab (local flat app
   return Math.hypot(ax + t * dx, ay + t * dy);
 }
 function tollPrice(t, when) {
-  if (t.fixed != null) return t.fixed;
-  const list = t.tv?.[when.getDay() === 0 ? 'B' : 'A'] || t.tv?.A || [];
+  const cls = TOLL_CLASS[state.vehicle] || 'PC';
+  if (t.fixed != null) return typeof t.fixed === 'object' ? (t.fixed[cls] ?? t.fixed.PC) : t.fixed;
+  const tv = t.tv?.[cls] || t.tv?.PC || t.tv;
+  const list = tv?.[when.getDay() === 0 ? 'B' : 'A'] || tv?.A || [];
   const m = when.getHours() * 60 + when.getMinutes() + when.getSeconds() / 60;
   return (list.find(([a, b]) => m >= a && m <= b + 0.99) || list[0] || [0, 0, 0])[2];
 }
@@ -660,9 +715,18 @@ const money = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 function tripCost() {
   const r = destRoute || {}, d = state.dest;
   const km = (r.rd ?? (d ? dist(state.origin, [d.y, d.x]) * 1.3 : 0)) / 1000;
+  if (state.vehicle === 'ev') { // electricity: median published $/kWh of public chargers
+    const all = POIS.filter(p => p.live).flatMap(p => p.live.c.map(c => c.kwh)).filter(v => v != null).sort((a, b) => a - b);
+    const kwh = all.length ? all[Math.floor(all.length / 2)] : 3;
+    const elec = Math.round(((destRoute?.rd ?? (state.dest ? dist(state.origin, [state.dest.y, state.dest.x]) * 1.3 : 0)) / 1000) * state.evEff / 100 * kwh);
+    const tollsE = destRoute?.tolls ? destRoute.tolls.reduce((a, x) => a + x.price, 0) : 0;
+    const pkE = state.dest && POIS.filter(p => p.c === 'park' && p.open !== false && feeNow(p) != null)
+      .map(p => ({p, dd:dist([state.dest.y, state.dest.x], [p.y, p.x])})).filter(x => x.dd <= 600).sort((a, b) => a.dd - b.dd)[0];
+    return {elec, kwh, fuel:null, tolls:tollsE, pk:pkE, total:elec + tollsE};
+  }
   const prices = Object.values(OIL?.prices?.[state.fuelType] || {});
   const pr = prices.length ? Math.min(...prices) : null;
-  const fuel = pr != null ? Math.round(km / state.kmL * pr) : null;
+  const fuel = pr != null && state.vehicle !== 'taxi' ? Math.round(km / state.kmL * pr) : null; // taxis run on LPG (no open price feed)
   const tolls = r.tolls ? r.tolls.reduce((a, x) => a + x.price, 0) : 0;
   // nearest car park with a published hourly charge, within 600 m of the destination
   const pk = d && POIS.filter(p => p.c === 'park' && p.open !== false && feeNow(p) != null)
@@ -672,9 +736,9 @@ function tripCost() {
 function costHtml() {
   const c = tripCost(), rows = [];
   rows.push(tollHtml(destRoute?.tolls));
+  if (c.elec != null) rows.push(`<div class="facts"><span class="fact">🔋 ${esc(T.elecEst(c.elec, state.evEff, money(c.kwh)))}</span></div>`);
   if (c.fuel != null) rows.push(`<div class="facts"><span class="fact">⛽ ${esc(T.fuelEst(c.fuel, state.kmL, c.pr.toFixed(2)))}</span></div>`);
   rows.push(`<div class="facts"><span class="fact">🅿️ ${esc(c.pk ? T.parkFee(nameOf(c.pk.p), money(feeNow(c.pk.p))) : T.noFeeData)}</span></div>`);
-  rows.push(`<div class="facts"><span class="fact">🔌 ${esc(T.evFee)}</span></div>`);
   rows.push(`<div class="facts"><span class="fact good" style="font-weight:700">💰 ${esc(T.tripTotal(money(c.total)))}</span></div>`);
   return `<div class="hint">${esc(T.costTitle)}</div>` + rows.join('');
 }
@@ -685,7 +749,26 @@ function tollHtml(list) {
   return `<div class="facts">${list.map(x => `<span class="fact">🚇 ${esc(tollName(x))} $${money(x.price)}</span>`).join('')}${list.length > 1 ? `<span class="fact good">${esc(T.tollTotal(money(total)))}</span>` : ''}</div><div class="src">${esc(T.tollNote)}</div>`;
 }
 const sayTolls = list => list?.length ? T.sayToll(list.map(tollName).join(T.en ? ', ' : '、'), money(list.reduce((a, x) => a + x.price, 0))) : '';
+const evMinKwh = p => { const v = (p.live?.c || []).map(c => c.kwh).filter(v => v != null); return v.length ? Math.min(...v) : null; };
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
+let EV_T = 0;
+async function loadEvLive() { // live chargers, prices and power (EPD, via /api/ev)
+  try {
+    const j = await getJSON('api/ev', 20000);
+    if (!j.d) return;
+    await ready;
+    const evs = POIS.filter(p => p.c === 'ev');
+    for (const e of j.d) {
+      let m = evs.find(p => p.lid === e.id) || evs.find(p => p.n === e.n && dist([e.y, e.x], [p.y, p.x]) < 60);
+      if (!m) { let best = 15; for (const p of evs) { const d = dist([e.y, e.x], [p.y, p.x]); if (d < best && !p.lid) { best = d; m = p; } } }
+      if (!m) { m = {c:'ev', n:e.n, ne:e.ne, a:'', y:e.y, x:e.x, s:'環境保護署'}; POIS.push(m); evs.push(m); }
+      m.lid = e.id; m.live = e;
+    }
+    EV_T = j.t;
+    if (state.cat === 'ev' && state.results.length) renderResults();
+    if (state.dest && !state.cat) renderDest();
+  } catch (e) { console.warn('EV live data unavailable', e); }
+}
 const ready = (async () => {
   const [pois, oil, offers] = await Promise.all([
     getJSON('data/pois.json', 30000),
@@ -734,6 +817,10 @@ const ready = (async () => {
       if (!m) { let best = 80; for (const p of parks) { const d = dist([b.latitude, b.longitude], [p.y, p.x]); if (d < best) { best = d; m = p; } } }
       if (!m) continue;
       if (b.height) m.hgt = b.height;
+      const clean = t => (t || '').replace(/\uFFFDG/g, ': ').replace(/\uFFFDF/g, '\n').replace(/<br\s*\/?>/gi, '\n')
+        .split('\n').map(x => x.trim()).filter(x => x && !/^(height limit|高度限制)\s*:?\s*$/i.test(x)).map(x => x.replace(/^(Height Limit|高度限制)\s*:\s*/i, '')).join('\n');
+      const zh = clean(b.remark_tc), en = clean(b.remark_en);
+      if (/\$/.test(zh + en)) m.feeTxt = {zh, en};
       const hr = parseHourly(b.remark_en || '');
       if (hr.length) m.hr = hr;
     }
@@ -772,7 +859,7 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     const coords = [o, ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const t = await osrm(state.mode, `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
     cands.forEach((c, i) => { c.t = t.durations[0][i+1]; c.rd = t.distances?.[0]?.[i+1]; });
-    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 ? 1e6 : 0); // full car parks last
+    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 || c.p.live?.a === 0 ? 1e6 : 0); // full car parks / busy chargers last
     cands.sort((a, b) => score(a) - score(b));
   } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
   if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.dd - b.dd); // closest to where you are going
@@ -842,8 +929,21 @@ function sheetPad() {
 function facts(p) {
   const f = [];
   if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
+  if (p.c === 'park' && p.feeTxt) f.push(`<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? p.feeTxt.zh || p.feeTxt.en : p.feeTxt.en || p.feeTxt.zh)}</div></details>`);
   if (p.c === 'park' && p.hgt) f.push(`<span class="fact">↕ ${esc(T.heightLim(p.hgt))}</span>`);
   if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
+  if (p.c === 'ev' && p.live) {
+    const e = p.live, tn = c => (lang === 'zh-HK' ? c.tc : lang === 'zh-CN' ? c.ts : c.te || c.tc || '').replace(/\s+\)/, ')');
+    f.push(e.a == null ? `<span class="fact">${esc(T.evNoLive)}</span>` : `<span class="fact ${e.a > 0 ? 'good' : 'bad'}">${esc(e.a > 0 ? T.evFree(e.a) : T.evFull)}</span>`);
+    const rows = e.c.map(c => `<div class="evrow"><b>⚡ ${esc(tn(c))}</b><span>${esc(T.guns(c.n))}</span>`
+      + (c.a != null ? `<span class="${c.a > 0 ? 'ok' : 'no'}">${esc(T.freeN(c.a))}</span>` : '')
+      + (c.kwh != null ? `<span>${esc(T.perKwh(money(c.kwh)))}</span>` : '')
+      + (c.hr != null ? `<span>${esc(c.hr === 0 ? T.freeCharge : T.perHrC(money(c.hr)))}</span>` : '')
+      + (c.idle ? `<span>${esc(T.idleFee(money(c.idle)))}</span>` : '') + '</div>').join('');
+    const op = lang.startsWith('zh') ? (e.op || e.ope) : (e.ope || e.op);
+    return f.join('') + `<div class="evrows" style="flex-basis:100%">${rows}</div>` + (op ? `<span class="fact">${esc(T.evOp + op)}</span>` : '')
+      + `<div class="src" style="flex-basis:100%">${esc(T.evLiveSrc(new Date(EV_T).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'})))}</div>`;
+  }
   if (p.c === 'ev') {
     const [s, m, q] = p.ev || [0, 0, 0];
     if (q) f.push(`<span class="fact good">${T.fast} ${q}</span>`);
@@ -905,7 +1005,7 @@ function renderResults() {
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' && feeNow(x.p) != null ? ' · ' + esc(T.perHour(money(feeNow(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' && feeNow(x.p) != null ? ' · ' + esc(T.perHour(money(feeNow(x.p)))) : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   $('#sayBtn').onclick = speakResult;
   $('#modeBtn').onclick = () => { state.mode = state.mode === 'foot' ? 'car' : 'foot'; select(state.sel); };
@@ -1005,8 +1105,12 @@ function tripBest() {
   const along = cat => pts && POIS.filter(p => p.c === cat).map(p => ({p, ...routeFit(p, pts)})).filter(c => c.ar <= 600).sort((a, b) => a.ai - b.ai)[0];
   const out = [];
   const pk = near('park', c => (c.p.vac === 0 ? 1 : 0)); if (pk) out.push({cat:'park', mode:'near', ...pk});
-  const ev = near('ev'); if (ev) out.push({cat:'ev', mode:'near', ...ev});
-  const fu = along('fuel') || near('fuel'); if (fu) out.push({cat:'fuel', mode:fu.ar != null ? 'along' : 'near', ...fu});
+  const ev = near('ev', c => (c.p.live?.a === 0 ? 1 : 0)); if (ev) out.push({cat:'ev', mode:'near', ...ev});
+  if (state.vehicle !== 'ev') {
+    const fc = state.vehicle === 'taxi' ? 'lpg' : 'fuel';
+    const fu = along(fc) || near(fc); if (fu) out.push({cat:fc, mode:fu.ar != null ? 'along' : 'near', ...fu});
+  }
+  if (state.vehicle === 'ev') out.sort((a, b) => (b.cat === 'ev') - (a.cat === 'ev'));
   return out;
 }
 async function setDest(d, {speak:say = false} = {}) {
@@ -1043,7 +1147,7 @@ function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
-  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  speak(T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -1065,9 +1169,9 @@ function renderDest() {
         <a class="btn primary" id="navBtn" href="${navUrl}" target="_blank" rel="noopener">${T.startNav}</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
-      ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽'}[b.cat]}</span>
+      ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥'}[b.cat]}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
-        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
+        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.live?.a != null ? ' · ' + esc(b.p.live.a > 0 ? T.freeN(b.p.live.a) : T.evFull) : ''}${b.cat === 'ev' && evMinKwh(b.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(b.p)))) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
       <div class="hint">${esc(T.nearDest)}</div>
       <div class="chips">${chip('park', '🅿️')}${chip('fuel', '⛽')}${chip('ev', '🔌')}${chip('wc', '🚻')}${chip('offer', '🎁')}</div>
       <div class="hint">${esc(T.alongChips)}</div>
@@ -1107,6 +1211,8 @@ function speakResult() {
   let extra = '';
   if (p.c === 'park' && p.vac != null) extra = T.sayVac(p.vac);
   if (p.c === 'ev' && p.ev?.[2]) extra = T.sayFast(p.ev[2]);
+  if (p.c === 'ev' && p.live?.a != null) extra += ' ' + (p.live.a > 0 ? T.sayEvFree(p.live.a) : T.evFull + '。');
+  if (p.c === 'ev' && evMinKwh(p) != null) extra += ' ' + T.sayKwh(money(evMinKwh(p)));
   if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) extra = T.sayPrice(T.fuelTypes[state.fuelType], pr.toFixed(2)); }
   if (p.c === 'park' && feeNow(p) != null) extra += ' ' + T.sayFee(money(feeNow(p)));
   if (r.wt != null) extra += ' ' + T.sayWalk((T.sayMin || T.fmtMin)(r.wt));
@@ -1192,14 +1298,22 @@ function activeNow(f, now = new Date()) {
   const hit = ranges.some(([a, b]) => b > a ? (h >= a && h < b) : (h >= a || h < b));
   return f.d === 4 ? (hit ? null : false) : hit;
 }
+// does this restriction apply to the driver's vehicle?
+function nsrApplies(f) {
+  if (f.v === 2) return state.vehicle === 'taxi';
+  if (f.v === 3) return false;
+  if (f.v === 4) return state.vehicle === 'goods';
+  if (state.vehicle === 'taxi' && /E\s*Tax/i.test(f.r || '')) return false; // taxis exempt
+  return true;
+}
 function nsrStyle(f) {
-  if (f.v === 2 || f.v === 3 || f.v === 4) return {color:'#6b7280', weight:3, dashArray:'2 6', opacity:.9};
+  if (!nsrApplies(f)) return {color:'#6b7280', weight:3, dashArray:'2 6', opacity:.9};
   if (f.t === 1) return {color:'#dc2626', weight:6, opacity:.9};
   return activeNow(f) === false ? {color:'#f59e0b', weight:4, dashArray:'8 6', opacity:.85} : {color:'#f59e0b', weight:5, opacity:.95};
 }
 function nsrPopup(f) {
-  const a = activeNow(f), some = f.v === 2 || f.v === 3 || f.v === 4;
-  const verdict = some ? `<span class="rule-ok">${esc(T.nsrOnly(T.VEH[f.v]))}</span>`
+  const a = activeNow(f), some = !nsrApplies(f);
+  const verdict = some ? `<span class="rule-ok">${esc(state.vehicle === 'taxi' && /E\s*Tax/i.test(f.r || '') ? T.taxiOk : T.nsrOnly(T.VEH[f.v]))}</span>`
     : a === true ? `<span class="rule-no">${T.nsrNo}</span>` : a === false ? `<span class="rule-ok">${T.nsrOk}</span>` : esc(T.nsrCheck);
   return `<b>🚦 ${esc(f.t === 1 ? T.nsrKind24 : T.nsrKindT)}</b><br>${verdict}<br>${T.tTime}: ${esc(T.TZ[f.t])}<br>${T.tDays}: ${esc(T.DAY[f.d])}<br>${T.tApplies}: ${esc(T.VEH[f.v])}`
     + (f.r ? `<br>${T.tRemarks}: ${esc(T.remark(f.r))}` : '') + `<br><small>${esc(T.tSrc)}</small>`;
@@ -1222,6 +1336,8 @@ async function drawRoadData() {
     if (needN) for (const f of t.n) L.polyline(f.c, {...nsrStyle(f), bubblingMouseEvents:false}).bindPopup(() => nsrPopup(f)).addTo(nsrLayer);
     if (needM) for (const [la, lo, di] of t.p) {
       const d = parkDesc[di] || [];
+      const vt = d[2] || '';
+      if (state.vehicle === 'moto' ? vt !== 'Motor Cycles' : state.vehicle === 'goods' ? !/Goods|Any/.test(vt) : !/Any|Others|^$/.test(vt)) continue;
       L.circleMarker([la, lo], {radius:4, color:'#fff', weight:1, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
         .bindPopup(() => `<b>🅿 ${esc(d[0])} · ${d[1] === 'M' ? T.mMeter + ' ' : ''}${T.mRoadside}</b><br>${T.mVeh}: ${esc(d[2])}`
           + (d[3] ? `<br>${T.mMax}: ${esc(d[3])}` : '') + (d[4] ? `<br>${T.mHours}: ${esc(d[4])}` : '') + (d[5] ? `<br>${esc(d[5])}` : '')
@@ -1239,7 +1355,34 @@ $('#optMeter').onchange = e => { showMeter = e.target.checked; redrawRoadData();
 // ===================== Start =====================
 applyLang();
 startGps();
+function vehOptions() {
+  $('#optVeh').innerHTML = Object.keys(VEH_ICON).map(k => `<option value="${k}">${VEH_ICON[k]} ${esc(T.veh[k])}</option>`).join('');
+  $('#optVeh').value = state.vehicle || 'petrol';
+  $('#vehGrid').innerHTML = Object.keys(VEH_ICON).map(k => `<button data-v="${k}"><span>${VEH_ICON[k]}</span>${esc(T.veh[k])}</button>`).join('');
+  $('#vehGrid').querySelectorAll('button').forEach(b => b.onclick = () => { setVehicle(b.dataset.v); $('#vehModal').hidden = true; });
+}
+function setVehicle(v) {
+  state.vehicle = v; lsSet('vehicle', v);
+  if (v === 'diesel' || v === 'goods') state.fuelType = 'diesel';
+  else if (state.fuelType === 'diesel') state.fuelType = 'std';
+  lsSet('fuelType', state.fuelType);
+  // put what this driver needs first
+  const first = v === 'ev' ? 'ev' : v === 'taxi' ? 'lpg' : 'fuel';
+  document.querySelectorAll('.cat[data-c]').forEach(b => b.style.order = b.dataset.c === first ? -1 : (b.dataset.c === 'lpg' && v !== 'taxi' ? 9 : 0));
+  $('#mic').style.order = -2;
+  $('#evEffHdr').hidden = $('#optEvEff').hidden = v !== 'ev';
+  $('#kmLHdr').hidden = $('#optKmL').hidden = v === 'ev';
+  vehOptions(); redrawRoadData();
+  if (state.dest && !state.cat) setDest(state.dest); else if (state.cat && state.results.length) select(state.sel);
+}
+$('#optVeh').onchange = e => setVehicle(e.target.value);
+$('#optEvEff').value = state.evEff;
+$('#optEvEff').onchange = e => { const v = +e.target.value; if (v >= 5 && v <= 40) { state.evEff = v; lsSet('evEff', v); if (state.dest && !state.cat) renderDest(); } };
+vehOptions();
+if (state.vehicle) setVehicle(state.vehicle); else $('#vehModal').hidden = false;
 loadAds();
+loadEvLive();
+setInterval(() => { if (state.cat === 'ev' || state.dest) loadEvLive(); }, 120000);
 </script>
 </body>
 </html>
