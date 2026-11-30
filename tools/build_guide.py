@@ -36,6 +36,26 @@ def bands(rows):
     return out
 
 
+def passes(remark):
+    """{'day': 135, 'night': 75, 'month': 3000} from the remark text (private cars only)."""
+    out, sec = {}, None
+    for raw in re.split(r"\n|<br\s*/?>|[；;]|[,，]\s*(?=[^\d\s])", remark or "", flags=re.I):
+        l = raw.strip()
+        if not l:
+            continue
+        k = ("day" if re.search(r"day ?park|日泊", l, re.I) else "night" if re.search(r"night ?park|夜泊", l, re.I)
+             else "month" if re.search(r"monthly|月租|每月", l, re.I) else "quarter" if re.search(r"quarterly|季租|每季", l, re.I)
+             else "hour" if re.search(r"hourly|per hour|時租|每小時", l, re.I) else None)
+        if k:
+            sec = k
+        if re.search(r"motor ?cycle|電單車|goods|貨車|coach|lorry", l, re.I) and not re.search(r"private car|私家車", l, re.I):
+            continue
+        m = re.search(r"\$\s?([\d,]+(?:\.\d+)?)", l)
+        if m and sec and sec != "hour" and sec not in out:
+            out[sec] = float(m.group(1).replace(",", ""))
+    return out
+
+
 def hourly(remark):
     for line in re.split(r"<br\s*/?>|\n", remark or "", flags=re.I):
         m = re.search(r"(?:(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*)?\$\s?(\d+(?:\.\d+)?)\s*(?:per hour|/\s*hour)", line, re.I)
@@ -74,12 +94,15 @@ def main(site):
     by_d = {}
     for p in parks:
         fee = hourly(p.get("remark_en"))
-        if fee:
-            by_d.setdefault(p.get("district_tc") or "其他", []).append((p["name_tc"], fee, p.get("height") or None))
+        ps = passes(p.get("remark_en"))
+        if fee or ps:
+            by_d.setdefault(p.get("district_tc") or "其他", []).append((p["name_tc"], fee or "—", p.get("height") or None, ps))
     park_html = ""
     for d in sorted(by_d):
-        rows = "".join(f"<tr><th scope='row'>{e(n)}</th><td>{e(f)}</td><td>{f'{h:g} 米' if h else '—'}</td></tr>" for n, f, h in sorted(by_d[d]))
-        park_html += f"<details><summary>{e(d)}（{len(by_d[d])}）</summary><table><thead><tr><th>停車場</th><th>私家車時租</th><th>限高</th></tr></thead><tbody>{rows}</tbody></table></details>"
+        money = lambda v: f"${v:,.0f}" if v is not None else "—"
+        rows = "".join(f"<tr><th scope='row'>{e(n)}</th><td>{e(f)}</td><td>{money(ps.get('day'))}</td><td>{money(ps.get('night'))}</td><td>{money(ps.get('month'))}</td><td>{f'{h:g} 米' if h else '—'}</td></tr>"
+                       for n, f, h, ps in sorted(by_d[d], key=lambda r: r[0]))
+        park_html += f"<details><summary>{e(d)}（{len(by_d[d])}）</summary><div class='wrap'><table><thead><tr><th>停車場</th><th>時租</th><th>日泊</th><th>夜泊</th><th>月租</th><th>限高</th></tr></thead><tbody>{rows}</tbody></table></div></details>"
     n_parks = sum(len(v) for v in by_d.values())
 
     page = f"""<!DOCTYPE html>
@@ -88,7 +111,7 @@ def main(site):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>香港油價、隧道費及停車場收費 · 香港車主地圖</title>
-<meta name="description" content="香港今日油價（消委會）、私家車隧道費時間表、{n_parks} 個停車場時租及限高，資料來自政府開放數據，每日更新。">
+<meta name="description" content="香港今日油價（消委會）、私家車隧道費時間表、{n_parks} 個停車場時租、日泊、夜泊、月租及限高，資料來自政府開放數據，每日更新。">
 <style>
   :root{{--ink:#14232a;--muted:#5d6b72;--line:#dfe5e7;--bg:#ffffff;--soft:#f2f5f5;--brand:#0f3d3e;
     --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif}}
@@ -126,8 +149,8 @@ def main(site):
   <p class="meta">三條過海隧道同大欖隧道按時段收費，繁忙時間前後每 2 分鐘調整一次。</p>
   {tv_html}
 
-  <h2>停車場時租（{n_parks} 個）</h2>
-  <p class="meta">運輸署停車場資料中有公佈私家車時租嘅停車場，按地區分類。收費以現場為準。</p>
+  <h2>停車場收費（{n_parks} 個）</h2>
+  <p class="meta">運輸署停車場資料中有公佈私家車收費嘅停車場：時租、日泊、夜泊同月租，按地區分類。收費以現場為準。</p>
   {park_html}
 
   <h2>上落客貨小貼士</h2>

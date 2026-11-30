@@ -107,6 +107,7 @@
   .fact.offer{background:#fce7f3;color:#831843}.fact.sponsor{background:#fef3c7;color:#78350f;font-weight:700}
   .row2{display:flex;gap:8px;flex-wrap:wrap}.row2 .seg{flex:1 1 auto}
   .btn.ghost{background:var(--soft);color:var(--ink);font-size:14px;min-height:40px;padding:8px}
+  .govpin{display:flex;align-items:center;justify-content:center;gap:1px;height:26px;padding:0 6px;border-radius:13px;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);white-space:nowrap}
   .gift{font-size:20px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .actions{display:flex;gap:8px}
   .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;min-height:46px;text-align:center}
@@ -208,6 +209,7 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收費：未有公開資料', feeUnknownShort:'收費未知',
     evPark:'泊車收費', evParkNone:'泊車收費：未有資料', evParkNote:'充電費以外，泊車費可能另計，以現場為準', payLbl:'付款：',
     payNames:{octopus:'八達通', visa:'Visa', master:'Mastercard', cash:'現金', alipay:'支付寶'}, evPayNone:'充電付款方式：政府未有公開資料，請睇營運商 App 或現場',
@@ -266,6 +268,7 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    passNames:{day:'日泊', night:'夜泊', month:'月租', quarter:'季租'},
     feeUnknown:'💲 收费：暂无公开资料', feeUnknownShort:'收费未知',
     evPark:'停车收费', evParkNone:'停车收费：暂无资料', evParkNote:'充电费以外，停车费可能另计，以现场为准', payLbl:'付款：',
     payNames:{octopus:'八达通', visa:'Visa', master:'Mastercard', cash:'现金', alipay:'支付宝'}, evPayNone:'充电付款方式：政府未公开资料，请看营运商 App 或现场',
@@ -324,6 +327,7 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    passNames:{day:'Day park', night:'Night park', month:'Monthly', quarter:'Quarterly'},
     feeUnknown:'💲 Charges: not published', feeUnknownShort:'charges unknown',
     evPark:'Parking charge', evParkNone:'Parking charge: no data', evParkNote:'Parking may be charged on top of charging, check on site', payLbl:'Pay by: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Cash', alipay:'Alipay'}, evPayNone:'How to pay for charging: not in government data, check the operator app or on site',
@@ -383,6 +387,7 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    passNames:{day:'Día', night:'Noche', month:'Mensual', quarter:'Trimestral'},
     feeUnknown:'💲 Tarifas: no publicadas', feeUnknownShort:'tarifa desconocida',
     evPark:'Tarifa de parking', evParkNone:'Tarifa de parking: sin datos', evParkNote:'El parking puede cobrarse aparte de la carga; consúltalo allí', payLbl:'Pago: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Efectivo', alipay:'Alipay'}, evPayNone:'Pago de la carga: no figura en datos oficiales; consulta la app del operador o allí',
@@ -442,6 +447,7 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    passNames:{day:'दिन भर', night:'रात भर', month:'मासिक', quarter:'तिमाही'},
     feeUnknown:'💲 शुल्क: प्रकाशित नहीं', feeUnknownShort:'शुल्क अज्ञात',
     evPark:'पार्किंग शुल्क', evParkNone:'पार्किंग शुल्क: जानकारी नहीं', evParkNote:'चार्जिंग के अलावा पार्किंग शुल्क अलग लग सकता है, मौके पर देखें', payLbl:'भुगतान: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'नकद', alipay:'Alipay'}, evPayNone:'चार्जिंग भुगतान: सरकारी डेटा में नहीं, ऑपरेटर ऐप या मौके पर देखें',
@@ -698,6 +704,21 @@ function parseHourly(txt) {
   }
   return out;
 }
+const PASS_ICON = {day:'☀️', night:'🌙', month:'📅', quarter:'🗓️'};
+function parsePasses(txt) {
+  const out = {}; let sec = null;
+  for (const raw of (txt || '').split(/\n|<br\s*\/?>|[；;]|[,，]\s*(?=[^\d\s])/i)) {
+    const l = raw.trim(); if (!l) continue;
+    const k = /day ?park|日泊/i.test(l) ? 'day' : /night ?park|夜泊/i.test(l) ? 'night' : /monthly|月租|每月/i.test(l) ? 'month'
+      : /quarterly|季租|每季/i.test(l) ? 'quarter' : /hourly|per hour|時租|每小時|每半小時/i.test(l) ? 'hour' : null;
+    if (k) sec = k;
+    if (/motor ?cycle|電單車|goods|貨車|coach|旅遊巴|lorry/i.test(l) && !/private car|私家車/i.test(l)) continue;
+    const m = l.match(/\$\s?([\d,]+(?:\.\d+)?)/);
+    if (m && sec && sec !== 'hour' && out[sec] == null) out[sec] = +m[1].replace(/,/g, '');
+  }
+  return out;
+}
+const passHtml = p => Object.entries(p.pass || {}).map(([k, v]) => `<span class="fact">${PASS_ICON[k]} ${esc(T.passNames[k])} $${v.toLocaleString('en')}</span>`).join('');
 function feeNow(p, when = new Date()) {
   if (!p.hr?.length) return null;
   const t = when.getHours() * 60 + when.getMinutes();
@@ -792,7 +813,7 @@ async function loadEvLive() { // live chargers, prices and power (EPD, via /api/
       let m = parks.find(p => (p.n || '').includes(g.n)) || (site && parks.find(p => dist([site.y, site.x], [p.y, p.x]) < 80));
       if (!m && site) { m = {c:'park', n:g.n + '停車場', ne:g.ne ? g.ne + ' Car Park' : '', a:g.a, y:site.y, x:site.x, s:'政府產業署'}; POIS.push(m); parks.push(m); }
       if (!m) continue;
-      m.gov = 1; m.feeTxt = {zh:g.fee, en:g.feee || g.fee};
+      m.gov = 1; m.feeTxt = {zh:g.fee, en:g.feee || g.fee}; m.pass = parsePasses(g.feee || g.fee);
       const h = g.fee.match(/每小時[:：]\s*\$(\d+)/), hh = g.fee.match(/每半小時[:：]\s*\$(\d+)/);
       if (!m.hr && (h || hh)) m.hr = [{s:0, e:1440, p:h ? +h[1] : 2 * +hh[1]}];
       if (site) site.parkRef = m;
@@ -856,7 +877,7 @@ const ready = (async () => {
       const clean = t => (t || '').replace(/\uFFFDG/g, ': ').replace(/\uFFFDF/g, '\n').replace(/<br\s*\/?>/gi, '\n')
         .split('\n').map(x => x.trim()).filter(x => x && !/^(height limit|高度限制)\s*:?\s*$/i.test(x)).map(x => x.replace(/^(Height Limit|高度限制)\s*:\s*/i, '')).join('\n');
       const zh = clean(b.remark_tc), en = clean(b.remark_en);
-      if (/\$/.test(zh + en)) m.feeTxt = {zh, en};
+      if (/\$/.test(zh + en)) { m.feeTxt = {zh, en}; m.pass = parsePasses(en || zh); }
       const hr = parseHourly(b.remark_en || '');
       if (hr.length) m.hr = hr;
     }
@@ -918,7 +939,9 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
 function drawCategory(cat) {
   catLayer.clearLayers();
   for (const p of POIS) if (p.c === cat)
-    L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.85}).on('click', () => pickPlace(p)).addTo(catLayer);
+    (p.gov // government car parks: big labelled marker
+      ? L.marker([p.y, p.x], {icon:L.divIcon({className:'', html:`<div class="govpin">🏛️P</div>`, iconSize:[40,26]}), zIndexOffset:500})
+      : L.circleMarker([p.y, p.x], {radius:5, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.85})).on('click', () => pickPlace(p)).addTo(catLayer);
 }
 function pickPlace(p) {
   state.results = [{p, d:dist(state.origin, [p.y, p.x])}, ...state.results.filter(r => r.p !== p)].slice(0, 6);
@@ -972,6 +995,7 @@ function facts(p) {
   if (p.c === 'park' && p.gov) f.push(`<span class="fact good">${esc(T.govTag)}</span>`);
   if (p.c === 'park' && p.pay) f.push(`<span class="fact">💳 ${esc(T.payLbl + p.pay.map(k => T.payNames[k] || k).join('、'))}</span>`);
   if (p.c === 'park' && p.feeTxt) f.push(`<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? p.feeTxt.zh || p.feeTxt.en : p.feeTxt.en || p.feeTxt.zh)}</div></details>`);
+  if (p.c === 'park' && p.pass) f.push(passHtml(p));
   if (p.c === 'park' && p.hgt) f.push(`<span class="fact">↕ ${esc(T.heightLim(p.hgt))}</span>`);
   if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
   if (p.c === 'ev' && p.live) {
@@ -983,7 +1007,7 @@ function facts(p) {
       + (c.hr != null ? `<span>${esc(c.hr === 0 ? T.freeCharge : T.perHrC(money(c.hr)))}</span>` : '')
       + (c.idle ? `<span>${esc(T.idleFee(money(c.idle)))}</span>` : '') + '</div>').join('');
     const pk = p.parkRef || POIS.filter(x => x.c === 'park' && (x.feeTxt || x.hr) && dist([p.y, p.x], [x.y, x.x]) < 60).sort((a, b) => dist([p.y, p.x], [a.y, a.x]) - dist([p.y, p.x], [b.y, b.x]))[0];
-    const pkHtml = pk ? `<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px"><span class="fact">🅿️ ${esc(T.evPark)}${feeNow(pk) != null ? ' · ' + esc(T.perHour(money(feeNow(pk)))) : ''}</span>${pk.gov ? `<span class="fact">${esc(T.govTag)}</span>` : ''}${pk.pay ? `<span class="fact">💳 ${esc(T.payLbl + pk.pay.map(k => T.payNames[k] || k).join('、'))}</span>` : ''}`
+    const pkHtml = pk ? `<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px"><span class="fact">🅿️ ${esc(T.evPark)}${feeNow(pk) != null ? ' · ' + esc(T.perHour(money(feeNow(pk)))) : ''}</span>${passHtml(pk)}${pk.gov ? `<span class="fact">${esc(T.govTag)}</span>` : ''}${pk.pay ? `<span class="fact">💳 ${esc(T.payLbl + pk.pay.map(k => T.payNames[k] || k).join('、'))}</span>` : ''}`
         + (pk.feeTxt ? `<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? pk.feeTxt.zh || pk.feeTxt.en : pk.feeTxt.en || pk.feeTxt.zh)}</div></details>` : '') + `<span class="src">${esc(T.evParkNote)}</span></div>`
       : `<span class="fact">🅿️ ${esc(T.evParkNone)}</span>`;
     const op = lang.startsWith('zh') ? (e.op || e.ope) : (e.ope || e.op);
@@ -1057,7 +1081,7 @@ function renderResults() {
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.gov ? ' · 🏛️' : ''}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' ? ' · ' + esc(feeNow(x.p) != null ? T.perHour(money(feeNow(x.p))) : x.p.feeTxt ? '💲' : T.feeUnknownShort) : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.gov ? ' · 🏛️' : ''}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' ? ' · ' + esc(feeNow(x.p) != null ? T.perHour(money(feeNow(x.p))) : x.p.feeTxt ? '💲' : T.feeUnknownShort) : ''}${x.p.pass?.day != null ? ' · ' + esc(T.passNames.day) + ' $' + x.p.pass.day.toLocaleString('en') : ''}${x.p.pass?.month != null ? ' · ' + esc(T.passNames.month) + ' $' + x.p.pass.month.toLocaleString('en') : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   bindGov();
   $('#sayBtn').onclick = speakResult;
@@ -1330,7 +1354,7 @@ document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
 });
 
 // ===================== Yellow lines & on-street parking (Transport Department) =====================
-const TILE = 0.01, ROAD_MIN_ZOOM = 16, METER_MIN_ZOOM = 17;
+const TILE = 0.01, ROAD_MIN_ZOOM = 16, METER_MIN_ZOOM = 16;
 const nsrLayer = L.layerGroup().addTo(map), meterLayer = L.layerGroup().addTo(map);
 const tileCache = {}, drawn = new Set();
 let showNsr = true, showMeter = true, parkDesc = null, drawGen = 0;
@@ -1391,7 +1415,7 @@ async function drawRoadData() {
       const d = parkDesc[di] || [];
       const vt = d[2] || '';
       if (state.vehicle === 'moto' ? vt !== 'Motor Cycles' : state.vehicle === 'goods' ? !/Goods|Any/.test(vt) : !/Any|Others|^$/.test(vt)) continue;
-      L.circleMarker([la, lo], {radius:4, color:'#fff', weight:1, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
+      L.circleMarker([la, lo], {radius:7, color:'#fff', weight:2, fillColor:'#0e7490', fillOpacity:1, bubblingMouseEvents:false})
         .bindPopup(() => `<b>🅿 ${esc(d[0])} · ${d[1] === 'M' ? T.mMeter + ' ' : ''}${T.mRoadside}</b><br>${T.mVeh}: ${esc(d[2])}`
           + (d[3] ? `<br>${T.mMax}: ${esc(d[3])}` : '') + (d[4] ? `<br>${T.mHours}: ${esc(d[4])}` : '') + (d[5] ? `<br>${esc(d[5])}` : '')
           + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&hl=${T.gm}" target="_blank" rel="noopener">${T.mNav}</a>`)
