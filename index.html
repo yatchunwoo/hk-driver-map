@@ -754,10 +754,13 @@ const DEFAULT_POS = [22.2819, 114.1582];
 // ===================== Map =====================
 const map = L.map('map', {preferCanvas:true, renderer:L.canvas({tolerance:8}), maxZoom:20, zoomControl:false}).setView(DEFAULT_POS, 16);
 const G = 'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz';
-const attr = '© Lands Department 地政總署 · TD · EPD · FEHD';
+const attr = '© Lands Department · TD · EPD · FEHD';
+const labelLang = () => { const l = (typeof lang === 'string' && lang) || 'zh-HK'; return l === 'zh-CN' ? 'sc' : l.startsWith('zh') ? 'tc' : 'en'; };
+const labelLayers = [L.tileLayer(G+'/label/hk/tc/wgs84/{z}/{x}/{y}.png', {maxZoom:20}), L.tileLayer(G+'/label/hk/tc/wgs84/{z}/{x}/{y}.png', {maxZoom:19})];
+function syncLabels() { const u = G + `/label/hk/${labelLang()}/wgs84/{z}/{x}/{y}.png`; labelLayers.forEach(t => { if (t._url !== u) t.setUrl(u); }); }
 const bases = {
-  gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:20})]),
-  img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:attr}), L.tileLayer(G+'/label/wgs84/tc/{z}/{x}/{y}.png', {maxZoom:19})]),
+  gov: L.layerGroup([L.tileLayer(G+'/basemap/wgs84/{z}/{x}/{y}.png', {maxZoom:20, attribution:attr}), labelLayers[0]]),
+  img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:attr}), labelLayers[1]]),
 };
 bases.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors · Macau: DSAT'});
 let base = bases.gov.addTo(map);
@@ -782,6 +785,10 @@ function dist(a, b) {
 const SRC = {'澳門交通事務局':['澳門交通事務局','澳门交通事务局','Macau DSAT'],'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
 const srcName = s => (SRC[s] || [s, s, s])[lang === 'zh-HK' ? 0 : lang === 'zh-CN' ? 1 : 2];
 const nameOf = p => (T.en && p.ne) ? p.ne : p.n;
+// 18 districts (Lands Department place list gives the Chinese short name at the end)
+const DIST_EN = {'中西':'Central and Western', '灣仔':'Wan Chai', '東':'Eastern', '南':'Southern', '油尖旺':'Yau Tsim Mong', '深水埗':'Sham Shui Po', '九龍城':'Kowloon City', '黃大仙':'Wong Tai Sin', '觀塘':'Kwun Tong', '葵青':'Kwai Tsing', '荃灣':'Tsuen Wan', '屯門':'Tuen Mun', '元朗':'Yuen Long', '北':'North', '大埔':'Tai Po', '沙田':'Sha Tin', '西貢':'Sai Kung', '離島':'Islands'};
+const distEn = z => { const k = Object.keys(DIST_EN).sort((a, b) => b.length - a.length).find(k => z.endsWith(k)); return k ? DIST_EN[k] + ' District' : ''; };
+const originLabel = () => { const o = state.originName; return !o ? T.pick : typeof o === 'string' ? o : o.t ? T[o.t] : nameOf(o); };
 const addrOf = p => (T.en && p.ae) ? p.ae : p.a;
 let toastTimer;
 function toast(msg, ms = 3500) {
@@ -797,6 +804,7 @@ async function getJSON(url, ms = 12000) {
 // ===================== Static text =====================
 function applyLang() {
   T = I18N[lang];
+  syncLabels();
   document.documentElement.lang = T.html;
   $('#lang').value = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[el.dataset.t]);
@@ -829,8 +837,8 @@ const state = {routeIdx:0, timeMode:'depart', arriveBy:null, stops:[], depart:nu
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   const oq = document.getElementById('oq');
-  if (oq && document.activeElement !== oq) { oq.value = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : ''; oq.placeholder = T.originPh2; }
-  $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : state.locating ? T.locating : T.none;
+  if (oq && document.activeElement !== oq) { oq.value = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? originLabel() : ''; oq.placeholder = T.originPh2; }
+  $('#originVal').textContent = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? originLabel() : state.locating ? T.locating : T.none;
 }
 function setOrigin(latlng, src, name = '') {
   state.origin = latlng; state.originSrc = src; state.originName = name;
@@ -1584,7 +1592,7 @@ $('#optKmL').onchange = e => { const v = +e.target.value; if (v >= 3 && v <= 40)
 document.querySelectorAll('#regionSeg button').forEach(b => b.onclick = () => {
   const c = b.dataset.r === 'mo' ? [22.1987, 113.5439] : [22.2819, 114.1582];
   map.setView(c, 15);
-  if (!state.gps || isMacau(state.gps) !== (b.dataset.r === 'mo')) setOrigin(c, 'pick', b.dataset.r === 'mo' ? T.regMO : T.regHK);
+  if (!state.gps || isMacau(state.gps) !== (b.dataset.r === 'mo')) setOrigin(c, 'pick', {t:b.dataset.r === 'mo' ? 'regMO' : 'regHK'});
   $('#layers').hidden = true;
 });
 $('#optSpeed').onchange = e => { showSpeed = e.target.checked; drawSpeeds(); };
@@ -1595,8 +1603,14 @@ document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state
 const destLayer = L.layerGroup().addTo(map);
 function alsLabel(a) {
   const pa = a.Address?.PremisesAddress || {}, g = pa.GeospatialInformation || {};
-  const zh = !T.en, A = zh ? pa.ChiPremisesAddress : pa.EngPremisesAddress;
-  if (!A || !g.Latitude) return null;
+  if (!g.Latitude) return null;
+  const zhL = alsOne(pa.ChiPremisesAddress, true, g), enL = alsOne(pa.EngPremisesAddress, false, g);
+  if (!zhL && !enL) return null;
+  const b = zhL || enL;
+  return {n:b.n, ne:enL?.n || '', a:b.a, ae:enL?.a || '', y:b.y, x:b.x};
+}
+function alsOne(A, zh, g) {
+  if (!A) return null;
   const est = (zh ? A.ChiEstate : A.EngEstate) || {}, st = (zh ? A.ChiStreet : A.EngStreet) || {};
   const blk = (zh ? A.ChiBlock : A.EngBlock) || {}, dist_ = ((zh ? A.ChiDistrict : A.EngDistrict) || {}).DcDistrict || '';
   const street = st.StreetName ? (zh ? `${st.StreetName}${st.BuildingNoFrom ? st.BuildingNoFrom + '號' : ''}` : `${st.BuildingNoFrom ? st.BuildingNoFrom + ' ' : ''}${st.StreetName}`) : '';
@@ -1623,14 +1637,14 @@ async function placeSearch(q) {
   };
   const isAddr = /\d/.test(q); // street numbers: trust the address service first
   const local = rows.map(r => [score(r), r]).filter(([sc]) => sc >= (isAddr ? 90 : 60)).sort((a, b) => b[0] - a[0]).slice(0, 6)
-    .map(([, r]) => ({n:(T.en && r[1]) ? r[1] : (r[0] || r[1]), a:r[4] ? r[4] + (T.en ? '' : '區') : '', y:r[2], x:r[3]}));
+    .map(([, r]) => ({n:r[0] || r[1], ne:r[1] || '', a:r[4] ? r[4] + '區' : '', ae:r[4] ? distEn(r[4]) : '', y:r[2], x:r[3]}));
   let als = [];
   try {
     const r = await fetch(`https://www.als.gov.hk/lookup?q=${encodeURIComponent(q)}&n=8`, {headers:{Accept:'application/json'}});
     als = ((await r.json()).SuggestedAddress || []).map(alsLabel).filter(Boolean).slice(0, local.length && !isAddr ? 3 : 8);
   } catch (e) { console.warn('ALS lookup failed', e); }
   const out = [];
-  for (const x of isAddr ? [...als, ...local] : [...local, ...als]) if (!out.some(o => o.n === x.n && dist([o.y, o.x], [x.y, x.x]) < 50)) out.push(x);
+  for (const x of isAddr ? [...als, ...local] : [...local, ...als]) if (!out.some(o => nameOf(o) === nameOf(x) && dist([o.y, o.x], [x.y, x.x]) < 50)) out.push(x);
   return out.slice(0, 9);
 }
 async function runSearch(q, {speak:say = false} = {}) {
@@ -1638,10 +1652,10 @@ async function runSearch(q, {speak:say = false} = {}) {
   const res = await placeSearch(q);
   if (!res.length) { $('#body').innerHTML = `<p class="hint">${esc(T.noPlace)}</p>`; if (say) speak(T.noPlace); return; }
   if (say) return setDest(res[0], {speak:true});
-  $('#body').innerHTML = '<ul class="places">' + res.map((x, i) => `<li><button data-i="${i}"><span style="font-size:18px">📍</span><span style="min-width:0"><div class="nm">${esc(x.n)}</div><div class="mt">${esc(x.a)}</div></span></button></li>`).join('') + '</ul>';
+  $('#body').innerHTML = '<ul class="places">' + res.map((x, i) => `<li><button data-i="${i}"><span style="font-size:18px">📍</span><span style="min-width:0"><div class="nm">${esc(nameOf(x))}</div><div class="mt">${esc(addrOf(x))}</div></span></button></li>`).join('') + '</ul>';
   $('#body').querySelectorAll('.places button').forEach(b => b.onclick = () => {
     const x = res[+b.dataset.i];
-    if (state.searchFor === 'origin') { setOrigin([x.y, x.x], 'pick', x.n); $('#q').value = ''; toast(T.originSet); originChosen(); }
+    if (state.searchFor === 'origin') { setOrigin([x.y, x.x], 'pick', x); $('#q').value = ''; toast(T.originSet); originChosen(); }
     else if (state.searchFor === 'stop') { endOriginMode(); $('#q').value = ''; if (state.dest) { state.stops.push(x); setDest(state.dest, {keepStops:true}); } else setDest(x); }
     else setDest(x);
   });
@@ -1656,7 +1670,7 @@ async function voicePlan(raw) {
   const parts = rest.split(/\s*(?:再去|然後去|然后去|之後去|之后去|再到|跟住去|然後|然后|，|,)\s*|\s+(?:and then|then|y luego|luego|después|फिर)\s+/i).map(x => x.trim()).filter(x => x.length >= 2);
   if (!from && parts.length < 2) return false;
   const find = async q => (await placeSearch(q))[0];
-  if (from) { const f = await find(from); if (f) setOrigin([f.y, f.x], 'pick', f.n); }
+  if (from) { const f = await find(from); if (f) setOrigin([f.y, f.x], 'pick', f); }
   const pts = []; for (const q of parts) { const x = await find(q); if (x) pts.push(x); }
   if (!pts.length) return false;
   state.stops = pts.slice(0, -1);
@@ -1753,8 +1767,8 @@ function speakDest() {
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
   const cgS = !state.depart && routeCongestion(destRoute?.pts);
   const incTxt = incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ') + (cgS?.count ? ' ' + T.sayCong(cgS.count) : '');
-  const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => st.n).join(T.en ? ', ' : '、')) + ' ' : '');
-  speak(viaTxt + T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => nameOf(st)).join(T.en ? ', ' : '、')) + ' ' : '');
+  speak(viaTxt + T.sayDest(nameOf(d), destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -1765,9 +1779,9 @@ function renderDest() {
   $('#body').innerHTML = `
     <article class="card">
       <div class="head"><div class="badge" style="background:#dc2626">🚩</div>
-        <div style="min-width:0"><h2>${esc(d.n)}</h2><div class="addr">${esc(d.a)}</div></div></div>
-      <div class="trip"><span>${T.tripRev ? '' : esc(T.tripFrom) + ' '}<b>${esc(state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? (state.originName || T.pick) : T.none)}</b>${T.tripRev ? ' ' + esc(T.tripFrom) : ''} <button class="chip" id="chgOrigin" style="padding:2px 8px;font-size:12px">✎</button></span>
-        ${state.stops.map((st, i) => `<span class="leg"><span class="stopPin" style="width:20px;height:20px;font-size:11px">${i + 1}</span><b>${esc(st.n)}</b>${r.legs?.[i] != null ? `<span class="src">≈ ${hhmm(new Date(tripStart() + r.legs.slice(0, i + 1).reduce((a, b) => a + b, 0) * 1000))}</span>` : ''}<button class="chip rmStop" data-i="${i}" style="padding:2px 8px;font-size:12px" aria-label="${esc(T.cancelLbl)}">✕</button></span>`).join('')}
+        <div style="min-width:0"><h2>${esc(nameOf(d))}</h2><div class="addr">${esc(addrOf(d))}</div></div></div>
+      <div class="trip"><span>${T.tripRev ? '' : esc(T.tripFrom) + ' '}<b>${esc(state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? originLabel() : T.none)}</b>${T.tripRev ? ' ' + esc(T.tripFrom) : ''} <button class="chip" id="chgOrigin" style="padding:2px 8px;font-size:12px">✎</button></span>
+        ${state.stops.map((st, i) => `<span class="leg"><span class="stopPin" style="width:20px;height:20px;font-size:11px">${i + 1}</span><b>${esc(nameOf(st))}</b>${r.legs?.[i] != null ? `<span class="src">≈ ${hhmm(new Date(tripStart() + r.legs.slice(0, i + 1).reduce((a, b) => a + b, 0) * 1000))}</span>` : ''}<button class="chip rmStop" data-i="${i}" style="padding:2px 8px;font-size:12px" aria-label="${esc(T.cancelLbl)}">✕</button></span>`).join('')}
         <span class="leg"><button class="chip" id="addStop" style="padding:4px 10px;font-size:13px">＋ ${esc(T.addStop)}</button>
           <select id="timeMode" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--panel);color:var(--ink)"><option value="depart"${state.timeMode === 'depart' ? ' selected' : ''}>🕒 ${esc(T.timeDep)}</option><option value="arrive"${state.timeMode === 'arrive' ? ' selected' : ''}>🏁 ${esc(T.timeArr)}</option></select><input type="datetime-local" id="departAt" value="${localInput(state.timeMode === 'arrive' ? state.arriveBy : (state.depart && state.timeMode === 'depart' ? state.depart : null))}">
           ${state.depart || state.arriveBy ? `<button class="chip" id="departNow" style="padding:2px 8px;font-size:12px">${esc(T.departNow)}</button>` : ''}</span>
@@ -1801,12 +1815,12 @@ function renderDest() {
       <div class="hint">${esc(T.alongChips)}</div>
       <div class="chips">${['fuel', 'ev', 'wc'].map(c => `<button class="chip along" data-c="${c}">🛣️ ${esc(T.cats[c])}</button>`).join('')}</div>
       <button class="btn ghost" id="startHere">📍 ${esc(T.setStart)}</button>
-      <div class="src">${esc(T.from[state.originSrc])} · 地址：OGCIO ALS · ${esc(T.navNote)}</div>
+      <div class="src">${esc(T.from[state.originSrc])} · ${esc(T.en ? 'Address: OGCIO ALS' : '地址：OGCIO ALS')} · ${esc(T.navNote)}</div>
     </article>`;
   $('#sayBtn').onclick = speakDest;
   $('#navGo').onclick = () => {
     const R = destRoute, mid = R?.sel > 0 && R.pts?.length > 2 ? R.pts[Math.floor(R.pts.length / 2)] : null;
-    startNav({y:d.y, x:d.x, n:d.n}, {vias:mid ? [{n:'', y:mid[0], x:mid[1], hidden:true}] : state.stops});
+    startNav({y:d.y, x:d.x, n:nameOf(d)}, {vias:mid ? [{n:'', y:mid[0], x:mid[1], hidden:true}] : state.stops.map(st => ({...st, n:nameOf(st)}))});
   };
   $('#body').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => {
     if (b.classList.contains('along')) { state.near = null; state.along = destRoute?.pts || densify(state.origin, [d.y, d.x]); }
@@ -1924,7 +1938,7 @@ function navChoice(dest, opts) {
   box.hidden = false;
   const go = extra => { box.hidden = true; startNav(dest, {...opts, skipChoice:true, ...extra}); };
   $('#ncGps').onclick = () => go({from:state.gps});
-  $('#ncVia').onclick = () => go({from:state.gps, vias:[{n:state.originName || T.pick, y:o[0], x:o[1]}, ...(opts.vias || [])]});
+  $('#ncVia').onclick = () => go({from:state.gps, vias:[{n:originLabel(), y:o[0], x:o[1]}, ...(opts.vias || [])]});
   $('#ncSim').onclick = () => { NAV.simOk = true; go({from:o, preview:true}); };
   $('#ncCancel').onclick = () => { box.hidden = true; };
 }
