@@ -220,6 +220,7 @@
   <h3 data-t="roadHdr"></h3>
   <label><input type="checkbox" id="optNsr" checked> <span data-t="nsr"></span></label>
   <label><input type="checkbox" id="optMeter" checked> <span data-t="meter"></span></label>
+  <label><input type="checkbox" id="optSpeed" checked> <span data-t="speedLayer"></span></label>
   <label><input type="checkbox" id="optOffers" checked> <span data-t="offersLayer"></span></label>
   <div class="key"><i style="border-top:6px solid #dc2626"></i><span data-t="k1"></span></div>
   <div class="key"><i style="border-top:5px solid #f59e0b"></i><span data-t="k2"></span></div>
@@ -263,6 +264,8 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    speedLayer:'即時路況（運輸署，紅＝擠塞）', congRoute:(n, v) => `🔴 路線上有 ${n} 段擠塞（最慢約每小時 ${v} 公里）`, congOk:'🟢 路線上主要道路暫時暢通',
+    noticeTitle:'🚧 臨時封路／限速通告（運輸署）', noticeFrom:d => `${d} 起`, sayCong:n => `路線上有${n}段擠塞。`,
     liveTitle:'即時行車時間（運輸署顯示板）', liveFrom:b => `顯示板位置：${b}`, bestNow:(t, m, c) => `而家最快過海：${t}（${m} 分鐘${c ? `，隧道費 $${c}` : ''}）`,
     jam:'擠塞', closed:'封閉', incTitle:'交通消息', incOnRoute:'⚠️ 你條路線上有交通消息', incAll:n => `🚨 全港交通消息 ${n} 宗`, sayInc:t => `注意，${t}`, originPh2:'出發地（例如：觀塘）', etaLbl:'預計到達',
     addStop:'中途站', stopPh:'打中途站，例如：海港城', viaArrive:n => `到達中途站：${n}`, sayVia:n => `中途經${n}。`,
@@ -346,6 +349,8 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    speedLayer:'实时路况（运输署，红＝拥堵）', congRoute:(n, v) => `🔴 路线上有 ${n} 段拥堵（最慢约每小时 ${v} 公里）`, congOk:'🟢 路线上主要道路暂时畅通',
+    noticeTitle:'🚧 临时封路／限速通告（运输署）', noticeFrom:d => `${d} 起`, sayCong:n => `路线上有${n}段拥堵。`,
     liveTitle:'实时行车时间（运输署显示板）', liveFrom:b => `显示板位置：${b}`, bestNow:(t, m, c) => `现在最快过海：${t}（${m} 分钟${c ? `，隧道费 $${c}` : ''}）`,
     jam:'拥堵', closed:'封闭', incTitle:'交通消息', incOnRoute:'⚠️ 你的路线上有交通消息', incAll:n => `🚨 全港交通消息 ${n} 宗`, sayInc:t => `注意，${t}`, originPh2:'出发地（例如：观塘）', etaLbl:'预计到达',
     addStop:'中途站', stopPh:'输入中途站，例如：海港城', viaArrive:n => `到达中途站：${n}`, sayVia:n => `途经${n}。`,
@@ -429,6 +434,8 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    speedLayer:'Live traffic (Transport Dept, red = jammed)', congRoute:(n, v) => `🔴 ${n} congested sections on your route (slowest about ${v} km/h)`, congOk:'🟢 Main roads on your route are flowing',
+    noticeTitle:'🚧 Temporary closures / speed limits (Transport Dept)', noticeFrom:d => `from ${d}`, sayCong:n => `${n} congested sections on your route.`,
     liveTitle:'Live journey times (Transport Department boards)', liveFrom:b => `Board: ${b}`, bestNow:(t, m, c) => `Fastest crossing now: ${t} (${m} min${c ? `, toll $${c}` : ''})`,
     jam:'Congested', closed:'Closed', incTitle:'Traffic news', incOnRoute:'⚠️ Traffic news on your route', incAll:n => `🚨 ${n} traffic news items in Hong Kong`, sayInc:t => `Note: ${t}`, originPh2:'Start from (e.g. Kwun Tong)', etaLbl:'Arrive',
     addStop:'Add stop', stopPh:'Add a stop, e.g. Harbour City', viaArrive:n => `Arriving at stop: ${n}`, sayVia:n => `Stopping at ${n}.`,
@@ -513,6 +520,8 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    speedLayer:'Tráfico en directo (rojo = atasco)', congRoute:(n, v) => `🔴 ${n} tramos con atasco en tu ruta (el más lento, unos ${v} km/h)`, congOk:'🟢 Las vías principales de tu ruta fluyen',
+    noticeTitle:'🚧 Cortes y límites temporales (Transport Dept)', noticeFrom:d => `desde ${d}`, sayCong:n => `${n} tramos con atasco en tu ruta.`,
     liveTitle:'Tiempos en directo (paneles del Transport Department)', liveFrom:b => `Panel: ${b}`, bestNow:(t, m, c) => `Cruce más rápido ahora: ${t} (${m} min${c ? `, peaje $${c}` : ''})`,
     jam:'Atasco', closed:'Cerrado', incTitle:'Avisos de tráfico', incOnRoute:'⚠️ Avisos de tráfico en tu ruta', incAll:n => `🚨 ${n} avisos de tráfico en Hong Kong`, sayInc:t => `Atención: ${t}`, originPh2:'Salida (p. ej. Kwun Tong)', etaLbl:'Llegada',
     addStop:'Añadir parada', stopPh:'Añade una parada, p. ej. Harbour City', viaArrive:n => `Llegas a la parada: ${n}`, sayVia:n => `Con paradas en ${n}.`,
@@ -597,6 +606,8 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    speedLayer:'लाइव ट्रैफ़िक (लाल = जाम)', congRoute:(n, v) => `🔴 आपके रास्ते पर ${n} जगह जाम (सबसे धीमा लगभग ${v} किमी/घं)`, congOk:'🟢 रास्ते की मुख्य सड़कें खुली हैं',
+    noticeTitle:'🚧 अस्थायी बंद / गति सीमा (Transport Dept)', noticeFrom:d => `${d} से`, sayCong:n => `आपके रास्ते पर ${n} जगह जाम है।`,
     liveTitle:'लाइव यात्रा समय (Transport Department बोर्ड)', liveFrom:b => `बोर्ड: ${b}`, bestNow:(t, m, c) => `अभी सबसे तेज़ क्रॉसिंग: ${t} (${m} मिनट${c ? `, टोल $${c}` : ''})`,
     jam:'जाम', closed:'बंद', incTitle:'ट्रैफ़िक समाचार', incOnRoute:'⚠️ आपके रास्ते पर ट्रैफ़िक समाचार', incAll:n => `🚨 हांगकांग में ${n} ट्रैफ़िक समाचार`, sayInc:t => `ध्यान दें: ${t}`, originPh2:'शुरुआत (जैसे Kwun Tong)', etaLbl:'पहुँचें',
     addStop:'स्टॉप जोड़ें', stopPh:'स्टॉप लिखें, जैसे Harbour City', viaArrive:n => `स्टॉप पर पहुँचे: ${n}`, sayVia:n => `${n} पर रुकते हुए।`,
@@ -1078,6 +1089,67 @@ async function loadLive() {
     if (state.dest && !state.cat && !NAV.on) renderDest();
   } catch (e) { console.warn('live traffic unavailable', e); }
 }
+// Live average speeds of major roads (Transport Department, every 2 minutes), drawn red / orange where slow
+const speedPane = map.createPane('speedPane'); speedPane.style.zIndex = 380;
+const speedLayer = L.layerGroup().addTo(map);
+let SEGS = null, SPEEDS = {}, showSpeed = true;
+async function loadSpeeds() {
+  try {
+    SEGS ??= await getJSON('data/speed_segments.json', 30000).catch(() => ({}));
+    const x = await fetch('https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml').then(r => r.text());
+    const sp = {};
+    for (const m of x.matchAll(/<segment_id>(\d+)<\/segment_id><speed>([\d.]+)<\/speed><valid>Y<\/valid>/g)) sp[m[1]] = +m[2];
+    if (Object.keys(sp).length) SPEEDS = sp;
+    drawSpeeds();
+    if (state.dest && !state.cat && !NAV.on) renderDest();
+  } catch (e) { console.warn('live speeds unavailable', e); }
+}
+function drawSpeeds() {
+  speedLayer.clearLayers();
+  if (!showSpeed || !SEGS) return;
+  for (const [id, v] of Object.entries(SPEEDS)) {
+    if (v >= 35 || !SEGS[id]) continue;
+    L.polyline(SEGS[id], {pane:'speedPane', color:v < 20 ? '#dc2626' : '#f97316', weight:6, opacity:.85, interactive:false}).addTo(speedLayer);
+  }
+}
+function routeCongestion(pts) { // slow segments (under 20 km/h) that the route runs along
+  if (!SEGS || !pts?.length) return null;
+  let s = 90, n = -90, w = 180, e = -180;
+  for (const [la, lo] of pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+  let count = 0, slowest = 999;
+  for (const [id, v] of Object.entries(SPEEDS)) {
+    if (v >= 20 || !SEGS[id]) continue;
+    const g = SEGS[id], mid = g[Math.floor(g.length / 2)];
+    if (mid[0] < s - .002 || mid[0] > n + .002 || mid[1] < w - .002 || mid[1] > e + .002) continue;
+    // both ends of the segment close to the route = the route uses it
+    const near = q => { for (let i = 0; i < pts.length - 1; i++) if (segDist(q, pts[i], pts[i + 1]) < 20) return true; return false; };
+    if (near(g[0]) && near(g[g.length - 1])) { count++; slowest = Math.min(slowest, v); }
+  }
+  return {count, slowest:Math.round(slowest)};
+}
+// Temporary road closures / temporary speed limits (Transport Department traffic notices)
+let NOTICES = null;
+async function loadNotices() {
+  if (NOTICES) return NOTICES;
+  const urls = ['https://www.td.gov.hk/datagovhk_tis/traffic-notices/Notices_on_Temporary_Road_Closure.xml', 'https://www.td.gov.hk/datagovhk_tis/traffic-notices/Notices_on_Temporary_Speed_Limits.xml'];
+  const dp = new DOMParser(), out = [];
+  for (const u of urls) try {
+    const doc = dp.parseFromString(await fetch(u).then(r => r.text()), 'text/xml');
+    for (const n of doc.getElementsByTagName('Notice')) {
+      const g = t => n.getElementsByTagName(t)[0]?.textContent || '';
+      const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+      const [dd, mm, yy] = g('StartEffectiveDate').split('.').map(Number);
+      out.push({tzh:g('Title_TC'), ten:g('Title_EN'), czh:strip(g('Content_TC')), cen:strip(g('Content_EN')), start:yy ? new Date(yy, mm - 1, dd) : null});
+    }
+  } catch (e) { console.warn('notices unavailable', u, e); }
+  return NOTICES = out;
+}
+function routeNotices(roads) { // notices naming a road on the route, starting within -60 / +7 days of the trip
+  if (!NOTICES || !roads) return [];
+  const when = tripStart(), names = roads.map(r => r.split(/\s+[A-Za-z]/)[0]).filter(n => n.length >= 3 && /[㐀-鿿]/.test(n));
+  return NOTICES.filter(n => n.start && n.start.getTime() <= when + 7 * 864e5 && n.start.getTime() >= when - 60 * 864e5
+    && names.some(r => n.tzh.includes(r))).slice(0, 6);
+}
 function nearestBoard(pt) {
   let best = null, bd = 5000;
   for (const [id, [la, lo, nm]] of Object.entries(LIVE.boards || {})) {
@@ -1102,6 +1174,10 @@ function liveHtml() {
     }
     out.push(`<div class="hint">${esc(T.liveTitle)}</div>${best}<div class="facts">${rows}</div><div class="src">${esc(T.liveFrom(b.nm))}</div>`);
   }
+  const cg = !state.depart && routeCongestion(r.pts);
+  if (cg) out.push(`<div class="facts"><span class="fact ${cg.count ? 'bad' : 'good'}">${esc(cg.count ? T.congRoute(cg.count, cg.slowest) : T.congOk)}</span></div>`);
+  const nts = routeNotices(r.roads);
+  if (nts.length) out.push(`<details class="fee" open><summary>${esc(T.noticeTitle)}</summary><div class="feetxt">${nts.map(n => `• ${esc(lang.startsWith('zh') ? n.tzh : n.ten)}（${esc(T.noticeFrom(n.start.toLocaleDateString(T.html)))}）`).join('\n')}</div></details>`);
   if (LIVE.inc.length) {
     const on = incOnRoute(r.roads);
     const txt = i => lang.startsWith('zh') ? i.zh : i.en;
@@ -1511,6 +1587,7 @@ document.querySelectorAll('#regionSeg button').forEach(b => b.onclick = () => {
   if (!state.gps || isMacau(state.gps) !== (b.dataset.r === 'mo')) setOrigin(c, 'pick', b.dataset.r === 'mo' ? T.regMO : T.regHK);
   $('#layers').hidden = true;
 });
+$('#optSpeed').onchange = e => { showSpeed = e.target.checked; drawSpeeds(); };
 $('#optOffers').onchange = e => { showOffers = e.target.checked; drawOffers(); };
 document.querySelectorAll('.cat[data-c]').forEach(b => b.onclick = () => { state.near = null; state.along = null; findNearest(b.dataset.c); });
 
@@ -1674,7 +1751,8 @@ function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
-  const incTxt = incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ');
+  const cgS = !state.depart && routeCongestion(destRoute?.pts);
+  const incTxt = incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ') + (cgS?.count ? ' ' + T.sayCong(cgS.count) : '');
   const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => st.n).join(T.en ? ', ' : '、')) + ' ' : '');
   speak(viaTxt + T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
@@ -2169,6 +2247,9 @@ loadEvLive();
 loadMacau();
 loadLive();
 setInterval(loadLive, 120000);
+loadSpeeds();
+setInterval(loadSpeeds, 120000);
+loadNotices().then(() => { if (state.dest && !state.cat && !NAV.on) renderDest(); });
 setInterval(() => { if (isMacau([map.getCenter().lat, map.getCenter().lng])) loadMacau(); }, 60000);
 setInterval(() => { if (state.cat === 'ev' || state.dest) loadEvLive(); }, 120000);
 </script>
