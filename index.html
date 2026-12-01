@@ -264,7 +264,7 @@ const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK', originPh2:'出發地（例如：觀塘）', etaLbl:'預計到達',
     addStop:'中途站', stopPh:'打中途站，例如：海港城', viaArrive:n => `到達中途站：${n}`, sayVia:n => `中途經${n}。`,
-    departLbl:'出發', departNow:'而家出發', timeDep:'幾點出發', timeArr:'要幾點到', leaveAt:t => `建議 ${t} 出發`, choiceTitle:'你而家唔喺出發地', choiceGps:'由我而家位置出發', choiceVia:'先去出發地，再去目的地',
+    departLbl:'出發', departNow:'而家出發', routesLbl:'路線選擇', fastestLbl:'最快', cheapestLbl:'最平', timeDep:'幾點出發', timeArr:'要幾點到', leaveAt:t => `建議 ${t} 出發`, choiceTitle:'你而家唔喺出發地', choiceGps:'由我而家位置出發', choiceVia:'先去出發地，再去目的地',
     choiceSim:'模擬行一次（預覽路線）', cancelLbl:'取消',
     regionLbl:'地區', regHK:'香港', regMO:'澳門', entLbl:'入口：', evVac:n => `電動車位空位 ${n}`, moFeeNote:'澳門收費以澳門元（MOP）計',
     nbTab:'北上', nbTitle:'港車北上', nbGo:'導航去港珠澳大橋香港口岸', nbDest:'內地目的地', nbDestPh:'例如：長隆海洋王國', nbCity:'城市',
@@ -345,7 +345,7 @@ const I18N = {
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN', originPh2:'出发地（例如：观塘）', etaLbl:'预计到达',
     addStop:'中途站', stopPh:'输入中途站，例如：海港城', viaArrive:n => `到达中途站：${n}`, sayVia:n => `途经${n}。`,
-    departLbl:'出发', departNow:'现在出发', timeDep:'几点出发', timeArr:'要几点到', leaveAt:t => `建议 ${t} 出发`, choiceTitle:'你现在不在出发地', choiceGps:'从我现在的位置出发', choiceVia:'先去出发地，再去目的地',
+    departLbl:'出发', departNow:'现在出发', routesLbl:'路线选择', fastestLbl:'最快', cheapestLbl:'最便宜', timeDep:'几点出发', timeArr:'要几点到', leaveAt:t => `建议 ${t} 出发`, choiceTitle:'你现在不在出发地', choiceGps:'从我现在的位置出发', choiceVia:'先去出发地，再去目的地',
     choiceSim:'模拟行驶一次（预览路线）', cancelLbl:'取消',
     regionLbl:'地区', regHK:'香港', regMO:'澳门', entLbl:'入口：', evVac:n => `电动车位空位 ${n}`, moFeeNote:'澳门收费以澳门元（MOP）计',
     nbTab:'北上', nbTitle:'港车北上', nbGo:'导航去港珠澳大桥香港口岸', nbDest:'内地目的地', nbDestPh:'例如：长隆海洋王国', nbCity:'城市',
@@ -426,7 +426,7 @@ const I18N = {
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true, originPh2:'Start from (e.g. Kwun Tong)', etaLbl:'Arrive',
     addStop:'Add stop', stopPh:'Add a stop, e.g. Harbour City', viaArrive:n => `Arriving at stop: ${n}`, sayVia:n => `Stopping at ${n}.`,
-    departLbl:'Leave', departNow:'Leave now', timeDep:'Leave at', timeArr:'Arrive by', leaveAt:t => `Leave by ${t}`, choiceTitle:'You are not at the start point', choiceGps:'Start from where I am', choiceVia:'Go to the start point first',
+    departLbl:'Leave', departNow:'Leave now', routesLbl:'Route options', fastestLbl:'Fastest', cheapestLbl:'Cheapest', timeDep:'Leave at', timeArr:'Arrive by', leaveAt:t => `Leave by ${t}`, choiceTitle:'You are not at the start point', choiceGps:'Start from where I am', choiceVia:'Go to the start point first',
     choiceSim:'Preview: simulate the drive', cancelLbl:'Cancel',
     regionLbl:'Region', regHK:'Hong Kong', regMO:'Macau', entLbl:'Entrance: ', evVac:n => `${n} EV spaces free`, moFeeNote:'Macau charges are in patacas (MOP)',
     nbTab:'Northbound', nbTitle:'Northbound Travel (HK cars to Guangdong)', nbGo:'Navigate to HZMB Hong Kong Port', nbDest:'Mainland destination', nbDestPh:'e.g. Chimelong Ocean Kingdom', nbCity:'City',
@@ -508,7 +508,7 @@ const I18N = {
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true, originPh2:'Salida (p. ej. Kwun Tong)', etaLbl:'Llegada',
     addStop:'Añadir parada', stopPh:'Añade una parada, p. ej. Harbour City', viaArrive:n => `Llegas a la parada: ${n}`, sayVia:n => `Con paradas en ${n}.`,
-    departLbl:'Salida', departNow:'Salir ahora', timeDep:'Salir a las', timeArr:'Llegar a las', leaveAt:t => `Sal a las ${t}`, choiceTitle:'No estás en el punto de salida', choiceGps:'Salir desde donde estoy', choiceVia:'Ir primero al punto de salida',
+    departLbl:'Salida', departNow:'Salir ahora', routesLbl:'Rutas', fastestLbl:'Más rápida', cheapestLbl:'Más barata', timeDep:'Salir a las', timeArr:'Llegar a las', leaveAt:t => `Sal a las ${t}`, choiceTitle:'No estás en el punto de salida', choiceGps:'Salir desde donde estoy', choiceVia:'Ir primero al punto de salida',
     choiceSim:'Vista previa: simular el trayecto', cancelLbl:'Cancelar',
     regionLbl:'Región', regHK:'Hong Kong', regMO:'Macao', entLbl:'Entrada: ', evVac:n => `${n} plazas VE libres`, moFeeNote:'En Macao las tarifas son en patacas (MOP)',
     nbTab:'Al norte', nbTitle:'Coches de HK a Guangdong', nbGo:'Navegar al puerto de HK del puente HZMB', nbDest:'Destino en China continental', nbDestPh:'p. ej. Chimelong Ocean Kingdom', nbCity:'Ciudad',
@@ -590,7 +590,7 @@ const I18N = {
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true, originPh2:'शुरुआत (जैसे Kwun Tong)', etaLbl:'पहुँचें',
     addStop:'स्टॉप जोड़ें', stopPh:'स्टॉप लिखें, जैसे Harbour City', viaArrive:n => `स्टॉप पर पहुँचे: ${n}`, sayVia:n => `${n} पर रुकते हुए।`,
-    departLbl:'निकलें', departNow:'अभी निकलें', timeDep:'कब निकलें', timeArr:'कब पहुँचना है', leaveAt:t => `${t} तक निकलें`, choiceTitle:'आप शुरुआत की जगह पर नहीं हैं', choiceGps:'जहाँ हूँ वहीं से शुरू करें', choiceVia:'पहले शुरुआत की जगह जाएँ',
+    departLbl:'निकलें', departNow:'अभी निकलें', routesLbl:'रास्ते के विकल्प', fastestLbl:'सबसे तेज़', cheapestLbl:'सबसे सस्ता', timeDep:'कब निकलें', timeArr:'कब पहुँचना है', leaveAt:t => `${t} तक निकलें`, choiceTitle:'आप शुरुआत की जगह पर नहीं हैं', choiceGps:'जहाँ हूँ वहीं से शुरू करें', choiceVia:'पहले शुरुआत की जगह जाएँ',
     choiceSim:'पूर्वावलोकन: यात्रा का सिमुलेशन', cancelLbl:'रद्द करें',
     regionLbl:'क्षेत्र', regHK:'हांगकांग', regMO:'मकाऊ', entLbl:'प्रवेश: ', evVac:n => `${n} EV जगह खाली`, moFeeNote:'मकाऊ में शुल्क पटाका (MOP) में',
     nbTab:'उत्तर', nbTitle:'हांगकांग कार से ग्वांगडोंग', nbGo:'HZMB हांगकांग पोर्ट तक नेविगेट करें', nbDest:'मुख्य भूमि की मंज़िल', nbDestPh:'जैसे Chimelong Ocean Kingdom', nbCity:'शहर',
@@ -804,7 +804,7 @@ const VEH_ICON = {petrol:'🚗', diesel:'🚙', ev:'🔋', taxi:'🚕', goods:'�
 const TOLL_CLASS = {petrol:'PC', diesel:'PC', ev:'PC', taxi:'TA', goods:'LGV', moto:'MC'};
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const state = {timeMode:'depart', arriveBy:null, stops:[], depart:null, govOnly:false, vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
+const state = {routeIdx:0, timeMode:'depart', arriveBy:null, stops:[], depart:null, govOnly:false, vehicle:lsGet('vehicle', null), evEff:+lsGet('evEff', 15) || 15, kmL:(() => { try { return +localStorage.getItem('kmL') || 10; } catch (e) { return 10; } })(), dest:null, near:null, along:null, searchFor:'dest', originName:'', fuelType:(() => { try { return localStorage.getItem('fuelType') || 'std'; } catch (e) { return 'std'; } })(), fuelSort:'near', gps:null, origin:null, originSrc:'none', locating:true, picking:false, cat:null, results:[], sel:0, mode:'car'};
 let meMarker = null, accCircle = null, originMarker = null;
 function showOriginLabel() {
   const oq = document.getElementById('oq');
@@ -1539,7 +1539,24 @@ function tripBest() {
   if (state.vehicle === 'ev') out.sort((a, b) => (b.cat === 'ev') - (a.cat === 'ev'));
   return out;
 }
+function drawRoutes() { // chosen route in blue; the others in grey, tap to choose
+  routeLayer.clearLayers();
+  const R = destRoute;
+  (R.alts || []).forEach((a, i) => { if (i !== R.sel)
+    L.polyline(a.pts, {color:'#64748b', weight:6, opacity:.75}).on('click', () => chooseRoute(i)).addTo(routeLayer); });
+  L.polyline(R.pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
+  L.polyline(R.pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
+  drawCams(R.warn);
+}
+async function chooseRoute(i) {
+  const R = destRoute, a = R.alts?.[i]; if (!a) return;
+  state.routeIdx = i;
+  if (state.timeMode === 'arrive' && state.arriveBy) { state.depart = new Date(state.arriveBy.getTime() - a.t * 1000); a.tolls = routeTolls(a.pts, a.t); }
+  destRoute = {...R, ...a, sel:i, warn:await routeWarnings(a.pts, state.dest, a.t)};
+  drawRoutes(); renderDest();
+}
 async function setDest(d, {speak:say = false, keepStops = false} = {}) {
+  if (d !== state.dest) state.routeIdx = 0;
   if (d !== state.dest && !keepStops) state.stops = [];
   state.dest = d; state.cat = null; state.near = null; state.along = null; state.results = []; state.mode = 'car';
   document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
@@ -1554,14 +1571,17 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
   let pts = chain;
   destRoute.pts = chain.slice(1).flatMap((c, i) => densify(chain[i], c));
   try {
-    const j = await osrm('car', `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson`);
-    const rt = j.routes[0];
-    pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-    if (state.timeMode === 'arrive' && state.arriveBy) state.depart = new Date(state.arriveBy.getTime() - rt.duration * 1000);
-    destRoute = {t:rt.duration, rd:rt.distance, pts, legs:rt.legs.map(l => l.duration), tolls:routeTolls(pts, rt.duration), lights:await countLights(pts), warn:await routeWarnings(pts, d, rt.duration)};
-    drawCams(destRoute.warn);
-    L.polyline(pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
-    L.polyline(pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
+    const j = await osrm('car', `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson${state.stops.length ? '' : '&alternatives=3'}`);
+    const sel = Math.min(state.routeIdx || 0, j.routes.length - 1);
+    if (state.timeMode === 'arrive' && state.arriveBy) state.depart = new Date(state.arriveBy.getTime() - j.routes[sel].duration * 1000);
+    const alts = [];
+    for (const rt of j.routes.slice(0, 3)) {
+      const p2 = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
+      alts.push({t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), tolls:routeTolls(p2, rt.duration), lights:await countLights(p2)});
+    }
+    pts = alts[sel].pts;
+    destRoute = {...alts[sel], alts, sel, warn:await routeWarnings(pts, d, alts[sel].t)};
+    drawRoutes();
   } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
   if (state.dest !== d) return;
   const bp = tripBest().find(b => b.cat === 'park');
@@ -1603,6 +1623,13 @@ function renderDest() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
+      ${(r.alts?.length || 0) > 1 ? (() => {
+        const toll = a => (a.tolls || []).reduce((s, x) => s + x.price, 0);
+        const fastest = r.alts.reduce((b, a, i) => a.t < r.alts[b].t ? i : b, 0);
+        const cheap = r.alts.reduce((b, a, i) => toll(a) < toll(r.alts[b]) ? i : b, 0);
+        const uniqueCheap = r.alts.filter(a => toll(a) === toll(r.alts[cheap])).length === 1;
+        return `<div class="hint">${esc(T.routesLbl)}</div><div class="chips">` + r.alts.map((a, i) => `<button class="chip altBtn" data-i="${i}" style="${i === r.sel ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${'ABC'[i]} · ${esc(T.fmtMin(a.t))} · ${esc(T.fmtDist(a.rd))}${toll(a) ? ' · 🚇$' + money(toll(a)) : ''}${a.lights != null ? ' · 🚦' + a.lights : ''}${i === fastest ? ' · ⚡' + esc(T.fastestLbl) : ''}${i === cheap && uniqueCheap ? ' · 💰' + esc(T.cheapestLbl) : ''}</button>`).join('') + '</div>';
+      })() : ''}
       ${warnHtml(r.warn)}
       ${costHtml()}
       <div class="actions">
@@ -1621,7 +1648,10 @@ function renderDest() {
       <div class="src">${esc(T.from[state.originSrc])} · 地址：OGCIO ALS · ${esc(T.navNote)}</div>
     </article>`;
   $('#sayBtn').onclick = speakDest;
-  $('#navGo').onclick = () => startNav({y:d.y, x:d.x, n:d.n}, {vias:state.stops});
+  $('#navGo').onclick = () => {
+    const R = destRoute, mid = R?.sel > 0 && R.pts?.length > 2 ? R.pts[Math.floor(R.pts.length / 2)] : null;
+    startNav({y:d.y, x:d.x, n:d.n}, {vias:mid ? [{n:'', y:mid[0], x:mid[1], hidden:true}] : state.stops});
+  };
   $('#body').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => {
     if (b.classList.contains('along')) { state.near = null; state.along = destRoute?.pts || densify(state.origin, [d.y, d.x]); }
     else { state.along = null; state.near = state.dest; }
@@ -1633,6 +1663,7 @@ function renderDest() {
     findNearest(b.cat);
   });
   $('#chgOrigin').onclick = askOrigin;
+  $('#body').querySelectorAll('.altBtn').forEach(b => b.onclick = () => chooseRoute(+b.dataset.i));
   $('#body').querySelectorAll('.rmStop').forEach(b => b.onclick = () => { state.stops.splice(+b.dataset.i, 1); setDest(d, {keepStops:true}); });
   $('#addStop').onclick = () => { state.searchFor = 'stop'; const q = $('#q'); q.value = ''; q.placeholder = T.stopPh; q.classList.add('origin'); q.focus(); };
   $('#timeMode').onchange = e => { state.timeMode = e.target.value; state.depart = null; state.arriveBy = null; renderDest(); };
@@ -1720,7 +1751,7 @@ async function buildNav(from, dest, vias = []) {
     let bi = from_i, bd = Infinity;
     for (let i = from_i; i < pts.length; i++) { const d = dist(pts[i], loc); if (d < bd) { bd = d; bi = i; } if (d > bd + 300) break; }
     from_i = bi;
-    return {at:cum[bi], key:via ? 'via' : mvKey(st.maneuver), road:via ? via.n : roadName(st.name || st.ref || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
+    return {at:cum[bi], key:via ? (via.hidden ? 'straight' : 'via') : mvKey(st.maneuver), road:via ? via.n : roadName(st.name || st.ref || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
   });
   const cams = (await loadCameras()).map(c => {
     let bi = -1, bd = 30; for (let i = 0; i < pts.length - 1; i++) { const d = segDist([c.y, c.x], pts[i], pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
