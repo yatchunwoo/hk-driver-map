@@ -32,7 +32,7 @@
 
 ## 油價
 
-`data/oilprice.json` 由 GitHub Actions（`.github/workflows/oilprice.yml`）每日 06:15 同 12:15 自動由消委會更新。手動更新：`python tools/update_oilprice.py data`。
+`data/oilprice.json` 由 GitHub Actions（`.github/workflows/oilprice.yml`）每日 06:15 同 12:15 自動由消委會更新。手動更新：`python tools/update_oilprice.py data`。油站每日折扣（`data/oildiscount.json`，消委會油價資訊通一周折扣表）都係同一個 workflow 更新：`python tools/build_oildiscount.py data`。即時路況嘅路段形狀（`data/speed_segments.json`）好少變，運輸署加新路段先需要重做：`python tools/build_speedsegs.py data CENTERLINE.gml speed_segments_info.csv`。
 
 ## 優惠（泊車／商場）
 

@@ -14,15 +14,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/update_oilprice.py data
+      - run: python tools/build_oildiscount.py data
+        continue-on-error: true
       - run: python tools/build_tolls.py data
       - run: python tools/build_gpa.py data
       - run: python tools/build_guide.py .
       - name: Commit if changed
         run: |
-          if [ -n "$(git status --porcelain data/oilprice.json data/tolls.json data/gpa_parks.json)" ] || [ "$(date -u +%H)" = "22" ]; then
+          if [ -n "$(git status --porcelain data/oilprice.json data/oildiscount.json data/tolls.json data/gpa_parks.json)" ] || [ "$(date -u +%H)" = "22" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-            git add data/oilprice.json data/tolls.json data/gpa_parks.json guide.html
-            git commit -m "更新油價／隧道費"
+            git add data/oilprice.json data/oildiscount.json data/tolls.json data/gpa_parks.json guide.html
+            git commit -m "更新油價、油站優惠、隧道費"
             git push
           fi

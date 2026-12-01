@@ -254,7 +254,7 @@
     <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span><span data-cat="lpg"></span></button>
   </div>
   <div id="heard" hidden></div>
-  <div id="body"><p class="hint" id="intro"></p></div>
+  <div id="body"><p class="hint" id="intro"></p><div id="oilCard"></div></div>
   <div id="adSlot" hidden><div class="src" data-t="adLabel"></div></div>
 </section>
 
@@ -264,6 +264,10 @@
 const I18N = {
   'zh-HK': {
     voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    openIn:'用其他地圖開：', mapNames:{g:'Google 地圖', b:'百度地圖', a:'高德地圖'}, viaNote:'（百度／高德只帶終點）',
+    oilToday:f => `⛽ 今日油價優惠（${f}）`, walkin:'門市折扣', afterDisc:'折後約', best:'最抵', otherOffers:'信用卡／會員／其他優惠', noDisc:'今日冇門市折扣',
+    discSrc:d => `資料：消委會油價資訊通（${d} 更新，以油公司公布為準）`, discToday:'今日門市折扣',
+    coName:{sinopec:'中石化', petrochina:'中國石油', caltex:'加德士', esso:'埃索', shell:'蜆殼'},
     speedLayer:'即時路況（運輸署，紅＝擠塞）', congRoute:(n, v) => `🔴 路線上有 ${n} 段擠塞（最慢約每小時 ${v} 公里）`, congOk:'🟢 路線上主要道路暫時暢通',
     noticeTitle:'🚧 臨時封路／限速通告（運輸署）', noticeFrom:d => `${d} 起`, sayCong:n => `路線上有${n}段擠塞。`,
     liveTitle:'即時行車時間（運輸署顯示板）', liveFrom:b => `顯示板位置：${b}`, bestNow:(t, m, c) => `而家最快過海：${t}（${m} 分鐘${c ? `，隧道費 $${c}` : ''}）`,
@@ -349,6 +353,10 @@ const I18N = {
   },
   'zh-CN': {
     voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    openIn:'用其他地图打开：', mapNames:{g:'Google 地图', b:'百度地图', a:'高德地图'}, viaNote:'（百度／高德只带终点）',
+    oilToday:f => `⛽ 今日油价优惠（${f}）`, walkin:'门市折扣', afterDisc:'折后约', best:'最划算', otherOffers:'信用卡／会员／其他优惠', noDisc:'今日没有门市折扣',
+    discSrc:d => `资料：消委会油价资讯通（${d} 更新，以油公司公布为准）`, discToday:'今日门市折扣',
+    coName:{sinopec:'中石化', petrochina:'中国石油', caltex:'加德士', esso:'埃索', shell:'蚬壳'},
     speedLayer:'实时路况（运输署，红＝拥堵）', congRoute:(n, v) => `🔴 路线上有 ${n} 段拥堵（最慢约每小时 ${v} 公里）`, congOk:'🟢 路线上主要道路暂时畅通',
     noticeTitle:'🚧 临时封路／限速通告（运输署）', noticeFrom:d => `${d} 起`, sayCong:n => `路线上有${n}段拥堵。`,
     liveTitle:'实时行车时间（运输署显示板）', liveFrom:b => `显示板位置：${b}`, bestNow:(t, m, c) => `现在最快过海：${t}（${m} 分钟${c ? `，隧道费 $${c}` : ''}）`,
@@ -434,6 +442,10 @@ const I18N = {
   },
   en: {
     voice:'en-GB', gm:'en', html:'en', en:true,
+    openIn:'Open in:', mapNames:{g:'Google Maps', b:'Baidu Maps', a:'Amap'}, viaNote:'(Baidu / Amap: destination only)',
+    oilToday:f => `⛽ Today's fuel deals (${f})`, walkin:'Walk-in discount', afterDisc:'about', best:'Best deal', otherOffers:'Card / member / other offers', noDisc:'No walk-in discount today',
+    discSrc:d => `Source: Consumer Council Oil Price Watch (updated ${d}; offers as published by the oil companies)`, discToday:'Walk-in discount today',
+    coName:{sinopec:'Sinopec', petrochina:'PetroChina', caltex:'Caltex', esso:'Esso', shell:'Shell'},
     speedLayer:'Live traffic (Transport Dept, red = jammed)', congRoute:(n, v) => `🔴 ${n} congested sections on your route (slowest about ${v} km/h)`, congOk:'🟢 Main roads on your route are flowing',
     noticeTitle:'🚧 Temporary closures / speed limits (Transport Dept)', noticeFrom:d => `from ${d}`, sayCong:n => `${n} congested sections on your route.`,
     liveTitle:'Live journey times (Transport Department boards)', liveFrom:b => `Board: ${b}`, bestNow:(t, m, c) => `Fastest crossing now: ${t} (${m} min${c ? `, toll $${c}` : ''})`,
@@ -520,6 +532,10 @@ const I18N = {
   },
   es: {
     voice:'es-ES', gm:'es', html:'es', en:true,
+    openIn:'Abrir en:', mapNames:{g:'Google Maps', b:'Baidu Maps', a:'Amap'}, viaNote:'(Baidu / Amap: solo el destino)',
+    oilToday:f => `⛽ Ofertas de combustible de hoy (${f})`, walkin:'Descuento en gasolinera', afterDisc:'aprox.', best:'Mejor oferta', otherOffers:'Ofertas con tarjeta / socios / otras (en inglés)', noDisc:'Hoy sin descuento',
+    discSrc:d => `Fuente: Consumer Council Oil Price Watch (actualizado ${d}; según las petroleras)`, discToday:'Descuento de hoy',
+    coName:{sinopec:'Sinopec', petrochina:'PetroChina', caltex:'Caltex', esso:'Esso', shell:'Shell'},
     speedLayer:'Tráfico en directo (rojo = atasco)', congRoute:(n, v) => `🔴 ${n} tramos con atasco en tu ruta (el más lento, unos ${v} km/h)`, congOk:'🟢 Las vías principales de tu ruta fluyen',
     noticeTitle:'🚧 Cortes y límites temporales (Transport Dept)', noticeFrom:d => `desde ${d}`, sayCong:n => `${n} tramos con atasco en tu ruta.`,
     liveTitle:'Tiempos en directo (paneles del Transport Department)', liveFrom:b => `Panel: ${b}`, bestNow:(t, m, c) => `Cruce más rápido ahora: ${t} (${m} min${c ? `, peaje $${c}` : ''})`,
@@ -606,6 +622,10 @@ const I18N = {
   },
   hi: {
     voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    openIn:'इसमें खोलें:', mapNames:{g:'Google Maps', b:'Baidu Maps', a:'Amap'}, viaNote:'(Baidu / Amap: सिर्फ़ मंज़िल)',
+    oilToday:f => `⛽ आज के ईंधन ऑफ़र (${f})`, walkin:'पंप पर छूट', afterDisc:'लगभग', best:'सबसे सस्ता', otherOffers:'कार्ड / सदस्य / अन्य ऑफ़र (अंग्रेज़ी में)', noDisc:'आज कोई छूट नहीं',
+    discSrc:d => `स्रोत: Consumer Council Oil Price Watch (${d} अपडेट; तेल कंपनियों के अनुसार)`, discToday:'आज की छूट',
+    coName:{sinopec:'Sinopec', petrochina:'PetroChina', caltex:'Caltex', esso:'Esso', shell:'Shell'},
     speedLayer:'लाइव ट्रैफ़िक (लाल = जाम)', congRoute:(n, v) => `🔴 आपके रास्ते पर ${n} जगह जाम (सबसे धीमा लगभग ${v} किमी/घं)`, congOk:'🟢 रास्ते की मुख्य सड़कें खुली हैं',
     noticeTitle:'🚧 अस्थायी बंद / गति सीमा (Transport Dept)', noticeFrom:d => `${d} से`, sayCong:n => `आपके रास्ते पर ${n} जगह जाम है।`,
     liveTitle:'लाइव यात्रा समय (Transport Department बोर्ड)', liveFrom:b => `बोर्ड: ${b}`, bestNow:(t, m, c) => `अभी सबसे तेज़ क्रॉसिंग: ${t} (${m} मिनट${c ? `, टोल $${c}` : ''})`,
@@ -816,6 +836,7 @@ function applyLang() {
   if (state.dest && !state.cat) renderDest();
   $('#map').setAttribute('aria-label', T.mapTxt);
   const intro = $('#intro'); if (intro) intro.textContent = T.intro;
+  renderOilCard();
   showOriginLabel();
   if (state.cat && state.results.length) renderResults();
   redrawRoadData();
@@ -1063,6 +1084,41 @@ const hhmm = dt => dt ? dt.toLocaleTimeString(T.html, {hour:'2-digit', minute:'2
 const localInput = dt => dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
 const tripStart = () => state.depart?.getTime() ?? Date.now(); // chosen departure time, or now
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
+// This week's discounts of each oil company (Consumer Council Oil Price Watch, refreshed daily)
+let DISC = null;
+getJSON('data/oildiscount.json', 30000).then(d => { DISC = d; renderOilCard(); }).catch(() => {});
+function discDay() { // column of today in the weekly table (0 = the day it was fetched)
+  if (!DISC?.from) return -1;
+  const hk = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const i = Math.round((Date.parse(hk) - Date.parse(DISC.from)) / 864e5);
+  return i >= 0 && i < 7 ? i : -1;
+}
+function discOf(co, fuel = state.fuelType) { // {walk:$ per litre, note, offers:[text]} for today
+  const i = discDay(), it = i >= 0 && DISC.items.find(x => x.co === co && x.fuel === fuel);
+  if (!it) return null;
+  const zh = lang.startsWith('zh'), r = {walk:0, note:'', offers:[]};
+  for (const row of it.rows) {
+    const c = row.d[i]; if (!c) continue;
+    const txt = (zh ? c[0] : c[2]) || c[0], note = (zh ? c[1] : c[3]) || '';
+    if (!txt) continue;
+    const m = /^-\$\s*([\d.]+)/.exec(txt);
+    if (/門市折扣|Walk-in/i.test(row.zh + row.en) && m) { r.walk = Math.max(r.walk, +m[1]); r.note = note; }
+    else r.offers.push(txt);
+  }
+  return r;
+}
+function oilCardHtml() {
+  if (!OIL || ['ev', 'taxi'].includes(state.vehicle)) return '';
+  const f = state.fuelType, prices = OIL.prices[f] || {};
+  const rows = Object.entries(prices).map(([co, pr]) => { const d = discOf(co, f); return {co, pr, d, net:pr - (d?.walk || 0)}; }).sort((a, b) => a.net - b.net);
+  if (!rows.length) return '';
+  const best = rows[0].net, offers = rows.filter(r => r.d?.offers.length);
+  return `<details class="fee" open><summary>${esc(T.oilToday(T.fuelTypes[f]))}</summary><div class="feetxt">`
+    + rows.map(r => `<b>${esc(T.coName[r.co] || r.co)}</b> $${r.pr.toFixed(2)}${r.d?.walk ? ` · ${esc(T.walkin)} −$${r.d.walk.toFixed(2)}${r.d.note ? (T.en ? ' (' : '（') + esc(r.d.note) + (T.en ? ')' : '）') : ''} → <b>${esc(T.afterDisc)} $${r.net.toFixed(2)}${esc(T.perL)}</b>` : ` · ${esc(T.noDisc)}`}${r.net === best && r.d?.walk ? ` <span class="fact good" style="padding:1px 6px">${esc(T.best)}</span>` : ''}`).join('\n')
+    + (offers.length ? `\n\n<b>${esc(T.otherOffers)}</b>\n` + offers.map(r => r.d.offers.map(o => `• ${esc(T.coName[r.co] || r.co)}${T.en ? ': ' : '：'}${esc(o)}`).join('\n')).join('\n') : '')
+    + `</div><div class="src">${esc(T.discSrc(DISC?.from || OIL.updated))}</div></details>`;
+}
+function renderOilCard() { const el = $('#oilCard'); if (el) el.innerHTML = oilCardHtml(); }
 // Journey time indicator destinations (Transport Department codes)
 const JT_NAMES = {CH:['紅隧', 'Cross Harbour Tunnel'], EH:['東隧', 'Eastern Harbour Crossing'], WH:['西隧', 'Western Harbour Crossing'],
   ABT:['經香港仔隧道往灣仔', 'Wan Chai via Aberdeen Tunnel'], WNCG:['經黃泥涌峽道往灣仔', 'Wan Chai via Wong Nai Chung Gap'], PFL:['經薄扶林道往中環', 'Central via Pok Fu Lam Road'],
@@ -1255,7 +1311,7 @@ const ready = (async () => {
     getJSON('data/gpa_parks.json').catch(() => []),
     getJSON('data/entrances.json').catch(() => []),
   ]).then(([a, b, c, d, g, en]) => { TOLLS = d.tolls || []; GPA = g || []; ENTS = en || []; return [a, b, c]; });
-  POIS = pois; OIL = oil;
+  POIS = pois; OIL = oil; renderOilCard();
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
   for (const o of offers || []) {
     if (!o.lat || !o.lng || (o.until && o.until < today)) continue;
@@ -1487,7 +1543,9 @@ function facts(p) {
     const h = T.en ? (p.he || p.h) : p.h;
     if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
   }
-  if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) f.push(`<span class="fact">${T.priceToday} · ${T.fuelTypes[state.fuelType]} $${pr.toFixed(2)}${T.perL}</span>`); }
+  if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) f.push(`<span class="fact">${T.priceToday} · ${T.fuelTypes[state.fuelType]} $${pr.toFixed(2)}${T.perL}</span>`);
+    const dc = discOf(p.b); if (dc?.walk && pr != null) f.push(`<span class="fact good">${esc(T.discToday)} −$${dc.walk.toFixed(2)}${dc.note ? (T.en ? ' (' : '（') + esc(dc.note) + (T.en ? ')' : '）') : ''} → ${esc(T.afterDisc)} $${(pr - dc.walk).toFixed(2)}${T.perL}</span>`);
+    for (const o of dc?.offers || []) f.push(`<span class="fact offer">🎁 ${esc(o.length > 90 ? o.slice(0, 88) + '…' : o)}</span>`); }
   for (const o of (p.c === 'offer' ? [p] : p.offers || [])) {
     const full = offerText(o), parts = full.split(/[；;]\s*/).filter(Boolean);
     let short = parts[0] || full; if (short.length > 90) short = short.slice(0, 88) + '…';
@@ -1503,7 +1561,7 @@ function fuelControls() {
   const same = vals.length && vals.every(v => v === vals[0]);
   return `<div class="row2"><div class="seg" id="fuelType">${['std', 'prem', 'diesel'].map(k => `<button data-k="${k}" aria-pressed="${state.fuelType === k}">${T.fuelTypes[k]}</button>`).join('')}</div>
     <div class="seg" id="fuelSort"><button data-s="near" aria-pressed="${state.fuelSort === 'near'}">${T.sortNear}</button><button data-s="cheap" aria-pressed="${state.fuelSort === 'cheap'}">${T.sortCheap}</button></div></div>
-    ${same ? `<p class="hint">${esc(T.samePrice)}</p>` : ''}<div class="src">${esc(T.priceSrc(OIL.updated))}</div>`;
+    ${same ? `<p class="hint">${esc(T.samePrice)}</p>` : ''}<div class="src">${esc(T.priceSrc(OIL.updated))}</div>${DISC ? oilCardHtml().replace('<details class="fee" open>', '<details class="fee">') : ''}`;
 }
 // drive to a car park's way in (Transport Department run-in data) instead of the middle of the building
 function targetOf(p) {
@@ -1518,6 +1576,15 @@ async function entRoad(p) { // name of the road the entrance is on
   const t = targetOf(p); p.entRoad = '';
   try { const j = await osrm('car', `nearest/v1/driving/${t.x},${t.y}?number=1`, 5000); p.entRoad = j.waypoints?.[0]?.name || ''; } catch (e) {}
   if (state.results[state.sel]?.p === p) renderResults();
+}
+// Baidu Maps and Amap (Gaode): open their app if installed, otherwise their web page; both take WGS84 here
+function otherMaps(to, name, gUrl, stops = []) {
+  const o = state.origin, on = state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? originLabel() : T.none, e = encodeURIComponent;
+  const walk = state.mode === 'foot';
+  const amap = `https://uri.amap.com/navigation?from=${o[1]},${o[0]},${e(on)}&to=${to.x},${to.y},${e(name)}&mode=${walk ? 'walk' : 'car'}&coordinate=wgs84&callnative=1`;
+  const baidu = `https://api.map.baidu.com/direction?origin=${e(`latlng:${o[0]},${o[1]}|name:${on}`)}&destination=${e(`latlng:${to.y},${to.x}|name:${name}`)}&mode=${walk ? 'walking' : 'driving'}&region=${e(isMacau([to.y, to.x]) ? '澳门' : '香港')}&output=html&coord_type=wgs84&src=webapp.hkdrivermap`;
+  const a = (u, k, c) => `<a class="chip" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;font-weight:700;color:${c}">${esc(T.mapNames[k])}</a>`;
+  return `<div class="facts" style="margin-top:8px;align-items:center"><span class="src" style="margin:0">${esc(T.openIn)}</span>${a(gUrl, 'g', '#1a73e8')}${a(baidu, 'b', '#2932e1')}${a(amap, 'a', '#0d8a4f')}${stops.length ? `<span class="src" style="margin:0">${esc(T.viaNote)}</span>` : ''}</div>`;
 }
 const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin[0]},${state.origin[1]}&destination=${targetOf(p).y},${targetOf(p).x}&travelmode=${state.mode === 'foot' ? 'walking' : 'driving'}&hl=${T.gm}`;
 function renderResults() {
@@ -1553,6 +1620,7 @@ function renderResults() {
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
         <button class="iconbtn" id="modeBtn" aria-label="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}" title="${esc(state.mode === 'foot' ? T.driveBtn : T.walkBtn)}">${state.mode === 'foot' ? '🚗' : '🚶'}</button>
       </div>
+      ${otherMaps(targetOf(p), nameOf(p), gmaps(p))}
       <div class="src">${esc(T.from[state.originSrc])} · ${T.srcLbl}: ${esc(srcName(p.s))}${p.td && p.s !== '運輸署' ? ' + ' + srcName('運輸署') : ''} · ${esc(T.navNote)}</div>
       ${cat === 'park' || cat === 'offer' ? reportHtml() : ''}
     </article>
@@ -1807,6 +1875,7 @@ function renderDest() {
         <a class="iconbtn" id="navBtn" href="${navUrl}" target="_blank" rel="noopener" title="${esc(T.navGoogle)}" aria-label="${esc(T.navGoogle)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;color:var(--ink)">G</a>
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
+      ${otherMaps(d, nameOf(d), navUrl, state.stops)}
       ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥'}[b.cat]}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
         <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.live?.a != null ? ' · ' + esc(b.p.live.a > 0 ? T.freeN(b.p.live.a) : T.evFull) : ''}${b.cat === 'ev' && evMinKwh(b.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(b.p)))) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
@@ -2248,7 +2317,7 @@ function setVehicle(v) {
   $('#mic').style.order = -2;
   $('#evEffHdr').hidden = $('#optEvEff').hidden = v !== 'ev';
   $('#kmLHdr').hidden = $('#optKmL').hidden = v === 'ev';
-  vehOptions(); redrawRoadData();
+  vehOptions(); redrawRoadData(); renderOilCard();
   if (state.dest && !state.cat) setDest(state.dest); else if (state.cat && state.results.length) select(state.sel);
 }
 $('#optVeh').onchange = e => setVehicle(e.target.value);
