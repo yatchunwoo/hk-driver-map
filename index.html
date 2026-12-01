@@ -262,7 +262,9 @@
 // voice: BCP-47 tag used for speech recognition and speech synthesis
 const I18N = {
   'zh-HK': {
-    voice:'zh-HK', gm:'zh-TW', html:'zh-HK', originPh2:'出發地（例如：觀塘）', etaLbl:'預計到達',
+    voice:'zh-HK', gm:'zh-TW', html:'zh-HK',
+    liveTitle:'即時行車時間（運輸署顯示板）', liveFrom:b => `顯示板位置：${b}`, bestNow:(t, m, c) => `而家最快過海：${t}（${m} 分鐘${c ? `，隧道費 $${c}` : ''}）`,
+    jam:'擠塞', closed:'封閉', incTitle:'交通消息', incOnRoute:'⚠️ 你條路線上有交通消息', incAll:n => `🚨 全港交通消息 ${n} 宗`, sayInc:t => `注意，${t}`, originPh2:'出發地（例如：觀塘）', etaLbl:'預計到達',
     addStop:'中途站', stopPh:'打中途站，例如：海港城', viaArrive:n => `到達中途站：${n}`, sayVia:n => `中途經${n}。`,
     departLbl:'出發', departNow:'而家出發', routesLbl:'路線選擇', fastestLbl:'最快', cheapestLbl:'最平', timeDep:'幾點出發', timeArr:'要幾點到', leaveAt:t => `建議 ${t} 出發`, choiceTitle:'你而家唔喺出發地', choiceGps:'由我而家位置出發', choiceVia:'先去出發地，再去目的地',
     choiceSim:'模擬行一次（預覽路線）', cancelLbl:'取消',
@@ -343,7 +345,9 @@ const I18N = {
     sayVac:n => n > 0 ? `而家仲有${n}個空位。` : '而家已經滿咗。', sayFast:n => `有${n}個快速充電。`, sayNone:c => `附近搵唔到${c}。`,
   },
   'zh-CN': {
-    voice:'zh-CN', gm:'zh-CN', html:'zh-CN', originPh2:'出发地（例如：观塘）', etaLbl:'预计到达',
+    voice:'zh-CN', gm:'zh-CN', html:'zh-CN',
+    liveTitle:'实时行车时间（运输署显示板）', liveFrom:b => `显示板位置：${b}`, bestNow:(t, m, c) => `现在最快过海：${t}（${m} 分钟${c ? `，隧道费 $${c}` : ''}）`,
+    jam:'拥堵', closed:'封闭', incTitle:'交通消息', incOnRoute:'⚠️ 你的路线上有交通消息', incAll:n => `🚨 全港交通消息 ${n} 宗`, sayInc:t => `注意，${t}`, originPh2:'出发地（例如：观塘）', etaLbl:'预计到达',
     addStop:'中途站', stopPh:'输入中途站，例如：海港城', viaArrive:n => `到达中途站：${n}`, sayVia:n => `途经${n}。`,
     departLbl:'出发', departNow:'现在出发', routesLbl:'路线选择', fastestLbl:'最快', cheapestLbl:'最便宜', timeDep:'几点出发', timeArr:'要几点到', leaveAt:t => `建议 ${t} 出发`, choiceTitle:'你现在不在出发地', choiceGps:'从我现在的位置出发', choiceVia:'先去出发地，再去目的地',
     choiceSim:'模拟行驶一次（预览路线）', cancelLbl:'取消',
@@ -424,7 +428,9 @@ const I18N = {
     sayVac:n => n > 0 ? `现在还有${n}个空位。` : '现在已经满了。', sayFast:n => `有${n}个快速充电。`, sayNone:c => `附近找不到${c}。`,
   },
   en: {
-    voice:'en-GB', gm:'en', html:'en', en:true, originPh2:'Start from (e.g. Kwun Tong)', etaLbl:'Arrive',
+    voice:'en-GB', gm:'en', html:'en', en:true,
+    liveTitle:'Live journey times (Transport Department boards)', liveFrom:b => `Board: ${b}`, bestNow:(t, m, c) => `Fastest crossing now: ${t} (${m} min${c ? `, toll $${c}` : ''})`,
+    jam:'Congested', closed:'Closed', incTitle:'Traffic news', incOnRoute:'⚠️ Traffic news on your route', incAll:n => `🚨 ${n} traffic news items in Hong Kong`, sayInc:t => `Note: ${t}`, originPh2:'Start from (e.g. Kwun Tong)', etaLbl:'Arrive',
     addStop:'Add stop', stopPh:'Add a stop, e.g. Harbour City', viaArrive:n => `Arriving at stop: ${n}`, sayVia:n => `Stopping at ${n}.`,
     departLbl:'Leave', departNow:'Leave now', routesLbl:'Route options', fastestLbl:'Fastest', cheapestLbl:'Cheapest', timeDep:'Leave at', timeArr:'Arrive by', leaveAt:t => `Leave by ${t}`, choiceTitle:'You are not at the start point', choiceGps:'Start from where I am', choiceVia:'Go to the start point first',
     choiceSim:'Preview: simulate the drive', cancelLbl:'Cancel',
@@ -506,7 +512,9 @@ const I18N = {
     sayVac:n => n > 0 ? `${n} spaces are free now.` : 'It is full right now.', sayFast:n => `It has ${n} fast chargers.`, sayNone:c => `No ${c} found nearby.`,
   },
   es: {
-    voice:'es-ES', gm:'es', html:'es', en:true, originPh2:'Salida (p. ej. Kwun Tong)', etaLbl:'Llegada',
+    voice:'es-ES', gm:'es', html:'es', en:true,
+    liveTitle:'Tiempos en directo (paneles del Transport Department)', liveFrom:b => `Panel: ${b}`, bestNow:(t, m, c) => `Cruce más rápido ahora: ${t} (${m} min${c ? `, peaje $${c}` : ''})`,
+    jam:'Atasco', closed:'Cerrado', incTitle:'Avisos de tráfico', incOnRoute:'⚠️ Avisos de tráfico en tu ruta', incAll:n => `🚨 ${n} avisos de tráfico en Hong Kong`, sayInc:t => `Atención: ${t}`, originPh2:'Salida (p. ej. Kwun Tong)', etaLbl:'Llegada',
     addStop:'Añadir parada', stopPh:'Añade una parada, p. ej. Harbour City', viaArrive:n => `Llegas a la parada: ${n}`, sayVia:n => `Con paradas en ${n}.`,
     departLbl:'Salida', departNow:'Salir ahora', routesLbl:'Rutas', fastestLbl:'Más rápida', cheapestLbl:'Más barata', timeDep:'Salir a las', timeArr:'Llegar a las', leaveAt:t => `Sal a las ${t}`, choiceTitle:'No estás en el punto de salida', choiceGps:'Salir desde donde estoy', choiceVia:'Ir primero al punto de salida',
     choiceSim:'Vista previa: simular el trayecto', cancelLbl:'Cancelar',
@@ -588,7 +596,9 @@ const I18N = {
     sayVac:n => n > 0 ? `Ahora hay ${n} plazas libres.` : 'Ahora está lleno.', sayFast:n => `Tiene ${n} cargadores rápidos.`, sayNone:c => `No hay resultados cerca (${c}).`,
   },
   hi: {
-    voice:'hi-IN', gm:'hi', html:'hi', en:true, originPh2:'शुरुआत (जैसे Kwun Tong)', etaLbl:'पहुँचें',
+    voice:'hi-IN', gm:'hi', html:'hi', en:true,
+    liveTitle:'लाइव यात्रा समय (Transport Department बोर्ड)', liveFrom:b => `बोर्ड: ${b}`, bestNow:(t, m, c) => `अभी सबसे तेज़ क्रॉसिंग: ${t} (${m} मिनट${c ? `, टोल $${c}` : ''})`,
+    jam:'जाम', closed:'बंद', incTitle:'ट्रैफ़िक समाचार', incOnRoute:'⚠️ आपके रास्ते पर ट्रैफ़िक समाचार', incAll:n => `🚨 हांगकांग में ${n} ट्रैफ़िक समाचार`, sayInc:t => `ध्यान दें: ${t}`, originPh2:'शुरुआत (जैसे Kwun Tong)', etaLbl:'पहुँचें',
     addStop:'स्टॉप जोड़ें', stopPh:'स्टॉप लिखें, जैसे Harbour City', viaArrive:n => `स्टॉप पर पहुँचे: ${n}`, sayVia:n => `${n} पर रुकते हुए।`,
     departLbl:'निकलें', departNow:'अभी निकलें', routesLbl:'रास्ते के विकल्प', fastestLbl:'सबसे तेज़', cheapestLbl:'सबसे सस्ता', timeDep:'कब निकलें', timeArr:'कब पहुँचना है', leaveAt:t => `${t} तक निकलें`, choiceTitle:'आप शुरुआत की जगह पर नहीं हैं', choiceGps:'जहाँ हूँ वहीं से शुरू करें', choiceVia:'पहले शुरुआत की जगह जाएँ',
     choiceSim:'पूर्वावलोकन: यात्रा का सिमुलेशन', cancelLbl:'रद्द करें',
@@ -1034,6 +1044,72 @@ const hhmm = dt => dt ? dt.toLocaleTimeString(T.html, {hour:'2-digit', minute:'2
 const localInput = dt => dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
 const tripStart = () => state.depart?.getTime() ?? Date.now(); // chosen departure time, or now
 const fuelPrice = p => OIL?.prices?.[state.fuelType]?.[p.b] ?? null;
+// Journey time indicator destinations (Transport Department codes)
+const JT_NAMES = {CH:['紅隧', 'Cross Harbour Tunnel'], EH:['東隧', 'Eastern Harbour Crossing'], WH:['西隧', 'Western Harbour Crossing'],
+  ABT:['經香港仔隧道往灣仔', 'Wan Chai via Aberdeen Tunnel'], WNCG:['經黃泥涌峽道往灣仔', 'Wan Chai via Wong Nai Chung Gap'], PFL:['經薄扶林道往中環', 'Central via Pok Fu Lam Road'],
+  ACTT:['經3號幹線往機場', 'Airport via Route 3'], TMCLK:['經屯赤隧道往機場', 'Airport via Tuen Mun–Chek Lap Kok Tunnel'], ATL:['經大欖隧道往機場', 'Airport via Tai Lam Tunnel'],
+  SSCPR:['經青山公路往上水', 'Sheung Shui via Castle Peak Road'], SSYLH:['經9號幹線往上水', 'Sheung Shui via Route 9'], LRT:['經獅子山隧道往九龍中', 'Kowloon (C) via Lion Rock Tunnel'],
+  SMT:['經城門隧道往荃灣', 'Tsuen Wan via Shing Mun Tunnels'], TCT:['經大老山隧道往九龍東', "Kowloon (E) via Tate's Cairn Tunnel"], TKTL:['經大欖隧道往汀九', 'Ting Kau via Tai Lam Tunnel'],
+  TKTM:['經屯門公路往汀九', 'Ting Kau via Tuen Mun Road'], TLH:['經吐露港公路往沙田', 'Sha Tin via Tolo Highway'], TPR:['經大埔公路往沙田', 'Sha Tin via Tai Po Road'],
+  KTPR:['經大埔公路往九龍', 'Kowloon via Tai Po Road'], TSCA:['經8號幹線往九龍西', 'Kowloon (W) via Route 8'], TWCP:['經青山公路往荃灣西', 'Tsuen Wan (W) via Castle Peak Road'],
+  TWTM:['經屯門公路往荃灣西', 'Tsuen Wan (W) via Tuen Mun Road'], CWBR:['經清水灣道往九龍', 'Kowloon via Clear Water Bay Road'], MOS:['經2號幹線往九龍', 'Kowloon via Route 2'],
+  TKOLTT:['經將軍澳藍田隧道往九龍', 'Kowloon via Tseung Kwan O–Lam Tin Tunnel'], TKOT:['經將軍澳隧道往九龍', 'Kowloon via Tseung Kwan O Tunnel']};
+const JT_TOLL = {CH:'Cross Harbour Tunnel', EH:'Eastern Harbour Crossing', WH:'Western Harbour Crossing'};
+const jtName = k => (JT_NAMES[k] || [k, k])[lang.startsWith('zh') ? 0 : 1];
+const LIVE = {jti:{}, inc:[], boards:null, t:0};
+async function loadLive() {
+  try {
+    LIVE.boards ??= await getJSON('data/jti_boards.json').catch(() => ({}));
+    const [jx, nx] = await Promise.all([
+      fetch('https://resource.data.one.gov.hk/td/jss/Journeytimev2.xml').then(r => r.text()).catch(() => ''),
+      fetch('https://www.td.gov.hk/tc/special_news/trafficnews.xml').then(r => r.text()).catch(() => ''),
+    ]);
+    const dp = new DOMParser(), tx = (el, n) => el.getElementsByTagName(n)[0]?.textContent?.trim() || '';
+    const jti = {};
+    for (const el of dp.parseFromString(jx, 'text/xml').getElementsByTagName('jtis_journey_time')) {
+      const b = tx(el, 'LOCATION_ID'), d = tx(el, 'DESTINATION_ID'), type = tx(el, 'JOURNEY_TYPE'), data = +tx(el, 'JOURNEY_DATA'), col = +tx(el, 'COLOUR_ID');
+      (jti[b] ||= {})[d] = type === '1' ? {min:data, col} : {state:data === 1 ? 'jam' : data === 3 ? 'closed' : null, col};
+    }
+    if (Object.keys(jti).length) LIVE.jti = jti;
+    if (nx) LIVE.inc = [...dp.parseFromString(nx, 'text/xml').getElementsByTagName('message')].map(m => ({
+      zh:tx(m, 'CONTENT_CN'), en:tx(m, 'CONTENT_EN'), locZh:tx(m, 'LOCATION_CN'), locEn:tx(m, 'LOCATION_EN'),
+      dirZh:tx(m, 'DIRECTION_CN'), dirEn:tx(m, 'DIRECTION_EN'), headZh:tx(m, 'INCIDENT_HEADING_CN'), headEn:tx(m, 'INCIDENT_HEADING_EN')}));
+    LIVE.t = Date.now();
+    if (state.dest && !state.cat && !NAV.on) renderDest();
+  } catch (e) { console.warn('live traffic unavailable', e); }
+}
+function nearestBoard(pt) {
+  let best = null, bd = 5000;
+  for (const [id, [la, lo, nm]] of Object.entries(LIVE.boards || {})) {
+    if (!LIVE.jti[id]) continue;
+    const d = dist(pt, [la, lo]); if (d < bd) { bd = d; best = {id, nm}; }
+  }
+  return best;
+}
+const incOnRoute = roads => LIVE.inc.filter(i => roads?.some(r => (i.locZh && r.includes(i.locZh)) || (i.locEn && r.toLowerCase().includes(i.locEn.toLowerCase()))));
+function liveHtml() {
+  const out = [], o = state.origin, r = destRoute || {};
+  const b = o && !state.depart && nearestBoard(o);
+  if (b) {
+    const dot = c => c === 1 ? '🔴' : c === 2 ? '🟠' : c === 3 ? '🟢' : '⚪';
+    const rows = Object.entries(LIVE.jti[b.id]).map(([k, v]) => `<span class="fact">${dot(v.col)} ${esc(jtName(k))} ${v.min != null ? v.min + "'" : esc(v.state === 'closed' ? T.closed : T.jam)}</span>`).join('');
+    const harb = ['CH', 'EH', 'WH'].filter(k => LIVE.jti[b.id][k]?.min != null);
+    let best = '';
+    if (harb.length > 1) {
+      const toll = k => { const t = TOLLS.find(x => x.ne === JT_TOLL[k]); return t ? tollPrice(t, new Date()) : 0; };
+      const k = harb.reduce((a, c) => LIVE.jti[b.id][c].min < LIVE.jti[b.id][a].min ? c : a);
+      best = `<div class="facts"><span class="fact good" style="font-weight:700">🚀 ${esc(T.bestNow(jtName(k), LIVE.jti[b.id][k].min, money(toll(k))))}</span></div>`;
+    }
+    out.push(`<div class="hint">${esc(T.liveTitle)}</div>${best}<div class="facts">${rows}</div><div class="src">${esc(T.liveFrom(b.nm))}</div>`);
+  }
+  if (LIVE.inc.length) {
+    const on = incOnRoute(r.roads);
+    const txt = i => lang.startsWith('zh') ? i.zh : i.en;
+    if (on.length) out.push(`<div class="warn" style="border-color:#dc2626;background:#fef2f2;color:#7f1d1d"><b>${esc(T.incOnRoute)}</b>${on.map(i => `<div>🚨 ${esc(txt(i))}</div>`).join('')}</div>`);
+    out.push(`<details class="fee"><summary>${esc(T.incAll(LIVE.inc.length))}</summary><div class="feetxt">${LIVE.inc.map(i => '• ' + esc(txt(i))).join('\n')}</div></details>`);
+  }
+  return out.join('');
+}
 let MO_T = 0;
 const moTime = t => { // "11/30/2026 4:54:12 PM" -> "16:54"
   const m = (t || '').match(/(\d+):(\d+):\d+\s*([AP]M)/i); if (!m) return '';
@@ -1571,13 +1647,13 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
   let pts = chain;
   destRoute.pts = chain.slice(1).flatMap((c, i) => densify(chain[i], c));
   try {
-    const j = await osrm('car', `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson${state.stops.length ? '' : '&alternatives=3'}`);
+    const j = await osrm('car', `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson&steps=true${state.stops.length ? '' : '&alternatives=3'}`);
     const sel = Math.min(state.routeIdx || 0, j.routes.length - 1);
     if (state.timeMode === 'arrive' && state.arriveBy) state.depart = new Date(state.arriveBy.getTime() - j.routes[sel].duration * 1000);
     const alts = [];
     for (const rt of j.routes.slice(0, 3)) {
       const p2 = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-      alts.push({t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), tolls:routeTolls(p2, rt.duration), lights:await countLights(p2)});
+      alts.push({t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), roads:[...new Set(rt.legs.flatMap(l => l.steps.flatMap(st => [st.name, st.ref])).concat(routeTolls(p2, rt.duration).flatMap(x => [x.t.n, x.t.ne])).filter(Boolean))], tolls:routeTolls(p2, rt.duration), lights:await countLights(p2)});
     }
     pts = alts[sel].pts;
     destRoute = {...alts[sel], alts, sel, warn:await routeWarnings(pts, d, alts[sel].t)};
@@ -1598,7 +1674,8 @@ function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
   const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
-  const viaTxt = state.stops.length ? T.sayVia(state.stops.map(st => st.n).join(T.en ? ', ' : '、')) + ' ' : '';
+  const incTxt = incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ');
+  const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => st.n).join(T.en ? ', ' : '、')) + ' ' : '');
   speak(viaTxt + T.sayDest(d.n, destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
@@ -1630,6 +1707,7 @@ function renderDest() {
         const uniqueCheap = r.alts.filter(a => toll(a) === toll(r.alts[cheap])).length === 1;
         return `<div class="hint">${esc(T.routesLbl)}</div><div class="chips">` + r.alts.map((a, i) => `<button class="chip altBtn" data-i="${i}" style="${i === r.sel ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${'ABC'[i]} · ${esc(T.fmtMin(a.t))} · ${esc(T.fmtDist(a.rd))}${toll(a) ? ' · 🚇$' + money(toll(a)) : ''}${a.lights != null ? ' · 🚦' + a.lights : ''}${i === fastest ? ' · ⚡' + esc(T.fastestLbl) : ''}${i === cheap && uniqueCheap ? ' · 💰' + esc(T.cheapestLbl) : ''}</button>`).join('') + '</div>';
       })() : ''}
+      ${liveHtml()}
       ${warnHtml(r.warn)}
       ${costHtml()}
       <div class="actions">
@@ -2089,6 +2167,8 @@ if (state.vehicle) setVehicle(state.vehicle); else $('#vehModal').hidden = false
 loadAds();
 loadEvLive();
 loadMacau();
+loadLive();
+setInterval(loadLive, 120000);
 setInterval(() => { if (isMacau([map.getCenter().lat, map.getCenter().lng])) loadMacau(); }, 60000);
 setInterval(() => { if (state.cat === 'ev' || state.dest) loadEvLive(); }, 120000);
 </script>
