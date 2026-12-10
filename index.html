@@ -22,6 +22,29 @@
   [hidden]{display:none!important}
   html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--panel);-webkit-tap-highlight-color:transparent}
   #map{position:fixed;inset:0;z-index:0;background:#e9eef0}
+  /* Night mode: dark panels, and the government street map inverted (satellite photos stay as they are) */
+  body.night{--ink:#e3eaed;--muted:#9fb1b8;--line:#34454c;--panel:#18242a;--soft:#25343b;--brand:#2b7a7b;color-scheme:dark}
+  body.night #map{background:#1b262b}
+  body.night.govBase .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}
+  body.night input,body.night select{background:var(--panel);color:var(--ink)}
+  /* Weather warning bar (Hong Kong Observatory) */
+  #wxBar{position:fixed;z-index:490;top:calc(var(--safe-t) + 62px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 20px);width:max-content;background:#7f1d1d;color:#fff;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);text-align:left}
+  #wxBar.mild{background:#b45309}
+  #wxBar .wxd{font-weight:400;margin-top:4px;max-width:520px;line-height:1.5;white-space:pre-line}
+  #wxBar a{color:#fde68a}
+  body.navOn #wxBar{top:auto;bottom:calc(var(--safe-b) + 90px)}
+  /* Saved places, recent searches, parked car */
+  #quick{flex:none;max-height:38dvh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+  .qrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .qrow::-webkit-scrollbar{display:none}
+  .qrow .chip{flex:none;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+  .qrow .chip.unset{opacity:.6}
+  .parked{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
+  .parked .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .parked select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+  .carPin{font-size:24px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+  .saveRow .chip{padding:4px 10px;font-size:13px}
+  .saveRow .chip[aria-pressed="true"]{background:var(--accent);color:#3b2a00}
   button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
@@ -209,6 +232,8 @@
   <button class="pill round" id="btnLayers" aria-expanded="false">🗺️</button>
 </div>
 
+<div id="wxBar" hidden role="status"></div>
+
 <div id="layers" hidden>
   <h3 data-t="regionLbl"></h3>
   <div class="seg" id="regionSeg"><button data-r="hk" aria-pressed="true" data-t="regHK"></button><button data-r="mo" aria-pressed="false" data-t="regMO"></button></div>
@@ -217,6 +242,8 @@
     <button data-b="gov" aria-pressed="true" data-t="mapTxt"></button>
     <button data-b="img" aria-pressed="false" data-t="sat"></button>
   </div>
+  <h3 id="nightHdr"></h3>
+  <div class="seg" id="nightSeg"><button data-n="auto"></button><button data-n="on"></button><button data-n="off"></button></div>
   <h3 data-t="roadHdr"></h3>
   <label><input type="checkbox" id="optNsr" checked> <span data-t="nsr"></span></label>
   <label><input type="checkbox" id="optMeter" checked> <span data-t="meter"></span></label>
@@ -243,6 +270,7 @@
   <div id="grab"></div>
   <form id="originForm" class="nbform" style="flex:none"><input id="oq" type="search" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:0"><button type="button" id="oMe" class="iconbtn" aria-label="GPS">🎯</button></form>
   <form id="searchForm" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button type="submit" id="qBtn">🔍</button></form>
+  <div id="quick" hidden></div>
   <div id="cats" role="group">
     <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
     <button class="cat" id="nbBtn"><span class="em">🌉</span><span data-t="nbTab"></span></button>
@@ -254,7 +282,7 @@
     <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span><span data-cat="lpg"></span></button>
   </div>
   <div id="heard" hidden></div>
-  <div id="body"><p class="hint" id="intro"></p><div id="oilCard"></div></div>
+  <div id="body"><div id="homeQuick"></div><p class="hint" id="intro"></p><div id="oilCard"></div></div>
   <div id="adSlot" hidden><div class="src" data-t="adLabel"></div></div>
 </section>
 
@@ -738,6 +766,8 @@ const CMD = {
   nav:  ['導航','导航','出發','出发','帶我去','带我去','navigate','take me','go there','navegar','llévame','llevame','vamos','नेविगेट','ले चलो','चलो'],
   walk: ['行路','步行','走路','walk','a pie','caminando','पैदल'],
   drive:['揸車','開車','开车','駕車','驾车','drive','by car','en coche','conducir','गाड़ी'],
+  home: ['返屋企','回屋企','去屋企','回家','返家','go home','take me home','a casa','घर'],
+  work: ['返公司','去公司','回公司','返工','上班','go to work','to the office','al trabajo','a la oficina','ऑफिस','दफ़्तर','दफ्तर'],
 };
 
 // ===================== Ads (Google AdSense) =====================
@@ -837,6 +867,7 @@ function applyLang() {
   $('#map').setAttribute('aria-label', T.mapTxt);
   const intro = $('#intro'); if (intro) intro.textContent = T.intro;
   renderOilCard();
+  applyQuickLang();
   showOriginLabel();
   if (state.cat && state.results.length) renderResults();
   redrawRoadData();
@@ -1716,18 +1747,18 @@ async function placeSearch(q) {
   for (const x of isAddr ? [...als, ...local] : [...local, ...als]) if (!out.some(o => nameOf(o) === nameOf(x) && dist([o.y, o.x], [x.y, x.x]) < 50)) out.push(x);
   return out.slice(0, 9);
 }
+function usePlace(x) {
+  if (state.searchFor === 'origin') { setOrigin([x.y, x.x], 'pick', x); $('#q').value = ''; toast(T.originSet); originChosen(); }
+  else if (state.searchFor === 'stop') { endOriginMode(); $('#q').value = ''; if (state.dest) { state.stops.push(x); setDest(state.dest, {keepStops:true}); } else setDest(x); }
+  else setDest(x);
+}
 async function runSearch(q, {speak:say = false} = {}) {
   $('#body').innerHTML = `<p class="hint">${esc(T.searchingPlace)}</p>`;
   const res = await placeSearch(q);
   if (!res.length) { $('#body').innerHTML = `<p class="hint">${esc(T.noPlace)}</p>`; if (say) speak(T.noPlace); return; }
   if (say) return setDest(res[0], {speak:true});
   $('#body').innerHTML = '<ul class="places">' + res.map((x, i) => `<li><button data-i="${i}"><span style="font-size:18px">📍</span><span style="min-width:0"><div class="nm">${esc(nameOf(x))}</div><div class="mt">${esc(addrOf(x))}</div></span></button></li>`).join('') + '</ul>';
-  $('#body').querySelectorAll('.places button').forEach(b => b.onclick = () => {
-    const x = res[+b.dataset.i];
-    if (state.searchFor === 'origin') { setOrigin([x.y, x.x], 'pick', x); $('#q').value = ''; toast(T.originSet); originChosen(); }
-    else if (state.searchFor === 'stop') { endOriginMode(); $('#q').value = ''; if (state.dest) { state.stops.push(x); setDest(state.dest, {keepStops:true}); } else setDest(x); }
-    else setDest(x);
-  });
+  $('#body').querySelectorAll('.places button').forEach(b => b.onclick = () => usePlace(res[+b.dataset.i]));
 }
 // "先去海港城再去中環", "由觀塘去機場", "from Central to Harbour City then Stanley"
 async function voicePlan(raw) {
@@ -1793,7 +1824,7 @@ async function chooseRoute(i) {
   drawRoutes(); renderDest();
 }
 async function setDest(d, {speak:say = false, keepStops = false} = {}) {
-  if (d !== state.dest) state.routeIdx = 0;
+  if (d !== state.dest) { state.routeIdx = 0; addRecent(d); }
   if (d !== state.dest && !keepStops) state.stops = [];
   state.dest = d; state.cat = null; state.near = null; state.along = null; state.results = []; state.mode = FOOT() ? 'foot' : 'car';
   document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
@@ -1887,6 +1918,7 @@ function renderDest() {
       <button class="btn ghost" id="startHere">📍 ${esc(T.setStart)}</button>
       <div class="src">${esc(T.from[state.originSrc])} · ${esc(T.en ? 'Address: OGCIO ALS' : '地址：OGCIO ALS')} · ${esc(T.navNote)}</div>
     </article>`;
+  decorateDest(d);
   $('#sayBtn').onclick = speakDest;
   $('#navGo').onclick = () => {
     const R = destRoute, mid = R?.sel > 0 && R.pts?.length > 2 ? R.pts[Math.floor(R.pts.length / 2)] : null;
@@ -2177,6 +2209,8 @@ function handleSpeech(alts) {
       return;
     }
     if (has(s, CMD.north)) { renderNorth(); speak(T.nbTitle); return; }
+    const hw = has(s, CMD.home) ? 'home' : has(s, CMD.work) ? 'work' : null;
+    if (hw) { const p = SAVED[hw]; if (p) setDest(p, {speak:true}); else { speak(X()[hw + 'Unset']); toast(X()[hw + 'Unset']); } return; }
     let cat = Object.keys(KEYWORDS).find(c => has(s, KEYWORDS[c]));
     if (!cat && has(s, CMD.cheap)) cat = 'fuel';
     if (cat === 'fuel' && has(s, CMD.cheap)) state.fuelSort = 'cheap';
@@ -2216,6 +2250,7 @@ window.speechSynthesis?.getVoices?.(); // warm up the voice list
 // ===================== Layers panel =====================
 $('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
+document.querySelectorAll('#baseSeg button').forEach(b => b.addEventListener('click', () => setTimeout(applyNight)));
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
   userBase = b.dataset.b; map.removeLayer(base); base = bases[b.dataset.b].addTo(map); syncBase();
   document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -2297,6 +2332,224 @@ map.on('moveend', drawRoadData);
 setInterval(redrawRoadData, 5*60*1000);
 $('#optNsr').onchange = e => { showNsr = e.target.checked; redrawRoadData(); };
 $('#optMeter').onchange = e => { showMeter = e.target.checked; redrawRoadData(); };
+
+
+// ===================== Saved places, recent searches, parked car, night mode, weather warnings =====================
+// Ideas taken from Google Maps / Amap / Baidu: home & work shortcuts, recent searches, "where did I park",
+// automatic night map, and Observatory warnings on the map.
+const XS = {
+  'zh-HK':{home:'屋企',change:'改時間',  work:'公司', recent:'最近搜尋', clear:'清除', setHome:'設為屋企', setWork:'設為公司', star:'收藏', starred:'已收藏',
+    homeUnset:'未設定屋企。搜尋地點後㩒「🏠 設為屋企」。', workUnset:'未設定公司。搜尋地點後㩒「🏢 設為公司」。', saved:'已儲存',
+    parkHere:'記住泊車位置', parkSaved:'已記住泊車位置', parkNoGps:'未搵到你嘅位置，用咗地圖中間嗰點，可以拖個 🚗 去啱嘅位置。',
+    parked:t => `架車泊咗喺度 · ${t}`, myCar:'我架車', walkBack:'行返去', show:'睇位置', gotCar:'已取車', away:d => `離你 ${d}`,
+    meter:'咪錶提醒', meterOff:'唔使', minutes:m => `${m} 分鐘`, meterLeft:m => `⏱️ 咪錶仲有 ${m} 分鐘`, meterOver:'⏱️ 咪錶已經到鐘',
+    meterSoon:'咪錶仲有 10 分鐘到鐘，記得返去入錶或者揸走。', meterUp:'咪錶到鐘喇！', meterKeep:'提醒要開住呢個網頁先響得到。',
+    night:'夜間模式', nAuto:'自動', nOn:'開', nOff:'關',
+    wxSevere:'天氣惡劣，如非必要避免駕駛；留意水浸、塌樹同封路。', wxMore:'天文台詳情', wxTitle:'天文台警告'},
+  'zh-CN':{home:'家',change:'改时间',  work:'公司', recent:'最近搜索', clear:'清除', setHome:'设为家', setWork:'设为公司', star:'收藏', starred:'已收藏',
+    homeUnset:'未设置家。搜索地点后按「🏠 设为家」。', workUnset:'未设置公司。搜索地点后按「🏢 设为公司」。', saved:'已保存',
+    parkHere:'记住停车位置', parkSaved:'已记住停车位置', parkNoGps:'找不到你的位置，用了地图中心，可以拖动 🚗 到正确位置。',
+    parked:t => `车停在这里 · ${t}`, myCar:'我的车', walkBack:'走回去', show:'看位置', gotCar:'已取车', away:d => `离你 ${d}`,
+    meter:'咪表提醒', meterOff:'不用', minutes:m => `${m} 分钟`, meterLeft:m => `⏱️ 咪表还有 ${m} 分钟`, meterOver:'⏱️ 咪表已经到时',
+    meterSoon:'咪表还有 10 分钟到时，记得回去续费或开走。', meterUp:'咪表到时了！', meterKeep:'提醒需要保持这个网页打开才会响。',
+    night:'夜间模式', nAuto:'自动', nOn:'开', nOff:'关',
+    wxSevere:'天气恶劣，非必要避免驾驶；留意水浸、塌树和封路。', wxMore:'天文台详情', wxTitle:'天文台警告'},
+  en:{home:'Home',change:'Change',  work:'Work', recent:'Recent', clear:'Clear', setHome:'Set as home', setWork:'Set as work', star:'Save', starred:'Saved',
+    homeUnset:'Home is not set. Search for a place and tap “🏠 Set as home”.', workUnset:'Work is not set. Search for a place and tap “🏢 Set as work”.', saved:'Saved',
+    parkHere:'Remember where I parked', parkSaved:'Parking spot saved', parkNoGps:'Your location is not known, so the map centre was used. Drag the 🚗 to the right spot.',
+    parked:t => `Parked here · ${t}`, myCar:'My car', walkBack:'Walk back', show:'Show', gotCar:'Got my car', away:d => `${d} away`,
+    meter:'Meter reminder', meterOff:'None', minutes:m => `${m} min`, meterLeft:m => `⏱️ Meter: ${m} min left`, meterOver:'⏱️ Meter time is up',
+    meterSoon:'Your parking meter runs out in 10 minutes.', meterUp:'Your parking meter has run out!', meterKeep:'Keep this page open for the reminder to sound.',
+    night:'Night mode', nAuto:'Auto', nOn:'On', nOff:'Off',
+    wxSevere:'Severe weather: avoid driving unless necessary; watch for flooding, fallen trees and closed roads.', wxMore:'Observatory details', wxTitle:'Observatory warning'},
+  es:{home:'Casa',change:'Cambiar',  work:'Trabajo', recent:'Recientes', clear:'Borrar', setHome:'Fijar como casa', setWork:'Fijar como trabajo', star:'Guardar', starred:'Guardado',
+    homeUnset:'No has fijado tu casa. Busca un lugar y pulsa «🏠 Fijar como casa».', workUnset:'No has fijado tu trabajo. Busca un lugar y pulsa «🏢 Fijar como trabajo».', saved:'Guardado',
+    parkHere:'Recordar dónde aparqué', parkSaved:'Aparcamiento guardado', parkNoGps:'No se conoce tu ubicación; se usó el centro del mapa. Arrastra el 🚗 al sitio correcto.',
+    parked:t => `Aparcado aquí · ${t}`, myCar:'Mi coche', walkBack:'Volver a pie', show:'Ver', gotCar:'Ya tengo el coche', away:d => `a ${d}`,
+    meter:'Aviso del parquímetro', meterOff:'No', minutes:m => `${m} min`, meterLeft:m => `⏱️ Parquímetro: quedan ${m} min`, meterOver:'⏱️ Se acabó el tiempo',
+    meterSoon:'Al parquímetro le quedan 10 minutos.', meterUp:'¡Se acabó el tiempo del parquímetro!', meterKeep:'Deja esta página abierta para que suene el aviso.',
+    night:'Modo nocturno', nAuto:'Auto', nOn:'Sí', nOff:'No',
+    wxSevere:'Tiempo severo: evita conducir si no es necesario; cuidado con inundaciones, árboles caídos y cortes.', wxMore:'Detalles del Observatorio', wxTitle:'Aviso del Observatorio'},
+  hi:{home:'घर',change:'बदलें',  work:'ऑफ़िस', recent:'हाल की खोज', clear:'मिटाएं', setHome:'घर बनाएं', setWork:'ऑफ़िस बनाएं', star:'सेव करें', starred:'सेव है',
+    homeUnset:'घर सेट नहीं है। जगह खोजें और “🏠 घर बनाएं” दबाएं।', workUnset:'ऑफ़िस सेट नहीं है। जगह खोजें और “🏢 ऑफ़िस बनाएं” दबाएं।', saved:'सेव हो गया',
+    parkHere:'पार्किंग की जगह याद रखें', parkSaved:'पार्किंग की जगह सेव हो गई', parkNoGps:'आपकी जगह पता नहीं, नक्शे का बीच लिया गया। 🚗 को सही जगह खींचें।',
+    parked:t => `यहाँ पार्क किया · ${t}`, myCar:'मेरी गाड़ी', walkBack:'पैदल वापस', show:'दिखाएं', gotCar:'गाड़ी ले ली', away:d => `${d} दूर`,
+    meter:'मीटर रिमाइंडर', meterOff:'नहीं', minutes:m => `${m} मिनट`, meterLeft:m => `⏱️ मीटर: ${m} मिनट बाकी`, meterOver:'⏱️ मीटर का समय खत्म',
+    meterSoon:'पार्किंग मीटर में 10 मिनट बचे हैं।', meterUp:'पार्किंग मीटर का समय खत्म!', meterKeep:'रिमाइंडर के लिए यह पेज खुला रखें।',
+    night:'रात मोड', nAuto:'ऑटो', nOn:'चालू', nOff:'बंद',
+    wxSevere:'खराब मौसम: ज़रूरी न हो तो गाड़ी न चलाएं; बाढ़, गिरे पेड़ और बंद सड़कों से सावधान।', wxMore:'वेधशाला विवरण', wxTitle:'वेधशाला चेतावनी'},
+};
+const X = () => XS[lang] || XS.en;
+const jget = (k, d) => { try { return JSON.parse(lsGet(k, '')) ?? d; } catch (e) { return d; } };
+const jset = (k, v) => lsSet(k, JSON.stringify(v));
+const slim = p => ({n:p.n, ne:p.ne || '', a:p.a || '', ae:p.ae || '', y:+p.y, x:+p.x});
+const samePlace = (a, b) => a && b && dist([a.y, a.x], [b.y, b.x]) < 30;
+const SAVED = Object.assign({home:null, work:null, fav:[]}, jget('saved', {}));
+let RECENT = jget('recent', []);
+function addRecent(d) {
+  if (!d || d.car || d.y == null || !(d.n || d.ne)) return;
+  RECENT = [slim(d), ...RECENT.filter(r => !samePlace(r, d))].slice(0, 8);
+  jset('recent', RECENT); renderHome();
+}
+function placeChip(key, em, p, label) {
+  return `<button class="chip${p ? '' : ' unset'}" data-q="${key}">${em} ${esc(label)}${p && key !== 'home' && key !== 'work' ? '' : ''}</button>`;
+}
+function savedRow() {
+  const x = X();
+  return `<div class="qrow">${placeChip('home', '🏠', SAVED.home, x.home)}${placeChip('work', '🏢', SAVED.work, x.work)}` +
+    SAVED.fav.map((f, i) => `<button class="chip" data-q="fav${i}">⭐ ${esc(nameOf(f))}</button>`).join('') + '</div>';
+}
+function parkedHtml() {
+  const c = PARKED; if (!c) return '';
+  const x = X(), here = state.gps ? T.fmtDist(dist(state.gps, [c.y, c.x])) : '';
+  const left = c.meterEnd ? Math.ceil((c.meterEnd - Date.now()) / 60000) : null;
+  return `<div class="parked"><div class="row"><span style="font-size:20px">🚗</span><b style="flex:1;min-width:0">${esc(x.parked(hhmm(new Date(c.t))))}</b>${here ? `<span class="src">${esc(x.away(here))}</span>` : ''}</div>
+    <div class="row">${left != null ? `<b style="color:${left > 10 ? 'var(--ok)' : 'var(--no)'}">${esc(left > 0 ? x.meterLeft(left) : x.meterOver)}</b>` : ''}
+      <label class="src" style="display:flex;gap:4px;align-items:center">${esc(x.meter)} <select data-park="meter">${c.meterEnd ? `<option value="" selected disabled>${esc(x.change)}</option>` : ''}<option value="0">${esc(x.meterOff)}</option>${[15, 30, 60, 90, 120, 180, 240].map(m => `<option value="${m}">${esc(x.minutes(m))}</option>`).join('')}</select></label></div>
+    <div class="row"><button class="chip" data-park="show">📍 ${esc(x.show)}</button><a class="chip" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1${state.gps ? `&origin=${state.gps[0]},${state.gps[1]}` : ''}&destination=${c.y},${c.x}&travelmode=walking&hl=${T.gm}">🚶 ${esc(x.walkBack)}</a><button class="chip" data-park="clear">✅ ${esc(x.gotCar)}</button></div></div>`;
+}
+function homeHtml() {
+  return parkedHtml() + savedRow() + (!PARKED && !FOOT() ? `<div class="qrow"><button class="chip" data-park="save">🅿️ ${esc(X().parkHere)}</button></div>` : '');
+}
+function quickHtml() {
+  const x = X();
+  return homeHtml() + (RECENT.length ? `<div class="hint" style="display:flex;justify-content:space-between">${esc(x.recent)}<button class="chip" data-q="clearRecent" style="padding:2px 8px;font-size:12px">${esc(x.clear)}</button></div>
+    <ul class="places">${RECENT.slice(0, 6).map((r, i) => `<li><button data-q="r${i}"><span style="font-size:18px">🕘</span><span style="min-width:0"><div class="nm">${esc(nameOf(r))}</div><div class="mt">${esc(addrOf(r))}</div></span></button></li>`).join('')}</ul>` : '');
+}
+function quickClick(e) {
+  const b = e.target.closest('[data-q],[data-park]'); if (!b || b.tagName === 'SELECT') return;
+  const k = b.dataset.q, pk = b.dataset.park;
+  if (pk) return parkAction(pk);
+  if (k === 'clearRecent') { RECENT = []; jset('recent', RECENT); return renderQuick(); }
+  const p = k === 'home' || k === 'work' ? SAVED[k] : k.startsWith('fav') ? SAVED.fav[+k.slice(3)] : RECENT[+k.slice(1)];
+  if (!p) { toast(X()[k + 'Unset']); return; }
+  hideQuick(); $('#q').blur(); usePlace(p);
+}
+function renderHome() { const el = $('#homeQuick'); if (el) el.innerHTML = homeHtml(); if (!$('#quick').hidden) renderQuick(); }
+function renderQuick() { $('#quick').innerHTML = quickHtml(); bindMeterSel($('#quick')); }
+function showQuick() { if ($('#q').value.trim()) return hideQuick(); renderQuick(); $('#quick').hidden = false; }
+function hideQuick() { $('#quick').hidden = true; }
+function bindMeterSel(root) { root.querySelectorAll('select[data-park="meter"]').forEach(s => s.onchange = e => setMeter(+e.target.value)); }
+$('#quick').addEventListener('pointerdown', e => { if (!e.target.closest('select')) e.preventDefault(); }); // keep the search box focused while tapping
+$('#quick').addEventListener('click', quickClick);
+$('#body').addEventListener('click', e => { if (e.target.closest('#homeQuick')) quickClick(e); });
+$('#body').addEventListener('change', e => { if (e.target.matches('#homeQuick select[data-park="meter"]')) setMeter(+e.target.value); });
+$('#q').addEventListener('focus', showQuick);
+$('#q').addEventListener('input', showQuick);
+$('#q').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('#q') && !$('#quick').contains(document.activeElement)) hideQuick(); }, 200));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideQuick(); });
+
+// save / star from the destination card
+function decorateDest(d) {
+  const head = $('#body .card .head'); if (!head || d.car) return;
+  const x = X(), fav = SAVED.fav.findIndex(f => samePlace(f, d));
+  head.insertAdjacentHTML('afterend', `<div class="chips saveRow">
+    <button class="chip" data-s="fav" aria-pressed="${fav >= 0}">⭐ ${esc(fav >= 0 ? x.starred : x.star)}</button>
+    <button class="chip" data-s="home" aria-pressed="${samePlace(SAVED.home, d)}">🏠 ${esc(x.setHome)}</button>
+    <button class="chip" data-s="work" aria-pressed="${samePlace(SAVED.work, d)}">🏢 ${esc(x.setWork)}</button></div>`);
+  $('#body .saveRow').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const k = b.dataset.s;
+    if (k === 'fav') { if (fav >= 0) SAVED.fav.splice(fav, 1); else SAVED.fav.unshift(slim(d)); SAVED.fav = SAVED.fav.slice(0, 12); }
+    else SAVED[k] = samePlace(SAVED[k], d) ? null : slim(d);
+    jset('saved', SAVED); if (b.getAttribute('aria-pressed') === 'false') toast(x.saved);
+    renderHome(); renderDest();
+  });
+}
+
+// ---- where did I park ----
+let PARKED = jget('parked', null), parkMarker = null, meterTick = null;
+const parkLayer = L.layerGroup().addTo(map);
+function drawParked() {
+  parkLayer.clearLayers(); parkMarker = null;
+  if (!PARKED) return;
+  parkMarker = L.marker([PARKED.y, PARKED.x], {draggable:true, zIndexOffset:960, icon:L.divIcon({className:'', html:'<div class="carPin">🚗</div>', iconSize:[28,28], iconAnchor:[14,24]})})
+    .bindPopup(() => `<b>${esc(X().myCar)}</b><br>${esc(X().parked(hhmm(new Date(PARKED.t))))}`).addTo(parkLayer);
+  parkMarker.on('dragend', () => { const ll = parkMarker.getLatLng(); PARKED.y = ll.lat; PARKED.x = ll.lng; jset('parked', PARKED); renderHome(); });
+}
+function parkAction(k) {
+  if (k === 'save') {
+    const c = state.gps || [map.getCenter().lat, map.getCenter().lng];
+    PARKED = {y:c[0], x:c[1], t:Date.now()}; jset('parked', PARKED);
+    toast(state.gps ? X().parkSaved : X().parkNoGps, 5000);
+  } else if (k === 'clear') { PARKED = null; lsSet('parked', ''); clearInterval(meterTick); meterTick = null; }
+  else if (k === 'show' && PARKED) { hideQuick(); $('#q').blur(); map.flyTo([PARKED.y, PARKED.x], 18); setTimeout(() => parkMarker?.openPopup(), 800); return; }
+  drawParked(); renderHome();
+}
+function setMeter(min) {
+  if (!PARKED) return;
+  PARKED.meterEnd = min ? Date.now() + min * 60000 : null; PARKED.warned = false; PARKED.done = false; jset('parked', PARKED);
+  if (min) { toast(X().meterKeep, 5000); try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+  armMeter(); renderHome();
+}
+function remind(msg) {
+  toast(msg, 10000); speak(msg); try { navigator.vibrate?.([300, 150, 300, 150, 600]); } catch (e) {}
+  try { if (window.Notification && Notification.permission === 'granted') new Notification('🚗 ' + X().myCar, {body:msg, tag:'meter'}); } catch (e) {} // phones may only show this while the page is open
+}
+function armMeter() {
+  clearInterval(meterTick); meterTick = null;
+  if (!PARKED?.meterEnd) return;
+  const check = () => {
+    if (!PARKED?.meterEnd) return;
+    const left = PARKED.meterEnd - Date.now();
+    if (left <= 0 && !PARKED.done) { PARKED.done = true; jset('parked', PARKED); remind(X().meterUp); }
+    else if (left <= 600000 && left > 0 && !PARKED.warned) { PARKED.warned = true; jset('parked', PARKED); remind(X().meterSoon); }
+    renderHome();
+  };
+  check(); meterTick = setInterval(check, 30000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PARKED?.meterEnd) armMeter(); });
+
+// ---- night mode ----
+let nightPref = lsGet('night', 'auto');
+const isNightHour = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
+function applyNight() {
+  const on = nightPref === 'on' || (nightPref === 'auto' && isNightHour());
+  document.body.classList.toggle('night', on);
+  document.body.classList.toggle('govBase', map.hasLayer(bases.gov));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#18242a' : '#0f3d3e');
+  document.querySelectorAll('#nightSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nightPref));
+}
+document.querySelectorAll('#nightSeg button').forEach(b => b.onclick = () => { nightPref = b.dataset.n; lsSet('night', nightPref); applyNight(); });
+setInterval(applyNight, 300000);
+
+// ---- Hong Kong Observatory warnings ----
+const WX_ICON = {WRAIN:'🌧️', WTCSGNL:'🌀', WL:'⛰️', WFNTSA:'🌊', WTS:'⛈️', WHOT:'🥵', WCOLD:'🥶', WFIRE:'🔥', WFROST:'❄️', WMSGNL:'💨', WTMW:'🌊'};
+let WX = {}, WXI = null, wxOpen = false;
+const wxLang = () => lang === 'zh-HK' ? 'tc' : lang === 'zh-CN' ? 'sc' : 'en';
+const wxSevere = w => (w.code === 'WRAINR' || w.code === 'WRAINB' || /^TC(8|9|10)/.test(w.code || '') || w.k === 'WTMW' || w.k === 'WL');
+async function loadWx() {
+  try {
+    const base = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=' + wxLang() + '&dataType=';
+    const j = await getJSON(base + 'warnsum', 10000);
+    WX = j || {};
+    WXI = Object.keys(WX).length ? await getJSON(base + 'warningInfo', 10000).catch(() => null) : null;
+  } catch (e) { console.warn('HKO warnings failed', e); }
+  renderWx();
+}
+function renderWx() {
+  const bar = $('#wxBar'), list = Object.entries(WX).filter(([k, w]) => w && w.actionCode !== 'CANCEL').map(([k, w]) => ({...w, k}));
+  if (!list.length) { bar.hidden = true; return; }
+  const sev = list.some(wxSevere), x = X();
+  bar.classList.toggle('mild', !sev);
+  const detail = (WXI?.details || []).map(d => (d.contents || []).slice(0, 2).join('\n')).filter(Boolean).join('\n\n').slice(0, 600);
+  bar.innerHTML = `<div>${list.map(w => `${WX_ICON[w.k] || '⚠️'} ${esc(w.name || w.code)}`).join(' · ')} ${wxOpen ? '▴' : '▾'}</div>` +
+    (wxOpen ? `<div class="wxd">${sev ? '🚗 ' + esc(x.wxSevere) + '\n\n' : ''}${esc(detail)}\n<a href="https://www.hko.gov.hk/${wxLang()}/wxinfo/dailywx/wxwarntoday.htm" target="_blank" rel="noopener">${esc(x.wxMore)} ↗</a></div>` : '');
+  bar.setAttribute('aria-label', x.wxTitle);
+  bar.hidden = false;
+  const key = list.map(w => w.code).join();
+  if (sev && lsGet('wxSeen', '') !== key) { lsSet('wxSeen', key); toast(x.wxSevere, 8000); }
+}
+$('#wxBar').onclick = e => { if (e.target.closest('a')) return; wxOpen = !wxOpen; renderWx(); };
+
+function applyQuickLang() {
+  const x = X();
+  $('#nightHdr').textContent = x.night;
+  document.querySelectorAll('#nightSeg button').forEach(b => b.textContent = {auto:x.nAuto, on:'🌙 ' + x.nOn, off:'☀️ ' + x.nOff}[b.dataset.n]);
+  renderHome();
+  if (Object.keys(WX).length) loadWx();
+}
+drawParked(); armMeter(); applyNight();
+loadWx(); setInterval(loadWx, 300000);
 
 // ===================== Start =====================
 applyLang();
