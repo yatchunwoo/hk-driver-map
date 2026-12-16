@@ -77,3 +77,11 @@
 - 「🅿️ 記住泊車位置」：地圖出 🚗（可以拖），「行返去」開 Google 步行導航；咪錶提醒到鐘前 10 分鐘同到鐘會響（要開住網頁）。
 - 夜間模式：自動（晚上 7 點至朝早 7 點）／開／關，喺 🗺️ 揀。衞星圖唔會變色。
 - 天文台警告（data.weather.gov.hk warnsum／warningInfo，每 5 分鐘）：頂部顯示，紅色暴雨、黑雨、八號或以上風球、海嘯、山泥傾瀉會提醒避免駕駛。
+
+## 行人／遊客：廁所（連商場）、飲水機、景點
+
+`data/tour.json`（`tools/build_tour.py`，來源同下載方法見檔案開頭，一年更新一兩次就夠）：
+- 飲水機：康文署、環保署名單，再加 OpenStreetMap。
+- 商場洗手間：OpenStreetMap 有記錄位置嘅直接用；其他大商場（`est`）只標商場位置，網頁會寫明樓層未核實。
+- 景點：旅遊事務署主要景點、地政總署地名，再加 OpenStreetMap 嘅博物館同觀景台。`top` = 熱門，排名會優先。
+- OpenStreetMap 資料用 ODbL 授權，網頁要保留「© OpenStreetMap contributors」。

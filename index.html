@@ -13,7 +13,7 @@
   :root{
     --ink:#14232a; --muted:#5d6b72; --line:#dfe5e7; --panel:#ffffff; --soft:#f2f5f5;
     --brand:#0f3d3e; --brand-ink:#ffffff; --accent:#f2b705; --mic:#be123c;
-    --fuel:#c2410c; --lpg:#9a3412; --ev:#15803d; --park:#1d4ed8; --wc:#7c3aed;
+    --fuel:#c2410c; --lpg:#9a3412; --ev:#15803d; --park:#1d4ed8; --wc:#7c3aed; --water:#0369a1; --sight:#a21caf;
     --ok:#15803d; --no:#b91c1c;
     --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei","Noto Sans Devanagari",system-ui,sans-serif;
     --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
@@ -169,6 +169,10 @@
   .mk.ev{background:#16a34a;border-radius:50%;font-size:15px}  /* charging: green circle, ⚡ */
   .mk.fuel{background:#c2410c;border-radius:50%;font-size:14px}
   .mk.wc{background:#7c3aed;border-radius:50%;font-size:14px}
+  .mk.water{background:#0369a1;border-radius:50%;font-size:14px}
+  .mk.sight{background:#a21caf;border-radius:9px;font-size:14px}
+  .mk.mall{background:#9d6ff0}
+  body:not(.foot) .cat.visitor,body.foot .cat.driver{display:none}
   .mk.lpg{background:#9a3412;border-radius:50%;font-size:14px}
   .mk.offer{background:#db2777;border-radius:50%;font-size:14px}
   .govpin{display:flex;align-items:center;justify-content:center;gap:1px;height:26px;padding:0 6px;border-radius:13px;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);white-space:nowrap}
@@ -273,13 +277,15 @@
   <div id="quick" hidden></div>
   <div id="cats" role="group">
     <button class="cat" id="mic"><span class="em">🎤</span><span data-t="speak"></span></button>
-    <button class="cat" id="nbBtn"><span class="em">🌉</span><span data-t="nbTab"></span></button>
+    <button class="cat driver" id="nbBtn"><span class="em">🌉</span><span data-t="nbTab"></span></button>
     <button class="cat" data-c="offer" style="--c:#db2777" aria-pressed="false"><span class="em">🎁</span><span data-cat="offer"></span></button>
-    <button class="cat" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span><span data-cat="fuel"></span></button>
-    <button class="cat" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span><span data-cat="ev"></span></button>
-    <button class="cat" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span><span data-cat="park"></span></button>
+    <button class="cat driver" data-c="fuel" style="--c:var(--fuel)" aria-pressed="false"><span class="em">⛽</span><span data-cat="fuel"></span></button>
+    <button class="cat driver" data-c="ev" style="--c:var(--ev)" aria-pressed="false"><span class="em">🔌</span><span data-cat="ev"></span></button>
+    <button class="cat driver" data-c="park" style="--c:var(--park)" aria-pressed="false"><span class="em">🅿️</span><span data-cat="park"></span></button>
     <button class="cat" data-c="wc" style="--c:var(--wc)" aria-pressed="false"><span class="em">🚻</span><span data-cat="wc"></span></button>
-    <button class="cat" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span><span data-cat="lpg"></span></button>
+    <button class="cat visitor" data-c="water" style="--c:var(--water)" aria-pressed="false"><span class="em">🚰</span><span data-cat="water"></span></button>
+    <button class="cat visitor" data-c="sight" style="--c:var(--sight)" aria-pressed="false"><span class="em">📸</span><span data-cat="sight"></span></button>
+    <button class="cat driver" data-c="lpg" style="--c:var(--lpg)" aria-pressed="false"><span class="em">🔥</span><span data-cat="lpg"></span></button>
   </div>
   <div id="heard" hidden></div>
   <div id="body"><div id="homeQuick"></div><p class="hint" id="intro"></p><div id="oilCard"></div></div>
@@ -739,6 +745,23 @@ const I18N = {
     sayVac:n => n > 0 ? `अभी ${n} जगह खाली है।` : 'अभी भरा हुआ है।', sayFast:n => `यहाँ ${n} फ़ास्ट चार्जर हैं।`, sayNone:c => `आसपास कोई ${c} नहीं मिला।`,
   },
 };
+// Visitor categories (toilets in malls, drinking water, sights)
+const VT = {
+  'zh-HK':{cats:['飲水機', '景點'], long:['飲水機', '景點'], mall:'商場洗手間', all:'全部', pub:'公廁', mallIn:'商場內', est:'商場入面通常有洗手間，確實樓層未核實，請睇場內指示牌', at:'位置：', cold:'凍水', hot:'熱水', warm:'暖水', room:'常溫水', top:'熱門景點', about:'簡介', k:{museum:'博物館', viewpoint:'觀景台', gallery:'藝廊', zoo:'動植物', theme_park:'主題樂園', aquarium:'水族館'},
+    intro:'想搵廁所、飲水機定景點？撳一下，即刻帶你行去最近嗰個。亦可以㩒 🎤 直接講，例如「最近嘅景點」。'},
+  'zh-CN':{cats:['饮水机', '景点'], long:['饮水机', '景点'], mall:'商场洗手间', all:'全部', pub:'公厕', mallIn:'商场内', est:'商场里通常有洗手间，具体楼层未核实，请看场内指示牌', at:'位置：', cold:'冷水', hot:'热水', warm:'温水', room:'常温水', top:'热门景点', about:'简介', k:{museum:'博物馆', viewpoint:'观景台', gallery:'画廊', zoo:'动植物', theme_park:'主题乐园', aquarium:'水族馆'},
+    intro:'想找厕所、饮水机还是景点？点一下，马上带你走到最近的。也可以按 🎤 直接说，例如“最近的景点”。'},
+  en:{cats:['Water', 'Sights'], long:['drinking water', 'sight'], mall:'In malls', all:'All', pub:'Public', mallIn:'Inside a mall', est:'Malls usually have toilets; the floor is not confirmed, so follow the signs inside', at:'Where: ', cold:'Cold', hot:'Hot', warm:'Warm', room:'Room temperature', top:'Popular', about:'About', k:{museum:'Museum', viewpoint:'Viewpoint', gallery:'Gallery', zoo:'Animals and plants', theme_park:'Theme park', aquarium:'Aquarium'},
+    intro:'Looking for a toilet, drinking water or a sight? Tap one and we show the walk to the nearest. You can also tap 🎤 and say, for example, “nearest sight”.'},
+  es:{cats:['Agua', 'Visitas'], long:['fuente de agua', 'lugar de interés'], mall:'En centros comerciales', all:'Todos', pub:'Públicos', mallIn:'Dentro de un centro comercial', est:'Los centros comerciales suelen tener baños; la planta no está confirmada, sigue las señales', at:'Dónde: ', cold:'Fría', hot:'Caliente', warm:'Templada', room:'Temperatura ambiente', top:'Popular', about:'Información', k:{museum:'Museo', viewpoint:'Mirador', gallery:'Galería', zoo:'Animales y plantas', theme_park:'Parque temático', aquarium:'Acuario'},
+    intro:'¿Buscas un baño, agua potable o un lugar que visitar? Pulsa uno y te mostramos el camino a pie al más cercano. También puedes pulsar 🎤 y decirlo.'},
+  hi:{cats:['पानी', 'दर्शनीय'], long:['पीने का पानी', 'दर्शनीय स्थल'], mall:'मॉल में', all:'सभी', pub:'सार्वजनिक', mallIn:'मॉल के अंदर', est:'मॉल में आम तौर पर शौचालय होता है; मंज़िल पक्की नहीं है, अंदर के संकेत देखें', at:'जगह: ', cold:'ठंडा', hot:'गरम', warm:'गुनगुना', room:'सामान्य तापमान', top:'लोकप्रिय', about:'जानकारी', k:{museum:'संग्रहालय', viewpoint:'व्यूपॉइंट', gallery:'गैलरी', zoo:'जीव-जंतु', theme_park:'थीम पार्क', aquarium:'एक्वेरियम'},
+    intro:'शौचालय, पीने का पानी या दर्शनीय स्थल चाहिए? एक दबाएं, हम सबसे नज़दीकी तक पैदल रास्ता दिखाएंगे। आप 🎤 दबाकर बोल भी सकते हैं।'},
+};
+for (const [l, v] of Object.entries(VT)) { // same shape as the other categories
+  [I18N[l].cats.water, I18N[l].cats.sight] = v.cats; [I18N[l].catLong.water, I18N[l].catLong.sight] = v.long;
+}
+const V = () => VT[lang] || VT.en;
 function pickLang() {
   try { const s = localStorage.getItem('lang'); if (s && I18N[s]) return s; } catch (e) {}
   const n = (navigator.language || '').toLowerCase();
@@ -757,6 +780,8 @@ const KEYWORDS = {
   ev:   ['充電','充电','電動車','电动车','charg','electric','ev ','cargar','carga','eléctric','चार्ज','इलेक्ट्रिक'],
   wc:   ['廁所','厕所','洗手間','洗手间','公廁','公厕','toilet','restroom','bathroom','loo','washroom','baño','bano','aseo','servicio','शौचालय','टॉयलेट','बाथरूम','वॉशरूम'],
   park: ['停車','停车','泊車','泊车','車位','车位','park','aparca','estaciona','पार्क'],
+  water:['飲水','饮水','斟水','drinking water','water','agua','पानी'],
+  sight:['景點','景点','觀光','观光','旅遊','旅游','博物館','博物馆','attraction','sight','museum','turístic','museo','दर्शनीय','घूमने'],
   fuel: ['油站','加油','入油','汽油','petrol','gas station','fuel','gasolina','combustible','पेट्रोल','ईंधन','डीजल'],
 };
 const CMD = {
@@ -789,7 +814,7 @@ function loadAds() {
 }
 
 // ===================== Config =====================
-const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, lpg:{color:'#9a3412', mode:'car'}, offer:{color:'#db2777', mode:'car'}};
+const CAT = {fuel:{color:'#c2410c', mode:'car'}, ev:{color:'#15803d', mode:'car'}, park:{color:'#1d4ed8', mode:'car'}, wc:{color:'#7c3aed', mode:'foot'}, water:{color:'#0369a1', mode:'foot'}, sight:{color:'#a21caf', mode:'car'}, lpg:{color:'#9a3412', mode:'car'}, offer:{color:'#db2777', mode:'car'}};
 // Routing servers, tried in order (the second is a backup for driving routes)
 const ROUTERS = {car:['https://routing.openstreetmap.de/routed-car', 'https://router.project-osrm.org'], foot:['https://routing.openstreetmap.de/routed-foot']};
 function osrm(mode, path, ms = 7000) { // ask every server at once, use the first good answer
@@ -832,7 +857,7 @@ function dist(a, b) {
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLng/2)**2;
   return 2*6371000*Math.asin(Math.sqrt(h));
 }
-const SRC = {'澳門交通事務局':['澳門交通事務局','澳门交通事务局','Macau DSAT'],'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
+const SRC = {'康文署':['康文署','康文署','LCSD'],'旅遊事務署':['旅遊事務署','旅游事务署','Tourism Commission'],'OpenStreetMap':['© OpenStreetMap contributors','© OpenStreetMap contributors','© OpenStreetMap contributors'],'澳門交通事務局':['澳門交通事務局','澳门交通事务局','Macau DSAT'],'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
 const srcName = s => (SRC[s] || [s, s, s])[lang === 'zh-HK' ? 0 : lang === 'zh-CN' ? 1 : 2];
 const nameOf = p => (T.en && p.ne) ? p.ne : p.n;
 // 18 districts (Lands Department place list gives the Chinese short name at the end)
@@ -865,7 +890,7 @@ function applyLang() {
   $('#q').placeholder = state.searchFor === 'origin' ? T.originPh : T.searchPh; $('#q').setAttribute('aria-label', T.searchPh); $('#qBtn').setAttribute('aria-label', T.searchBtn);
   if (state.dest && !state.cat) renderDest();
   $('#map').setAttribute('aria-label', T.mapTxt);
-  const intro = $('#intro'); if (intro) intro.textContent = T.intro;
+  const intro = $('#intro'); if (intro) intro.textContent = FOOT() ? V().intro : T.intro;
   renderOilCard();
   applyQuickLang();
   showOriginLabel();
@@ -1342,7 +1367,8 @@ const ready = (async () => {
     getJSON('data/tolls.json').catch(() => ({tolls:[]})),
     getJSON('data/gpa_parks.json').catch(() => []),
     getJSON('data/entrances.json').catch(() => []),
-  ]).then(([a, b, c, d, g, en]) => { TOLLS = d.tolls || []; GPA = g || []; ENTS = en || []; return [a, b, c]; });
+    getJSON('data/tour.json', 30000).catch(() => []), // mall toilets, drinking water, sights
+  ]).then(([a, b, c, d, g, en, tour]) => { a.push(...tour); TOLLS = d.tolls || []; GPA = g || []; ENTS = en || []; return [a, b, c]; });
   POIS = pois; OIL = oil; renderOilCard();
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Hong_Kong'});
   for (const o of offers || []) {
@@ -1419,6 +1445,9 @@ const ready = (async () => {
 
 // ===================== Search & routing =====================
 let searchId = 0;
+// metres added when ranking: an unconfirmed mall toilet gives way to a mapped one, a famous sight comes before a minor one
+const edge = p => p.est ? 150 : p.c === 'sight' && p.top ? -600 : 0;
+const wcOk = p => p.c !== 'wc' || !state.wcKind || (state.wcKind === 'mall') === !!p.mall;
 async function findNearest(cat, {quiet = false, speak = false} = {}) {
   const id = ++searchId;
   state.cat = cat; state.mode = FOOT() ? 'foot' : CAT[cat].mode;
@@ -1435,9 +1464,9 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     state.results = cands; drawCategory(cat); await select(0, {fit:!quiet}); if (speak) speakResult();
     return;
   }
-  const cands = POIS.filter(p => p.c === cat && p.open !== false && !(cat === 'park' && state.govOnly && !p.gov))
+  const cands = POIS.filter(p => p.c === cat && p.open !== false && !(cat === 'park' && state.govOnly && !p.gov) && wcOk(p))
     .map(p => ({p, d:dist(o, [p.y, p.x]), dd:state.near ? dist(center, [p.y, p.x]) : null}))
-    .sort((a, b) => (a.dd ?? a.d) - (b.dd ?? b.d));
+    .sort((a, b) => (a.dd ?? a.d) + edge(a.p) - (b.dd ?? b.d) - edge(b.p));
   const top = cands.splice(0, 10);
   if (cat === 'park') { const far = (top[top.length - 1]?.dd ?? top[top.length - 1]?.d ?? 0) * 1.6; top.push(...cands.filter(c => parkInfo(c.p) && (c.dd ?? c.d) <= far).slice(0, 4)); }
   cands.length = 0; cands.push(...top);
@@ -1445,10 +1474,10 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
     const coords = [o, ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const t = await osrm(state.mode, `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
     cands.forEach((c, i) => { c.t = t.durations[0][i+1]; c.rd = t.distances?.[0]?.[i+1]; });
-    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 || c.p.live?.a === 0 ? 1e6 : 0) + (c.p.c === 'park' && !parkInfo(c.p) ? 120 : 0); // full last; known charges get a 2-minute edge
+    const score = c => (c.t ?? 1e9) + (c.p.vac === 0 || c.p.live?.a === 0 ? 1e6 : 0) + (c.p.c === 'park' && !parkInfo(c.p) ? 120 : 0) + edge(c.p) / (state.mode === 'foot' ? 1.2 : 6); // full last; known charges get a 2-minute edge
     cands.sort((a, b) => score(a) - score(b));
-  } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d - b.d); }
-  if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || (a.dd + (parkInfo(a.p) ? 0 : 100)) - (b.dd + (parkInfo(b.p) ? 0 : 100))); // closest to where you are going; known charges count as 100 m closer
+  } catch (e) { cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || a.d + edge(a.p) - b.d - edge(b.p)); }
+  if (state.near) cands.sort((a, b) => (a.p.vac === 0) - (b.p.vac === 0) || (a.dd + edge(a.p) + (parkInfo(a.p) ? 0 : 100)) - (b.dd + edge(b.p) + (parkInfo(b.p) ? 0 : 100))); // closest to where you are going; known charges count as 100 m closer
   if (state.near && cat === 'park') try { // how long you walk from each car park to the destination
     const coords = [[state.near.y, state.near.x], ...cands.map(c => [c.p.y, c.p.x])].map(([la, lo]) => `${lo},${la}`).join(';');
     const w = await osrm('foot', `table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 5000);
@@ -1464,18 +1493,18 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
 }
 // Each type has its own shape, colour and symbol. Big icons are drawn for what is on screen
 // (up to 300); further out, small dots keep the map fast.
-const MK = {park:['P', 'park'], ev:['⚡', 'ev'], fuel:['⛽', 'fuel'], wc:['🚻', 'wc'], lpg:['🔥', 'lpg'], offer:['🎁', 'offer']};
+const MK = {park:['P', 'park'], ev:['⚡', 'ev'], fuel:['⛽', 'fuel'], wc:['🚻', 'wc'], lpg:['🔥', 'lpg'], offer:['🎁', 'offer'], water:['🚰', 'water'], sight:['📸', 'sight']};
 let drawnCat = null;
 function drawCategory(cat) {
   drawnCat = cat; catLayer.clearLayers();
   const b = map.getBounds().pad(0.2), inView = [], rest = [];
-  for (const p of POIS) if (p.c === cat) (b.contains([p.y, p.x]) ? inView : rest).push(p);
+  for (const p of POIS) if (p.c === cat && wcOk(p)) (b.contains([p.y, p.x]) ? inView : rest).push(p);
   const big = map.getZoom() >= 13 && inView.length <= 300;
   for (const p of rest.concat(big ? [] : inView))
     L.circleMarker([p.y, p.x], {radius:6, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.9}).on('click', () => pickPlace(p)).addTo(catLayer);
   if (big) for (const p of inView) {
     const [sym, cls] = MK[cat] || ['•', ''];
-    const html = p.gov ? '<div class="govpin">🏛️P</div>' : `<div class="mk ${cls}">${sym}</div>`;
+    const html = p.gov ? '<div class="govpin">🏛️P</div>' : `<div class="mk ${cls}${p.mall ? ' mall' : ''}">${sym}</div>`;
     L.marker([p.y, p.x], {icon:L.divIcon({className:'', html, iconSize:p.gov ? [40,26] : [28,28]}), zIndexOffset:p.gov ? 500 : 400}).on('click', () => pickPlace(p)).addTo(catLayer);
   }
 }
@@ -1574,6 +1603,21 @@ function facts(p) {
     if (p.acc) f.push(`<span class="fact good">${T.acc}</span>`);
     const h = T.en ? (p.he || p.h) : p.h;
     if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
+    if (p.mall) f.push(`<span class="fact good">🛍️ ${esc(V().mallIn)}</span>`);
+    if (p.est) f.push(`<span class="fact">ℹ️ ${esc(V().est)}</span>`);
+  }
+  if (p.c === 'water') {
+    const v = V(), loc = T.en ? p.loce : p.loc, h = T.en ? p.he : p.h;
+    const tmp = [['c', '🧊', v.cold], ['h', '♨️', v.hot], ['w', '♨️', v.warm], ['a', '💧', v.room]].filter(([k]) => p.tmp?.includes(k));
+    if (tmp.length) f.push(`<span class="fact good">${tmp.map(([, e, t]) => `${e} ${esc(t)}`).join(' · ')}</span>`);
+    if (h) f.push(`<span class="fact">${esc(T.open + h)}</span>`);
+    if (loc) f.push(`<span class="fact">${esc(v.at + loc)}</span>`);
+  }
+  if (p.c === 'sight') {
+    const v = V(), ds = T.en ? p.dse : p.ds;
+    if (p.top) f.push(`<span class="fact good">⭐ ${esc(v.top)}</span>`);
+    if (v.k[p.k]) f.push(`<span class="fact">${esc(v.k[p.k])}</span>`);
+    if (ds) f.push(`<details class="fee" style="flex-basis:100%"><summary>${esc(v.about)}</summary><div class="feetxt">${esc(ds)}</div></details>`);
   }
   if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) f.push(`<span class="fact">${T.priceToday} · ${T.fuelTypes[state.fuelType]} $${pr.toFixed(2)}${T.perL}</span>`);
     const dc = discOf(p.b); if (dc?.walk && pr != null) f.push(`<span class="fact good">${esc(T.discToday)} −$${dc.walk.toFixed(2)}${dc.note ? (T.en ? ' (' : '（') + esc(dc.note) + (T.en ? ')' : '）') : ''} → ${esc(T.afterDisc)} $${(pr - dc.walk).toFixed(2)}${T.perL}</span>`);
@@ -1622,8 +1666,10 @@ const gmaps = p => `https://www.google.com/maps/dir/?api=1&origin=${state.origin
 function renderResults() {
   const cat = state.cat, col = CAT[cat].color, body = $('#body');
   resLayer.clearLayers();
-  const govBar = cat === 'park' ? `<div class="chips"><button class="chip" id="govOnly" aria-pressed="${state.govOnly}" style="${state.govOnly ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${esc(T.govOnly)}</button></div><div class="src">🔵 ${esc(T.meterHint)}</div>` : '';
-  const bindGov = () => { const g = $('#govOnly'); if (g) g.onclick = () => { state.govOnly = !state.govOnly; findNearest('park'); }; };
+  const govBar = cat === 'park' ? `<div class="chips"><button class="chip" id="govOnly" aria-pressed="${state.govOnly}" style="${state.govOnly ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${esc(T.govOnly)}</button></div><div class="src">🔵 ${esc(T.meterHint)}</div>`
+    : cat === 'wc' ? `<div class="chips">${[['', V().all], ['pub', V().pub], ['mall', '🛍️ ' + V().mall]].map(([k, t]) => `<button class="chip wcKind" data-k="${k}" aria-pressed="${(state.wcKind || '') === k}" style="${(state.wcKind || '') === k ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${esc(t)}</button>`).join('')}</div>` : '';
+  const bindGov = () => { const g = $('#govOnly'); if (g) g.onclick = () => { state.govOnly = !state.govOnly; findNearest('park'); };
+    body.querySelectorAll('.wcKind').forEach(b => b.onclick = () => { state.wcKind = b.dataset.k; findNearest('wc'); }); };
   if (!state.results.length) { body.innerHTML = govBar + `<p class="hint">${esc(cat === 'offer' ? T.noOffers : cat === 'park' && state.govOnly ? T.govNone : T.noneFound(T.catLong[cat]))}</p>` + (cat === 'offer' ? reportHtml() : ''); bindGov(); return; }
   state.results.forEach((r, i) => {
     const sel = i === state.sel;
@@ -1641,7 +1687,7 @@ function renderResults() {
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
       ${warnHtml(r.warn)}
-      ${tollHtml(r.tolls)}
+      ${state.mode === 'foot' ? '' : tollHtml(r.tolls)}
       ${r.wt != null ? `<div class="facts"><span class="fact good">🚶 ${esc(T.walkTo(T.fmtMin(r.wt)))}</span>${r.t != null ? `<span class="fact">⏱ ${esc(T.doorTotal(T.fmtMin(r.t + r.wt)))}</span>` : ''}</div>` : ''}
       <div class="facts">${r.ar != null ? `<span class="fact good">🛣️ ${esc(T.alongTag)} · ${esc(T.offRoute(T.fmtDist(r.ar)))}</span>` : ''}${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
       ${cat === 'fuel' && OIL ? fuelControls() : ''}
@@ -1658,8 +1704,8 @@ function renderResults() {
     </article>
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
-        <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}</div>
-        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.gov ? ' · 🏛️' : ''}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' ? ' · ' + esc(feeNow(x.p) != null ? T.perHour(money(feeNow(x.p))) : x.p.feeTxt ? '💲' : T.feeUnknownShort) : ''}${x.p.pass?.day != null ? ' · ' + esc(T.passNames.day) + ' $' + x.p.pass.day.toLocaleString('en') : ''}${x.p.pass?.month != null ? ' · ' + esc(T.passNames.month) + ' $' + x.p.pass.month.toLocaleString('en') : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
+        <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}${/^(廁所|洗手間|公廁|飲水機)$/.test(x.p.n) && addrOf(x.p) ? ' · ' + esc(addrOf(x.p)) : ''}</div>
+        <div class="mt">${x.ar != null ? '🛣️ ' + esc(T.offRoute(T.fmtDist(x.ar))) + ' · ' : ''}${x.dd != null ? '📍 ' + esc(T.fromDest(T.fmtDist(x.dd))) + ' · ' : ''}${x.t != null ? esc(T.fmtMin(x.t)) + ' · ' : ''}${esc(T.fmtDist(x.rd ?? x.d))}${x.p.gov ? ' · 🏛️' : ''}${x.p.mall ? ' · 🛍️ ' + esc(V().mallIn) : ''}${x.p.c === 'sight' && x.p.top ? ' · ⭐' : ''}${x.wt != null ? ' · 🚶 ' + esc(T.fmtMin(x.wt)) : ''}${x.p.c === 'park' && x.p.vac != null ? ' · ' + esc(x.p.vac > 0 ? T.spaces(x.p.vac) : T.full) : ''}${x.p.c === 'park' ? ' · ' + esc(feeNow(x.p) != null ? T.perHour(money(feeNow(x.p))) : x.p.feeTxt ? '💲' : T.feeUnknownShort) : ''}${x.p.pass?.day != null ? ' · ' + esc(T.passNames.day) + ' $' + x.p.pass.day.toLocaleString('en') : ''}${x.p.pass?.month != null ? ' · ' + esc(T.passNames.month) + ' $' + x.p.pass.month.toLocaleString('en') : ''}${x.p.c === 'ev' && x.p.live?.a != null ? ' · ' + esc(x.p.live.a > 0 ? T.freeN(x.p.live.a) : T.evFull) : ''}${x.p.c === 'ev' && evMinKwh(x.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(x.p)))) : ''}${x.p.c === 'ev' && x.p.ev?.[2] ? ' · ' + T.hasFast : ''}${x.p.c === 'fuel' && fuelPrice(x.p) != null ? ' · $' + fuelPrice(x.p).toFixed(2) : ''}${x.p.offers || x.p.c === 'offer' ? ' · 🎁' : ''}${x.p.sponsor ? ' · ' + T.sponsor : ''}</div></span></button></li>`).join('') + '</ul>' : ''}`;
   body.querySelectorAll('#others button').forEach(b => b.onclick = () => select(+b.dataset.i));
   bindGov();
   $('#sayBtn').onclick = speakResult;
@@ -1797,7 +1843,10 @@ function tripBest() {
     .map(p => ({p, dd:dist([d.y, d.x], [p.y, p.x])})).sort((a, b) => (pref ? pref(a) - pref(b) : 0) || a.dd - b.dd)[0];
   const along = cat => pts && POIS.filter(p => p.c === cat).map(p => ({p, ...routeFit(p, pts)})).filter(c => c.ar <= 600).sort((a, b) => a.ai - b.ai)[0];
   const out = [];
-  if (FOOT()) { const wc = near('wc'); return wc ? [{cat:'wc', mode:'near', ...wc}] : []; }
+  if (FOOT()) return ['wc', 'water', 'sight'].map(cat => { // skip the place you are going to
+    const c = POIS.filter(p => p.c === cat).map(p => ({p, dd:dist([d.y, d.x], [p.y, p.x])})).filter(c => cat !== 'sight' || c.dd > 60).sort((a, b) => a.dd + edge(a.p) - b.dd - edge(b.p))[0];
+    return c && {cat, mode:'near', ...c};
+  }).filter(Boolean);
   const pk = near('park', c => (c.p.vac === 0 ? 1 : 0)); if (pk) out.push({cat:'park', mode:'near', ...pk});
   const ev = near('ev', c => (c.p.live?.a === 0 ? 1 : 0)); if (ev) out.push({cat:'ev', mode:'near', ...ev});
   if (state.vehicle !== 'ev') {
@@ -1850,15 +1899,16 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
     }
     pts = alts[sel].pts;
     destRoute = {...alts[sel], alts, sel, warn:foot ? null : await routeWarnings(pts, d, alts[sel].t)};
+    if (state.dest !== d || state.cat) return; // the user has moved on to something else
     drawRoutes();
-  } catch (e) { L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
-  if (state.dest !== d) return;
+  } catch (e) { if (state.dest !== d || state.cat) return; L.polyline(pts, {color:'#1d72f3', weight:3, dashArray:'6 8', interactive:false}).addTo(routeLayer); }
+  if (state.dest !== d || state.cat) return;
   const bp = tripBest().find(b => b.cat === 'park');
   if (bp) try {
     const w = await osrm('foot', `route/v1/driving/${bp.p.x},${bp.p.y};${d.x},${d.y}?overview=false`, 6000);
     destRoute.walk = w.routes[0].duration;
   } catch (e) { destRoute.walk = bp.dd / 1.2; }
-  if (state.dest !== d) return;
+  if (state.dest !== d || state.cat) return;
   const pad = sheetPad(); map.fitBounds(L.latLngBounds(pts).extend(o), {paddingTopLeft:pad.tl, paddingBottomRight:pad.br, maxZoom:17});
   renderDest();
   if (say) speakDest();
@@ -1908,13 +1958,13 @@ function renderDest() {
         <button class="iconbtn" id="sayBtn" aria-label="${esc(T.replay)}" title="${esc(T.replay)}">🔊</button>
       </div>
       ${otherMaps(d, nameOf(d), navUrl, state.stops)}
-      ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥', wc:'🚻'}[b.cat]}</span>
+      ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥', wc:'🚻', water:'🚰', sight:'📸'}[b.cat]}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
         <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.live?.a != null ? ' · ' + esc(b.p.live.a > 0 ? T.freeN(b.p.live.a) : T.evFull) : ''}${b.cat === 'ev' && evMinKwh(b.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(b.p)))) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
       <div class="hint">${esc(T.nearDest)}</div>
-      <div class="chips">${chip('park', '🅿️')}${chip('fuel', '⛽')}${chip('ev', '🔌')}${chip('wc', '🚻')}${chip('offer', '🎁')}</div>
+      <div class="chips">${FOOT() ? chip('wc', '🚻') + chip('water', '🚰') + chip('sight', '📸') : chip('park', '🅿️') + chip('fuel', '⛽') + chip('ev', '🔌') + chip('wc', '🚻')}${chip('offer', '🎁')}</div>
       <div class="hint">${esc(T.alongChips)}</div>
-      <div class="chips">${['fuel', 'ev', 'wc'].map(c => `<button class="chip along" data-c="${c}">🛣️ ${esc(T.cats[c])}</button>`).join('')}</div>
+      <div class="chips">${(FOOT() ? ['wc', 'water', 'sight'] : ['fuel', 'ev', 'wc']).map(c => `<button class="chip along" data-c="${c}">🛣️ ${esc(T.cats[c])}</button>`).join('')}</div>
       <button class="btn ghost" id="startHere">📍 ${esc(T.setStart)}</button>
       <div class="src">${esc(T.from[state.originSrc])} · ${esc(T.en ? 'Address: OGCIO ALS' : '地址：OGCIO ALS')} · ${esc(T.navNote)}</div>
     </article>`;
@@ -2190,7 +2240,7 @@ function speakResult() {
   if (r.wt != null) extra += ' ' + T.sayWalk((T.sayMin || T.fmtMin)(r.wt));
   const offs = p.c === 'offer' ? [p] : (p.offers || []);
   if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
-  extra += ' ' + sayTolls(r.tolls);
+  if (state.mode !== 'foot') extra += ' ' + sayTolls(r.tolls);
   if (r.lights) extra += ' ' + T.sayLights(r.lights);
   extra += ' ' + sayWarnings(r.warn);
   const t = r.t != null ? (T.sayMin || T.fmtMin)(r.t) : '';
@@ -2563,16 +2613,23 @@ function vehOptions() {
 function setVehicle(v) {
   const wasFoot = state.vehicle === 'walk';
   state.vehicle = v; lsSet('vehicle', v);
-  if ((v === 'walk') !== wasFoot) { // on foot: hide yellow lines, meters and live traffic (turn back on in 🗺️ if wanted)
+  const starting = !setVehicle.ran; setVehicle.ran = true;
+  if ((v === 'walk') !== wasFoot || (starting && v === 'walk')) { // on foot: hide yellow lines, meters and live traffic (turn back on in 🗺️ if wanted)
     showNsr = showMeter = showSpeed = v !== 'walk';
     $('#optNsr').checked = $('#optMeter').checked = $('#optSpeed').checked = showNsr; drawSpeeds();
   }
   if (v === 'diesel' || v === 'goods') state.fuelType = 'diesel';
   else if (state.fuelType === 'diesel') state.fuelType = 'std';
   lsSet('fuelType', state.fuelType);
+  document.body.classList.toggle('foot', v === 'walk');
+  if (state.cat && $(`.cat[data-c="${state.cat}"]`)?.offsetParent === null) { // that button is gone for this kind of user
+    state.cat = null; state.results = []; drawnCat = null; catLayer.clearLayers(); resLayer.clearLayers(); routeLayer.clearLayers();
+    $('#body').innerHTML = '<div id="homeQuick"></div><p class="hint" id="intro"></p><div id="oilCard"></div>';
+  }
+  if ($('#intro')) { $('#intro').textContent = v === 'walk' ? V().intro : T.intro; renderHome(); }
   // put what this driver needs first
   const first = v === 'walk' ? 'wc' : v === 'ev' ? 'ev' : v === 'taxi' ? 'lpg' : 'fuel';
-  document.querySelectorAll('.cat[data-c]').forEach(b => b.style.order = b.dataset.c === first ? -1 : (b.dataset.c === 'lpg' && v !== 'taxi' ? 9 : 0));
+  document.querySelectorAll('.cat[data-c]').forEach(b => b.style.order = b.dataset.c === first ? -1 : v === 'walk' ? (b.dataset.c === 'offer' ? 5 : 0) : (b.dataset.c === 'lpg' && v !== 'taxi' ? 9 : 0));
   $('#mic').style.order = -2;
   $('#evEffHdr').hidden = $('#optEvEff').hidden = v !== 'ev';
   $('#kmLHdr').hidden = $('#optKmL').hidden = v === 'ev' || v === 'walk';
