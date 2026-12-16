@@ -1092,13 +1092,15 @@ async function routeWarnings(pts, dest, etaSec) {
     }
     stop = best;
   }
-  return {rlc:hit.rlc, sec:hit.sec, stop};
+  return {rlc:hit.rlc, sec:hit.sec, stop, low:await roadLimits(pts)};
 }
 function warnHtml(w) {
   if (!w) return '';
   const nm = c => lang.startsWith('zh') ? c.n : c.ne.replace(/'S\b/g, "'s");
   const list = a => a.slice(0, 3).map(nm).join(lang.startsWith('zh') ? '；' : '; ') + (a.length > 3 ? '…' : '');
-  const rows = [];
+  const rows = (w.low || []).slice(0, 4).map(x => `<b>${x.k === 'no' ? '⛔' : '⚠️'} ${esc(roadSay(x))}</b>`);
+  if (w.low?.length) rows.push(`<span class="src">${esc(H().src)}</span>`);
+  if (!vehH && w.low?.length) rows.push(`<button class="chip fillH">↕ ${esc(H().fill)}</button>`);
   if (w.rlc.length) rows.push(`📸 ${esc(T.rlcWarn(w.rlc.length, list(w.rlc)))}`);
   if (w.sec.length) rows.push(`📸 ${esc(T.secWarn(w.sec.length, list(w.sec)))}`);
   if (w.stop) rows.push(`🚫 ${esc(w.stop.kind === 'dbl' ? T.dblWarn : w.stop.kind === 'on' ? T.sglOn(T.TZ[w.stop.f.t]) : T.sglOff(T.TZ[w.stop.f.t]))}`);
@@ -1106,7 +1108,7 @@ function warnHtml(w) {
 }
 function sayWarnings(w) {
   if (!w) return '';
-  let t = (w.rlc.length || w.sec.length) ? T.sayWarn(w.rlc.length, w.sec.length) : '';
+  let t = (w.low || []).filter(x => x.k !== 'low').slice(0, 2).map(x => roadSay(x) + (T.en ? '. ' : '。')).join('') + ((w.rlc.length || w.sec.length) ? T.sayWarn(w.rlc.length, w.sec.length) : '');
   if (w.stop && w.stop.kind !== 'off') t += ' ' + (w.stop.kind === 'dbl' ? T.dblWarn : T.sglOn(T.TZ[w.stop.f.t]));
   return t;
 }
@@ -1576,25 +1578,57 @@ let searchId = 0;
 // metres added when ranking: an unconfirmed mall toilet gives way to a mapped one, a famous sight comes before a minor one
 // ---- car park height limits ----
 const HT = {
-  'zh-HK':{no:(h, v) => `限高 ${h} 米，你架車 ${v} 米，入唔到`, tight:(h, v) => `限高 ${h} 米，你架車 ${v} 米，好貼，小心`, low:h => `限高 ${h} 米，偏低，高身車要小心`, unk:'未有限高資料，入場前睇清楚入口牌', hdr:'你架車幾高（米，連車頂架；唔填都得）', say:h => `限高${h}米。`, sayNo:h => `注意，呢個停車場限高${h}米，你架車入唔到。`, sayTight:h => `注意，限高${h}米，同你架車好貼。`},
-  'zh-CN':{no:(h, v) => `限高 ${h} 米，您的车 ${v} 米，进不去`, tight:(h, v) => `限高 ${h} 米，您的车 ${v} 米，很接近，请小心`, low:h => `限高 ${h} 米，偏低，高身车要小心`, unk:'没有限高资料，进场前请看清入口牌', hdr:'您的车有多高（米，含车顶架；可不填）', say:h => `限高${h}米。`, sayNo:h => `注意，这个停车场限高${h}米，您的车进不去。`, sayTight:h => `注意，限高${h}米，和您的车很接近。`},
-  en:{no:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m and will not fit`, tight:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m, very close`, low:h => `Low height limit: ${h} m`, unk:'Height limit not published. Check the sign at the entrance', hdr:'Your vehicle height (m, with roof rack; optional)', say:h => `Height limit ${h} metres.`, sayNo:h => `Warning: this car park has a ${h} metre height limit. Your vehicle will not fit.`, sayTight:h => `Careful: the height limit is ${h} metres, very close to your vehicle's height.`},
-  es:{no:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m y no cabe`, tight:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m, muy justo`, low:h => `Altura máxima baja: ${h} m`, unk:'Altura máxima no publicada. Mira la señal de la entrada', hdr:'Altura de tu vehículo (m, con baca; opcional)', say:h => `Altura máxima ${h} metros.`, sayNo:h => `Atención: este parking tiene una altura máxima de ${h} metros. Tu vehículo no cabe.`, sayTight:h => `Cuidado: la altura máxima es de ${h} metros, muy justa para tu vehículo.`},
-  hi:{no:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, अंदर नहीं जाएगी`, tight:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, बहुत कम जगह`, low:h => `कम ऊँचाई सीमा: ${h} मीटर`, unk:'ऊँचाई सीमा की जानकारी नहीं है। प्रवेश द्वार का बोर्ड देखें', hdr:'आपकी गाड़ी की ऊँचाई (मीटर, छत के रैक सहित; वैकल्पिक)', say:h => `ऊँचाई सीमा ${h} मीटर।`, sayNo:h => `ध्यान दें: इस पार्किंग की ऊँचाई सीमा ${h} मीटर है। आपकी गाड़ी अंदर नहीं जाएगी।`, sayTight:h => `सावधान: ऊँचाई सीमा ${h} मीटर है, आपकी गाड़ी के बहुत करीब।`},
+  'zh-HK':{road:(k, n, h, v) => `${n || '前面有條路'}限高 ${h} 米` + (k === 'no' ? `，你架車 ${v} 米，過唔到，請改行其他路` : k === 'tight' ? `，你架車 ${v} 米，好貼，小心` : '，高身車要小心'), fill:'填你架車幾高，先知過唔過到', alt:'已避開限高路段', src:'路面限高：OpenStreetMap，可能唔齊，以路牌為準', no:(h, v) => `限高 ${h} 米，你架車 ${v} 米，入唔到`, tight:(h, v) => `限高 ${h} 米，你架車 ${v} 米，好貼，小心`, low:h => `限高 ${h} 米，偏低，高身車要小心`, unk:'未有限高資料，入場前睇清楚入口牌', hdr:'你架車幾高（米，連車頂架；唔填都得）', say:h => `限高${h}米。`, sayNo:h => `注意，呢個停車場限高${h}米，你架車入唔到。`, sayTight:h => `注意，限高${h}米，同你架車好貼。`},
+  'zh-CN':{road:(k, n, h, v) => `${n || '前面有条路'}限高 ${h} 米` + (k === 'no' ? `，您的车 ${v} 米，过不去，请改走其他路` : k === 'tight' ? `，您的车 ${v} 米，很接近，请小心` : '，高身车要小心'), fill:'填写车高，才知道能不能通过', alt:'已避开限高路段', src:'道路限高：OpenStreetMap，可能不全，以路牌为准', no:(h, v) => `限高 ${h} 米，您的车 ${v} 米，进不去`, tight:(h, v) => `限高 ${h} 米，您的车 ${v} 米，很接近，请小心`, low:h => `限高 ${h} 米，偏低，高身车要小心`, unk:'没有限高资料，进场前请看清入口牌', hdr:'您的车有多高（米，含车顶架；可不填）', say:h => `限高${h}米。`, sayNo:h => `注意，这个停车场限高${h}米，您的车进不去。`, sayTight:h => `注意，限高${h}米，和您的车很接近。`},
+  en:{road:(k, n, h, v) => `${n || 'A road ahead'} has a ${h} m height limit` + (k === 'no' ? `. Your vehicle is ${v} m and will not fit. Take another road` : k === 'tight' ? `. Your vehicle is ${v} m, very close` : '. Take care with a tall vehicle'), fill:'Enter your vehicle height to check if it fits', alt:'Avoids a low height limit', src:'Road height limits: OpenStreetMap, may be incomplete. Follow the road signs', no:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m and will not fit`, tight:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m, very close`, low:h => `Low height limit: ${h} m`, unk:'Height limit not published. Check the sign at the entrance', hdr:'Your vehicle height (m, with roof rack; optional)', say:h => `Height limit ${h} metres.`, sayNo:h => `Warning: this car park has a ${h} metre height limit. Your vehicle will not fit.`, sayTight:h => `Careful: the height limit is ${h} metres, very close to your vehicle's height.`},
+  es:{road:(k, n, h, v) => `${n || 'Una vía más adelante'}: altura máxima ${h} m` + (k === 'no' ? `. Tu vehículo mide ${v} m y no cabe. Toma otra vía` : k === 'tight' ? `. Tu vehículo mide ${v} m, muy justo` : '. Cuidado con vehículos altos'), fill:'Indica la altura de tu vehículo para saber si cabe', alt:'Evita un límite de altura', src:'Límites de altura: OpenStreetMap, puede faltar alguno. Sigue las señales', no:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m y no cabe`, tight:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m, muy justo`, low:h => `Altura máxima baja: ${h} m`, unk:'Altura máxima no publicada. Mira la señal de la entrada', hdr:'Altura de tu vehículo (m, con baca; opcional)', say:h => `Altura máxima ${h} metros.`, sayNo:h => `Atención: este parking tiene una altura máxima de ${h} metros. Tu vehículo no cabe.`, sayTight:h => `Cuidado: la altura máxima es de ${h} metros, muy justa para tu vehículo.`},
+  hi:{road:(k, n, h, v) => `${n || 'आगे की सड़क'}: ऊँचाई सीमा ${h} मीटर` + (k === 'no' ? `। आपकी गाड़ी ${v} मीटर है, नहीं निकलेगी। दूसरा रास्ता लें` : k === 'tight' ? `। आपकी गाड़ी ${v} मीटर है, बहुत कम जगह` : '। ऊँची गाड़ी हो तो सावधान रहें'), fill:'गाड़ी की ऊँचाई भरें, ताकि पता चले निकलेगी या नहीं', alt:'कम ऊँचाई वाली सड़क से बचा गया', src:'सड़क ऊँचाई सीमा: OpenStreetMap, अधूरी हो सकती है। सड़क के बोर्ड देखें', no:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, अंदर नहीं जाएगी`, tight:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, बहुत कम जगह`, low:h => `कम ऊँचाई सीमा: ${h} मीटर`, unk:'ऊँचाई सीमा की जानकारी नहीं है। प्रवेश द्वार का बोर्ड देखें', hdr:'आपकी गाड़ी की ऊँचाई (मीटर, छत के रैक सहित; वैकल्पिक)', say:h => `ऊँचाई सीमा ${h} मीटर।`, sayNo:h => `ध्यान दें: इस पार्किंग की ऊँचाई सीमा ${h} मीटर है। आपकी गाड़ी अंदर नहीं जाएगी।`, sayTight:h => `सावधान: ऊँचाई सीमा ${h} मीटर है, आपकी गाड़ी के बहुत करीब।`},
 };
 const H = () => HT[lang] || HT.en;
 let vehH = 0; try { vehH = +localStorage.getItem('vehH') || 0; } catch (e) {}
 function heightState(p) { // can this vehicle get in? no / tight / low / ok, or unknown
   if (p?.c !== 'park' || ['moto', 'walk'].includes(state.vehicle)) return '';
   if (!p.hgt) return 'unknown';
-  if (vehH) return p.hgt < vehH + .05 ? 'no' : p.hgt < vehH + .15 ? 'tight' : 'ok'; // signs need a little room to spare
+  if (vehH) return p.hgt < vehH ? 'no' : p.hgt < vehH + .15 ? 'tight' : 'ok';
   return p.hgt < (state.vehicle === 'goods' ? 2.4 : 2) ? 'low' : 'ok';
 }
 function heightFact(p) {
   const s = heightState(p), h = p.hgt; if (!s) return '';
   const txt = s === 'no' ? '⛔ ' + H().no(h, vehH) : s === 'tight' ? '⚠️ ' + H().tight(h, vehH) : s === 'low' ? '⚠️ ' + (state.vehicle === 'goods' ? T.hgtWarn(h) : H().low(h)) : s === 'unknown' ? '↕ ' + H().unk : '↕ ' + T.heightLim(h);
-  return `<span class="fact hgt ${/no|tight|low/.test(s) && s !== 'unknown' ? 'bad' : ''}">${esc(txt)}</span>`;
+  return (!vehH && p.hgt ? `<button class="chip fillH">↕ ${esc(H().fill)}</button>` : '') + `<span class="fact hgt ${/no|tight|low/.test(s) && s !== 'unknown' ? 'bad' : ''}">${esc(txt)}</span>`;
 }
+// ---- low bridges, tunnels and height bars on the road itself ----
+let HLIM = null;
+const loadHeights = () => HLIM ??= getJSON('data/heights.json', 20000).catch(() => { HLIM = null; return []; });
+function roadLow(h) { // does this limit matter to this vehicle? no / tight / low / ''
+  if (state.mode === 'foot' || ['moto', 'walk'].includes(state.vehicle)) return '';
+  if (vehH) return h < vehH ? 'no' : h < vehH + .15 ? 'tight' : '';
+  return h < (state.vehicle === 'goods' ? 3.8 : 2.2) ? 'low' : '';
+}
+async function roadLimits(pts) { // the limits that matter on this route: [{at, h, n, k}]
+  if (!(pts?.length > 1)) return [];
+  const list = (await loadHeights()).filter(x => roadLow(x[0])); if (!list.length) return [];
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const E = .00006; // about 6 m, a quick first check
+  const along = q => { let b = 3, r = null; for (let i = 0; i < pts.length - 1; i++) { const u = pts[i], v = pts[i + 1];
+    if (q[0] < Math.min(u[0], v[0]) - E || q[0] > Math.max(u[0], v[0]) + E || q[1] < Math.min(u[1], v[1]) - E || q[1] > Math.max(u[1], v[1]) + E) continue;
+    const d = segDist(q, u, v); if (d < b) { b = d; r = Math.min(cum[i + 1], cum[i] + dist(u, q)); } } return r; };
+  const out = [];
+  for (const [h, zh, en, g] of list) {
+    let at = null;
+    if (g.length === 1) at = along(g[0]);
+    else for (let i = 1, a = along(g[0]); i < g.length; i++) { // we must drive along a piece of it, not just cross over or under it
+      const b = along(g[i]), len = dist(g[i - 1], g[i]);
+      if (a != null && b != null && len > 1 && Math.abs(Math.abs(b - a) - len) < 3 + len * .1) at = Math.min(at ?? Infinity, a, b);
+      a = b;
+    }
+    if (at != null) out.push({at, h, n:lang.startsWith('zh') ? zh || en : en || zh, k:roadLow(h)});
+  }
+  out.sort((a, b) => a.at - b.at);
+  return out.filter((x, i) => !out.slice(0, i).some(y => y.n === x.n && y.h <= x.h && x.at - y.at < 500)); // one road, one warning
+}
+const roadSay = x => H().road(x.k, x.n, x.h, vehH);
+document.addEventListener('click', e => { if (!e.target.closest?.('.fillH')) return; if ($('#layers').hidden) $('#btnLayers').click(); setTimeout(() => { $('#optVehH').scrollIntoView({block:'center'}); $('#optVehH').focus(); }, 60); });
 const heightSay = p => { const s = heightState(p); return !s || s === 'unknown' ? '' : s === 'no' ? H().sayNo(p.hgt) : s === 'tight' ? H().sayTight(p.hgt) : H().say(p.hgt); };
 const edge = p => heightState(p) === 'no' ? 1e6 : p.est ? 150 : p.c === 'sight' && p.top ? -600 : 0;
 const wcOk = p => p.c !== 'wc' || !state.wcKind || (state.wcKind === 'mall') === !!p.mall;
@@ -1902,7 +1936,7 @@ $('#optVehH').onchange = e => {
   let v = +String(e.target.value).replace(',', '.'); if (v > 100 && v < 500) v /= 100; // typed in centimetres
   if (v && (v < 1 || v > 5)) { e.target.value = vehH || ''; return; }
   vehH = v || 0; e.target.value = vehH || ''; lsSet('vehH', vehH || '');
-  if (state.dest && !state.cat) renderDest(); else if (state.cat === 'park') findNearest('park', {quiet:true});
+  if (state.dest && !state.cat) setDest(state.dest); else if (state.cat === 'park') findNearest('park', {quiet:true});
 };
 $('#optKmL').onchange = e => { const v = +e.target.value; if (v >= 3 && v <= 40) { state.kmL = v; try { localStorage.setItem('kmL', v); } catch (err) {} if (state.dest && !state.cat) renderDest(); } };
 document.querySelectorAll('#regionSeg button').forEach(b => b.onclick = () => {
@@ -2040,7 +2074,7 @@ async function chooseRoute(i) {
   const R = destRoute, a = R.alts?.[i]; if (!a) return;
   state.routeIdx = i; state.routePicked = true;
   if (state.timeMode === 'arrive' && state.arriveBy) { state.depart = new Date(state.arriveBy.getTime() - a.t * 1000); a.tolls = routeTolls(a.pts, a.t); }
-  destRoute = {...R, auto:false, ...a, sel:i, warn:FOOT() ? null : await routeWarnings(a.pts, state.dest, a.t)};
+  destRoute = {...R, auto:false, high:false, ...a, sel:i, warn:FOOT() ? null : await routeWarnings(a.pts, state.dest, a.t)};
   drawRoutes(); renderDest();
 }
 async function setDest(d, {speak:say = false, keepStops = false} = {}) {
@@ -2072,6 +2106,10 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
     if (!state.routePicked && alts.length > 1 && alts[0].cover > .05) { // take the quickest way right now, if it saves two minutes or more
       const q = alts.reduce((b, a, i) => a.t < alts[b].t ? i : b, 0);
       if (alts[0].t - alts[q].t >= 120) { sel = q; alts[q].auto = true; } else sel = 0;
+    }
+    if (!foot && !state.routePicked) { // never suggest a road this vehicle cannot fit under if another way is offered
+      const low = await Promise.all(alts.map(a => roadLimits(a.pts))), bad = i => low[i].some(x => x.k === 'no');
+      if (bad(sel)) { const ok = alts.map((a, i) => i).filter(i => !bad(i)).sort((x, y) => alts[x].t - alts[y].t)[0]; if (ok != null) { sel = ok; alts.forEach(a => a.auto = false); alts[ok].high = true; } }
     }
     pts = alts[sel].pts;
     destRoute = {...alts[sel], alts, sel, warn:foot ? null : await routeWarnings(pts, d, alts[sel].t)};
@@ -2121,6 +2159,7 @@ function renderDest() {
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
       ${trafficHtml(r)}
+      ${r.high ? `<div class="facts"><span class="fact good">↕ ${esc(H().alt)}</span></div>` : ''}
       ${routeHtml(r)}
       ${(r.alts?.length || 0) > 1 ? (() => {
         const toll = a => (a.tolls || []).reduce((s, x) => s + x.price, 0);
@@ -2398,6 +2437,7 @@ async function buildNav(from, dest, vias = []) {
   const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, rt, mode, idx:0, off:0};
   R.tr = mode === 'car' ? trafficPieces(rt, pts) : null;
   R.mid = mode === 'car' ? straightLanes(rt, pts, {cum, steps}) : [];
+  R.low = mode === 'car' ? await roadLimits(pts) : [];
   if (mode === 'car') R.lights = await routeLights(pts).catch(() => null);
   addLaneCounts(R); // fills in while driving starts
   return R;
@@ -2431,6 +2471,7 @@ async function startNav(dest, opts = {}) {
   NAV.fixArgs = null; startNav3D();
   navFix({latitude:from[0], longitude:from[1], speed:null});
   if (dest.park && /no|tight/.test(heightState(dest.park)) && !NAV.foot && heightState(dest.park) !== 'unknown') { speak(heightSay(dest.park), true); navAlert('⚠️ ' + T.heightLim(dest.park.hgt)); } // better to know before driving off
+  const no = NAV.route.low.find(x => x.k === 'no'); if (no && !no.said) { no.said = no.at; speak(roadSay(no) + (T.en ? '. ' : '。'), true); navAlert('⛔ ' + roadSay(no)); }
   if (opts.preview) navSim(50, 4);
 }
 function endNav() {
@@ -2531,6 +2572,15 @@ async function navFix(c) {
     NAV.midLast = {key, at:mid.at, R};
     if (dMid > 80 && !(same && !again && same.R === R && same.key === key && mid.at - same.at < 300)) // the same lanes again just after: no need to repeat
       speak(T.inDist((T.sayDist || T.fmtDist)(Math.round(dMid / 10) * 10)) + T.mv.straight + (T.en ? '. ' : '。') + guide.hint + (T.en ? '. ' : '。'), true);
+  }
+  // height limits on the road ahead: early enough to choose another way, and again just before
+  const low = R.low.find(x => x.at > pos - 5 && !(x.said2 || x.at - pos < 0));
+  if (low) {
+    const d = low.at - pos, first = !low.said && d < (fast ? 1500 : 700), second = low.said && !low.said2 && d < 250 && low.said - d > 200;
+    if (first || second) {
+      if (first) low.said = d; else low.said2 = true;
+      speak(T.inDist((T.sayDist || T.fmtDist)(Math.round(d / 10) * 10)) + (T.en ? '' : '，') + roadSay(low) + (T.en ? '. ' : '。'), true); navAlert((low.k === 'no' ? '⛔ ' : '⚠️ ') + roadSay(low));
+    }
   }
   // cameras ahead
   const cam = !NAV.foot && R.cams.find(x => !x.said && x.at - pos > 0 && x.at - pos < 400);
