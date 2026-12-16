@@ -166,11 +166,17 @@ const N3 = (() => {
     pitch += ((flat ? 0 : opts.foot ? 45 : 60) - pitch) * Math.min(1, dt * 3);
     puck.setLngLat([p[1], p[0]]).setRotation(heading);
     if (performance.now() < freeUntil) return; // the user is looking around
-    if (freeUntil) { freeUntil = 0; el.classList.remove('look'); zoom = map.getZoom(); }
+    if (freeUntil) { freeUntil = 0; el.classList.remove('look', 'all'); zoom = map.getZoom(); }
     const h = el.clientHeight;
     map.jumpTo({center:[p[1], p[0]], bearing:flat ? 0 : heading, zoom, pitch, padding:{top:flat ? h * .12 : h * .42, bottom:flat ? 0 : 60, left:0, right:0}});
   }
   function recentre() { freeUntil = 1; }
+  function overview() { // the rest of the route on one screen, then back to following by itself
+    if (!ready) return; const b = new maplibregl.LngLatBounds(); for (const q of slice(cur, R.cum[R.cum.length - 1])) b.extend(q);
+    freeUntil = performance.now() + 9000; el.classList.add('look', 'all');
+    map.setPadding({top:0, bottom:0, left:0, right:0}); // the driving view keeps the car low on the screen
+    map.fitBounds(b, {pitch:0, bearing:0, padding:{top:190, bottom:120, left:40, right:70}, duration:900}); pitch = 0;
+  }
 
   async function start(o) {
     stop(); const my = gen;
@@ -197,8 +203,8 @@ const N3 = (() => {
     const look = e => { if (e.originalEvent) { freeUntil = performance.now() + 9000; el.classList.add('look'); } };
     for (const ev of ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'move']) map.on(ev, look);
     const btns = document.createElement('div'); btns.className = 'n3btn';
-    btns.innerHTML = `<button data-k="flat" aria-label="${o.txt.view}" title="${o.txt.view}">2D</button><button data-k="me" aria-label="${o.txt.back}" title="${o.txt.back}">🎯</button>`;
-    btns.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'flat') { flat = !flat; b.textContent = flat ? '3D' : '2D'; } recentre(); };
+    btns.innerHTML = `<button data-k="flat" aria-label="${o.txt.view}" title="${o.txt.view}">2D</button><button data-k="me" aria-label="${o.txt.back}" title="${o.txt.back}">🎯</button><button data-k="all" aria-label="${o.txt.whole}" title="${o.txt.whole}">🛣️</button>`;
+    btns.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'all') return overview(); if (b.dataset.k === 'flat') { flat = !flat; b.textContent = flat ? '3D' : '2D'; } recentre(); };
     el.append(btns);
     ready = true; el.classList.add('on'); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }

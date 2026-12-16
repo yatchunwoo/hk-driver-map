@@ -89,13 +89,28 @@
   #navArrow{font-size:40px;line-height:1;flex:none}
   #navDist{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
   #navText{font-size:16px;font-weight:600;line-height:1.3}
-  #navLanes{display:flex;margin-top:8px;width:max-content;max-width:100%;background:#26343a;border-radius:8px;overflow:hidden;border:2px solid #dfe7ea}
-  #navLanes:empty{display:none}
-  #navLanes span{width:36px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 1 36px;min-width:22px}
-  #navLanes span + span{border-left:2px dashed rgba(255,255,255,.55)}
-  #navLanes svg{width:26px;height:30px;fill:none;stroke:#8fa1a9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-  #navLanes span.ok{background:#1769ff}#navLanes span.ok svg{stroke:#fff}
-  #navLanes span.edge{background:linear-gradient(#1769ff99,#1769ff33)}
+  .lanes{display:flex;margin-top:8px;width:max-content;max-width:100%;background:#26343a;border-radius:8px;overflow:hidden;border:2px solid #dfe7ea}
+  .lanes:empty{display:none}
+  .lanes span{width:36px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 1 36px;min-width:22px}
+  .lanes span + span{border-left:2px dashed rgba(255,255,255,.55)}
+  .lanes svg{width:26px;height:30px;fill:none;stroke:#8fa1a9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .lanes span.ok{background:#1769ff}.lanes span.ok svg{stroke:#fff}
+  .lanes span.edge{background:linear-gradient(#1769ff99,#1769ff33)}
+  #n3.all .litSvg{display:none}
+  #navMore{flex:none;align-self:flex-start;font-size:20px;opacity:.8}
+  #navTop{cursor:pointer}
+  #navList{margin:6px max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));background:var(--panel);color:var(--ink);border-radius:16px;padding:12px;max-height:48dvh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .via{font-size:15px;font-weight:700;line-height:1.5}
+  #stepBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  #stepBox summary{font-weight:700;font-size:15px;cursor:pointer;min-height:28px;line-height:28px}
+  .steps{list-style:none;margin:6px 0 0;padding:0}
+  .steps li + li{border-top:1px solid var(--line)}
+  .steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;padding:10px 0;background:none;color:inherit;font:inherit}
+  .steps .em{flex:none;font-size:22px;line-height:1.2}
+  .steps .nm,.steps .mt{display:block}.steps .nm{font-weight:700;font-size:15px;line-height:1.4}
+  .steps .mt{font-size:13px;color:var(--muted);margin-top:3px}
+  .steps .far{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+  .steps .lanes{margin-top:6px}.steps .lanes span{width:30px;height:34px;flex-basis:30px}
   #navThen{font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
   #n3{position:fixed;inset:0;z-index:700;opacity:0;transition:opacity .4s;pointer-events:none}
   #n3.on{opacity:1;pointer-events:auto}
@@ -239,7 +254,8 @@
 <body>
 <div id="map"></div>
 <div id="navUI" hidden>
-  <div id="navTop"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navDist"></div><div id="navText"></div><div id="navLanes"></div><div id="navHint"></div><div id="navThen"></div></div></div>
+  <div id="navTop" role="button" tabindex="0" aria-expanded="false" aria-controls="navList"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navDist"></div><div id="navText"></div><div id="navLanes" class="lanes"></div><div id="navHint"></div><div id="navThen"></div></div><span id="navMore" aria-hidden="true">☰</span></div>
+  <div id="navList" hidden></div>
   <div id="navAlert" hidden></div>
   <div style="flex:1;pointer-events:none"></div>
   <div id="navBottom"><div id="navLimit">50</div><div id="navSpeed"><b>0</b><small>km/h</small></div><div id="navRemain"></div><button id="navEnd"></button></div>
@@ -293,6 +309,8 @@
   <div class="key" data-t="kNote"></div>
   <h3 data-t="vehLbl"></h3>
   <select id="optVeh" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)"></select>
+  <h3 id="vehHHdr"></h3>
+  <input type="number" id="optVehH" min="1" max="5" step="0.01" inputmode="decimal" placeholder="1.65" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
   <h3 data-t="kmL" id="kmLHdr"></h3>
   <h3 data-t="evEff" id="evEffHdr" hidden></h3>
   <input type="number" id="optEvEff" hidden min="5" max="40" step="0.5" inputmode="decimal" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);width:100px">
@@ -917,6 +935,7 @@ async function getJSON(url, ms = 12000) {
 function applyLang() {
   T = I18N[lang];
   syncLabels();
+  $('#vehHHdr').textContent = H().hdr;
   $('[data-b=vec]').textContent = N().vec; $('[data-b=gov]').textContent = N().gov; markBase();
   for (const [id, t] of [['#btn3D', N().view], ['#btnNorth', N().north]]) { $(id).title = t; $(id).setAttribute('aria-label', t); }
   bases.vec?.refresh(); if (typeof V3 !== 'undefined') V3.restyle(viewOpts());
@@ -1495,7 +1514,29 @@ const ready = (async () => {
 // ===================== Search & routing =====================
 let searchId = 0;
 // metres added when ranking: an unconfirmed mall toilet gives way to a mapped one, a famous sight comes before a minor one
-const edge = p => p.est ? 150 : p.c === 'sight' && p.top ? -600 : 0;
+// ---- car park height limits ----
+const HT = {
+  'zh-HK':{no:(h, v) => `限高 ${h} 米，你架車 ${v} 米，入唔到`, tight:(h, v) => `限高 ${h} 米，你架車 ${v} 米，好貼，小心`, low:h => `限高 ${h} 米，偏低，高身車要小心`, unk:'未有限高資料，入場前睇清楚入口牌', hdr:'你架車幾高（米，連車頂架；唔填都得）', say:h => `限高${h}米。`, sayNo:h => `注意，呢個停車場限高${h}米，你架車入唔到。`, sayTight:h => `注意，限高${h}米，同你架車好貼。`},
+  'zh-CN':{no:(h, v) => `限高 ${h} 米，您的车 ${v} 米，进不去`, tight:(h, v) => `限高 ${h} 米，您的车 ${v} 米，很接近，请小心`, low:h => `限高 ${h} 米，偏低，高身车要小心`, unk:'没有限高资料，进场前请看清入口牌', hdr:'您的车有多高（米，含车顶架；可不填）', say:h => `限高${h}米。`, sayNo:h => `注意，这个停车场限高${h}米，您的车进不去。`, sayTight:h => `注意，限高${h}米，和您的车很接近。`},
+  en:{no:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m and will not fit`, tight:(h, v) => `Height limit ${h} m. Your vehicle is ${v} m, very close`, low:h => `Low height limit: ${h} m`, unk:'Height limit not published. Check the sign at the entrance', hdr:'Your vehicle height (m, with roof rack; optional)', say:h => `Height limit ${h} metres.`, sayNo:h => `Warning: this car park has a ${h} metre height limit. Your vehicle will not fit.`, sayTight:h => `Careful: the height limit is ${h} metres, very close to your vehicle's height.`},
+  es:{no:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m y no cabe`, tight:(h, v) => `Altura máx. ${h} m. Tu vehículo mide ${v} m, muy justo`, low:h => `Altura máxima baja: ${h} m`, unk:'Altura máxima no publicada. Mira la señal de la entrada', hdr:'Altura de tu vehículo (m, con baca; opcional)', say:h => `Altura máxima ${h} metros.`, sayNo:h => `Atención: este parking tiene una altura máxima de ${h} metros. Tu vehículo no cabe.`, sayTight:h => `Cuidado: la altura máxima es de ${h} metros, muy justa para tu vehículo.`},
+  hi:{no:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, अंदर नहीं जाएगी`, tight:(h, v) => `ऊँचाई सीमा ${h} मीटर। आपकी गाड़ी ${v} मीटर है, बहुत कम जगह`, low:h => `कम ऊँचाई सीमा: ${h} मीटर`, unk:'ऊँचाई सीमा की जानकारी नहीं है। प्रवेश द्वार का बोर्ड देखें', hdr:'आपकी गाड़ी की ऊँचाई (मीटर, छत के रैक सहित; वैकल्पिक)', say:h => `ऊँचाई सीमा ${h} मीटर।`, sayNo:h => `ध्यान दें: इस पार्किंग की ऊँचाई सीमा ${h} मीटर है। आपकी गाड़ी अंदर नहीं जाएगी।`, sayTight:h => `सावधान: ऊँचाई सीमा ${h} मीटर है, आपकी गाड़ी के बहुत करीब।`},
+};
+const H = () => HT[lang] || HT.en;
+let vehH = 0; try { vehH = +localStorage.getItem('vehH') || 0; } catch (e) {}
+function heightState(p) { // can this vehicle get in? no / tight / low / ok, or unknown
+  if (p?.c !== 'park' || ['moto', 'walk'].includes(state.vehicle)) return '';
+  if (!p.hgt) return 'unknown';
+  if (vehH) return p.hgt < vehH + .05 ? 'no' : p.hgt < vehH + .15 ? 'tight' : 'ok'; // signs need a little room to spare
+  return p.hgt < (state.vehicle === 'goods' ? 2.4 : 2) ? 'low' : 'ok';
+}
+function heightFact(p) {
+  const s = heightState(p), h = p.hgt; if (!s) return '';
+  const txt = s === 'no' ? '⛔ ' + H().no(h, vehH) : s === 'tight' ? '⚠️ ' + H().tight(h, vehH) : s === 'low' ? '⚠️ ' + (state.vehicle === 'goods' ? T.hgtWarn(h) : H().low(h)) : s === 'unknown' ? '↕ ' + H().unk : '↕ ' + T.heightLim(h);
+  return `<span class="fact hgt ${/no|tight|low/.test(s) && s !== 'unknown' ? 'bad' : ''}">${esc(txt)}</span>`;
+}
+const heightSay = p => { const s = heightState(p); return !s || s === 'unknown' ? '' : s === 'no' ? H().sayNo(p.hgt) : s === 'tight' ? H().sayTight(p.hgt) : H().say(p.hgt); };
+const edge = p => heightState(p) === 'no' ? 1e6 : p.est ? 150 : p.c === 'sight' && p.top ? -600 : 0;
 const wcOk = p => p.c !== 'wc' || !state.wcKind || (state.wcKind === 'mall') === !!p.mall;
 async function findNearest(cat, {quiet = false, speak = false} = {}) {
   const id = ++searchId;
@@ -1622,6 +1663,7 @@ function sheetPad() {
 }
 function facts(p) {
   const f = [];
+  if (p.c === 'park') f.push(heightFact(p));
   if (p.c === 'park' && feeNow(p) == null && !p.feeTxt) f.push(`<span class="fact bad">${esc(T.feeUnknown)}</span>`);
   if (p.c === 'park' && feeNow(p) != null) f.push(`<span class="fact">💲 ${esc(T.perHour(money(feeNow(p))))}</span>`);
   if (p.c === 'park' && p.mo) {
@@ -1629,13 +1671,11 @@ function facts(p) {
     if (p.evVac != null) f.push(`<span class="fact ${p.evVac > 0 ? 'good' : 'bad'}">⚡ ${esc(T.evVac(p.evVac))}</span>`);
     f.push(`<span class="fact">🇲🇴 ${esc(T.moFeeNote)}</span>`);
   } else if (p.c === 'park') f.push(p.ent?.some(e => e.t !== 2) ? `<span class="fact good">🚗 ${esc(T.entTo(entLabel(p)))}</span>` : `<span class="fact">🚗 ${esc(T.entNone)}</span>`);
-  if (p.c === 'park' && p.hgt && p.hgt < 2.4 && (state.vehicle === 'goods')) f.push(`<span class="fact bad">⚠️ ${esc(T.hgtWarn(p.hgt))}</span>`);
   if (p.c === 'park' && p.photo) f.push(`<figure style="flex-basis:100%;margin:0"><img class="pkphoto" src="${esc(p.photo)}" alt="${esc(nameOf(p))}" loading="lazy" onerror="this.parentNode.remove()"><figcaption class="src">${esc(T.photoCap)}</figcaption></figure>`);
   if (p.c === 'park' && p.gov) f.push(`<span class="fact good">${esc(T.govTag)}</span>`);
   if (p.c === 'park' && p.pay) f.push(`<span class="fact">💳 ${esc(T.payLbl + p.pay.map(k => T.payNames[k] || k).join('、'))}</span>`);
   if (p.c === 'park' && p.feeTxt) f.push(`<details class="fee" style="flex-basis:100%"><summary>💲 ${esc(T.feeDetails)}</summary><div class="feetxt">${esc(lang.startsWith('zh') ? p.feeTxt.zh || p.feeTxt.en : p.feeTxt.en || p.feeTxt.zh)}</div></details>`);
   if (p.c === 'park' && p.pass) f.push(passHtml(p));
-  if (p.c === 'park' && p.hgt) f.push(`<span class="fact">↕ ${esc(T.heightLim(p.hgt))}</span>`);
   if (p.c === 'park') f.push(p.vac != null ? `<span class="fact ${p.vac > 0 ? 'good' : 'bad'}">${esc(p.vac > 0 ? T.vac(p.vac) : T.full)}${p.vt ? ' · ' + p.vt : ''}</span>` : `<span class="fact">${esc(T.noVac)}</span>`);
   if (p.c === 'ev' && p.live) {
     const e = p.live, tn = c => (lang === 'zh-HK' ? c.tc : lang === 'zh-CN' ? c.ts : c.te || c.tc || '').replace(/\s+\)/, ')');
@@ -1795,6 +1835,13 @@ function drawOffers() {
       }).addTo(offerLayer);
 }
 $('#optKmL').value = state.kmL;
+$('#optVehH').value = vehH || '';
+$('#optVehH').onchange = e => {
+  let v = +String(e.target.value).replace(',', '.'); if (v > 100 && v < 500) v /= 100; // typed in centimetres
+  if (v && (v < 1 || v > 5)) { e.target.value = vehH || ''; return; }
+  vehH = v || 0; e.target.value = vehH || ''; lsSet('vehH', vehH || '');
+  if (state.dest && !state.cat) renderDest(); else if (state.cat === 'park') findNearest('park', {quiet:true});
+};
 $('#optKmL').onchange = e => { const v = +e.target.value; if (v >= 3 && v <= 40) { state.kmL = v; try { localStorage.setItem('kmL', v); } catch (err) {} if (state.dest && !state.cat) renderDest(); } };
 document.querySelectorAll('#regionSeg button').forEach(b => b.onclick = () => {
   const c = b.dataset.r === 'mo' ? [22.1987, 113.5439] : [22.2819, 114.1582];
@@ -1908,7 +1955,7 @@ function tripBest() {
     const c = POIS.filter(p => p.c === cat).map(p => ({p, dd:dist([d.y, d.x], [p.y, p.x])})).filter(c => cat !== 'sight' || c.dd > 60).sort((a, b) => a.dd + edge(a.p) - b.dd - edge(b.p))[0];
     return c && {cat, mode:'near', ...c};
   }).filter(Boolean);
-  const pk = near('park', c => (c.p.vac === 0 ? 1 : 0)); if (pk) out.push({cat:'park', mode:'near', ...pk});
+  const pk = near('park', c => (c.p.vac === 0 ? 1 : 0) + (heightState(c.p) === 'no' ? 2 : 0)); if (pk) out.push({cat:'park', mode:'near', ...pk});
   const ev = near('ev', c => (c.p.live?.a === 0 ? 1 : 0)); if (ev) out.push({cat:'ev', mode:'near', ...ev});
   if (state.vehicle !== 'ev') {
     const fc = state.vehicle === 'taxi' ? 'lpg' : 'fuel';
@@ -1957,7 +2004,7 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
     const alts = [];
     for (const rt of j.routes.slice(0, 3)) {
       const p2 = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-      alts.push({t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), roads:[...new Set(rt.legs.flatMap(l => l.steps.flatMap(st => [st.name, st.ref])).concat(foot ? [] : routeTolls(p2, rt.duration).flatMap(x => [x.t.n, x.t.ne])).filter(Boolean))], tolls:foot ? [] : routeTolls(p2, rt.duration), lights:foot ? null : await countLights(p2)});
+      alts.push({rt, t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), roads:[...new Set(rt.legs.flatMap(l => l.steps.flatMap(st => [st.name, st.ref])).concat(foot ? [] : routeTolls(p2, rt.duration).flatMap(x => [x.t.n, x.t.ne])).filter(Boolean))], tolls:foot ? [] : routeTolls(p2, rt.duration), lights:foot ? null : await countLights(p2)});
     }
     pts = alts[sel].pts;
     destRoute = {...alts[sel], alts, sel, warn:foot ? null : await routeWarnings(pts, d, alts[sel].t)};
@@ -1978,11 +2025,11 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
 function speakDest() {
   const d = state.dest; if (!d) return;
   const dd = destRoute?.rd ?? dist(state.origin, [d.y, d.x]);
-  const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
+  const best = tripBest().map(b => T.sayBest(T.catLong[b.cat], nameOf(b.p)) + (b.cat === 'park' && b.p.vac != null ? ' ' + T.sayVac(b.p.vac) : '') + (b.cat === 'park' && feeNow(b.p) != null ? ' ' + T.sayFee(money(feeNow(b.p))) : '') + (b.cat === 'park' ? ' ' + heightSay(b.p) : '') + (b.cat === 'park' && destRoute?.walk != null ? ' ' + T.sayWalk((T.sayMin || T.fmtMin)(destRoute.walk)) : '')).join(' ');
   const cgS = !FOOT() && !state.depart && routeCongestion(destRoute?.pts);
   const incTxt = FOOT() ? '' : incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ') + (cgS?.count ? ' ' + T.sayCong(cgS.count) : '');
   const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => nameOf(st)).join(T.en ? ', ' : '、')) + ' ' : '');
-  speak(viaTxt + T.sayDest(nameOf(d), destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (FOOT() ? '' : tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  speak(viaTxt + T.sayDest(nameOf(d), destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (routeInfo(destRoute)?.main.length ? N().via(routeInfo(destRoute).main) + (T.en ? '. ' : '。') : '') + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (FOOT() ? '' : tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -2006,12 +2053,13 @@ function renderDest() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
+      ${routeHtml(r)}
       ${(r.alts?.length || 0) > 1 ? (() => {
         const toll = a => (a.tolls || []).reduce((s, x) => s + x.price, 0);
         const fastest = r.alts.reduce((b, a, i) => a.t < r.alts[b].t ? i : b, 0);
         const cheap = r.alts.reduce((b, a, i) => toll(a) < toll(r.alts[b]) ? i : b, 0);
         const uniqueCheap = r.alts.filter(a => toll(a) === toll(r.alts[cheap])).length === 1;
-        return `<div class="hint">${esc(T.routesLbl)}</div><div class="chips">` + r.alts.map((a, i) => `<button class="chip altBtn" data-i="${i}" style="${i === r.sel ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${'ABC'[i]} · ${esc(T.fmtMin(a.t))} · ${esc(T.fmtDist(a.rd))}${toll(a) ? ' · 🚇$' + money(toll(a)) : ''}${a.lights != null ? ' · 🚦' + a.lights : ''}${i === fastest ? ' · ⚡' + esc(T.fastestLbl) : ''}${i === cheap && uniqueCheap ? ' · 💰' + esc(T.cheapestLbl) : ''}</button>`).join('') + '</div>';
+        return `<div class="hint">${esc(T.routesLbl)}</div><div class="chips">` + r.alts.map((a, i) => `<button class="chip altBtn" data-i="${i}" style="${i === r.sel ? 'background:var(--brand);color:var(--brand-ink)' : ''}">${'ABC'[i]} · ${altRoad(r.alts, i)}${esc(T.fmtMin(a.t))} · ${esc(T.fmtDist(a.rd))}${toll(a) ? ' · 🚇$' + money(toll(a)) : ''}${a.lights != null ? ' · 🚦' + a.lights : ''}${i === fastest ? ' · ⚡' + esc(T.fastestLbl) : ''}${i === cheap && uniqueCheap ? ' · 💰' + esc(T.cheapestLbl) : ''}</button>`).join('') + '</div>';
       })() : ''}
       ${FOOT() ? '' : liveHtml() + warnHtml(r.warn) + costHtml()}
       <div class="actions">
@@ -2022,7 +2070,7 @@ function renderDest() {
       ${otherMaps(d, nameOf(d), navUrl, state.stops)}
       ${best.length ? `<div class="hint">${esc(T.bestTitle)}</div><ul class="best">` + best.map((b, i) => `<li><button data-b="${i}"><span class="em">${{park:'🅿️', ev:'🔌', fuel:'⛽', lpg:'🔥', wc:'🚻', water:'🚰', sight:'📸'}[b.cat]}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(b.p))}</div>
-        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.live?.a != null ? ' · ' + esc(b.p.live.a > 0 ? T.freeN(b.p.live.a) : T.evFull) : ''}${b.cat === 'ev' && evMinKwh(b.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(b.p)))) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
+        <div class="mt">${esc(T.cats[b.cat])} · ${b.mode === 'along' ? '🛣️ ' + esc(T.alongTag) + ' · ' + esc(T.offRoute(T.fmtDist(b.ar))) : '📍 ' + esc(T.fromDest(T.fmtDist(b.dd)))}${b.cat === 'park' && b.p.vac != null ? ' · ' + esc(b.p.vac > 0 ? T.spaces(b.p.vac) : T.full) : ''}${b.cat === 'park' && feeNow(b.p) != null ? ' · ' + esc(T.perHour(money(feeNow(b.p)))) : ''}${b.cat === 'park' && b.p.hgt && heightState(b.p) ? ' · ' + (/no|tight|low/.test(heightState(b.p)) ? '⚠️ ' : '↕ ') + esc(T.heightLim(b.p.hgt)) : ''}${b.cat === 'park' && destRoute?.walk != null ? ' · 🚶 ' + esc(T.fmtMin(destRoute.walk)) : ''}${b.cat === 'ev' && b.p.live?.a != null ? ' · ' + esc(b.p.live.a > 0 ? T.freeN(b.p.live.a) : T.evFull) : ''}${b.cat === 'ev' && evMinKwh(b.p) != null ? ' · ' + esc(T.perKwh(money(evMinKwh(b.p)))) : ''}${b.cat === 'ev' && b.p.ev?.[2] ? ' · ' + esc(T.hasFast) : ''}${b.cat === 'fuel' && fuelPrice(b.p) != null ? ' · $' + fuelPrice(b.p).toFixed(2) : ''}</div></span><span aria-hidden="true">›</span></button></li>`).join('') + '</ul>' : ''}
       <div class="hint">${esc(T.nearDest)}</div>
       <div class="chips">${FOOT() ? chip('wc', '🚻') + chip('water', '🚰') + chip('sight', '📸') : chip('park', '🅿️') + chip('fuel', '⛽') + chip('ev', '🔌') + chip('wc', '🚻')}${chip('offer', '🎁')}</div>
       <div class="hint">${esc(T.alongChips)}</div>
@@ -2030,7 +2078,7 @@ function renderDest() {
       <button class="btn ghost" id="startHere">📍 ${esc(T.setStart)}</button>
       <div class="src">${esc(T.from[state.originSrc])} · ${esc(T.en ? 'Address: OGCIO ALS' : '地址：OGCIO ALS')} · ${esc(T.navNote)}</div>
     </article>`;
-  decorateDest(d);
+  decorateDest(d); wireSteps();
   $('#sayBtn').onclick = speakDest;
   $('#navGo').onclick = () => {
     const R = destRoute, mid = R?.sel > 0 && R.pts?.length > 2 ? R.pts[Math.floor(R.pts.length / 2)] : null;
@@ -2123,11 +2171,11 @@ function laneAdvice(lanes) { // which side the valid lanes are on
 }
 // ===================== Lane guide and 3D navigation =====================
 const NT = {
-  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置', vec:'彩色', gov:'地政', north:'轉返向北', no3d:'暫時開唔到 3D 地圖'},
-  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置', vec:'彩色', gov:'地政', north:'转回向北', no3d:'暂时打不开 3D 地图'},
-  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position', vec:'Colour', gov:'Official', north:'Face north', no3d:'The 3D map is not available right now'},
-  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición', vec:'Color', gov:'Oficial', north:'Mirar al norte', no3d:'El mapa 3D no está disponible ahora'},
-  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें', vec:'रंगीन', gov:'सरकारी', north:'उत्तर की ओर', no3d:'3D नक्शा अभी उपलब्ध नहीं है'},
+  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置', via:l => `行${l.join('、')}`, steps:n => `點樣行（${n} 步）`, ref:n => `${n}號幹線`, goFor:d => `跟住行 ${d}`, ahead:'前面嘅路線', whole:'睇全程路線', vec:'彩色', gov:'地政', north:'轉返向北', no3d:'暫時開唔到 3D 地圖'},
+  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置', via:l => `走${l.join('、')}`, steps:n => `怎么走（${n} 步）`, ref:n => `${n}号干线`, goFor:d => `然后走 ${d}`, ahead:'前面的路线', whole:'看全程路线', vec:'彩色', gov:'地政', north:'转回向北', no3d:'暂时打不开 3D 地图'},
+  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position', via:l => `Via ${l.join(', ')}`, steps:n => `Step by step (${n})`, ref:n => `Route ${n}`, goFor:d => `Then go ${d}`, ahead:'Route ahead', whole:'Show the whole route', vec:'Colour', gov:'Official', north:'Face north', no3d:'The 3D map is not available right now'},
+  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición', via:l => `Por ${l.join(', ')}`, steps:n => `Paso a paso (${n})`, ref:n => `Ruta ${n}`, goFor:d => `Luego sigue ${d}`, ahead:'Ruta restante', whole:'Ver toda la ruta', vec:'Color', gov:'Oficial', north:'Mirar al norte', no3d:'El mapa 3D no está disponible ahora'},
+  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें', via:l => `${l.join(', ')} से होकर`, steps:n => `पूरा रास्ता (${n} चरण)`, ref:n => `रूट ${n}`, goFor:d => `फिर ${d} चलें`, ahead:'आगे का रास्ता', whole:'पूरा रास्ता देखें', vec:'रंगीन', gov:'सरकारी', north:'उत्तर की ओर', no3d:'3D नक्शा अभी उपलब्ध नहीं है'},
 };
 const N = () => NT[lang] || NT.en;
 const LANEV = {}; // lane-count tiles (data/lanes), by square
@@ -2194,21 +2242,70 @@ async function startNav3D() {
   try { await N3.start(nav3dOpts()); if (NAV.route !== R) N3.setRoute(nav3dOpts()); if (NAV.fixArgs) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); } }
   catch (e) { if (e.message !== 'stopped') { console.warn('3D map unavailable, using the flat map', e); N3.stop(); } }
 }
+// turn the router's answer into our own list of steps, each with its distance along the route
+function routeSteps(rt, pts, vias, foot) {
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  let from_i = 0, gone = 0; const scale = cum[cum.length - 1] / Math.max(1, rt.distance);
+  const legs = rt.legs;
+  const steps = legs.flatMap((leg, li) => leg.steps.filter(st => !(li > 0 && st.maneuver.type === 'depart')).map(st => ({st, via:li < legs.length - 1 && st.maneuver.type === 'arrive' ? vias[li] : null}))).map(({st, via}) => {
+    const loc = [st.maneuver.location[1], st.maneuver.location[0]];
+    // the router says how far along each step starts; look for the matching point near there only
+    const want = gone * scale, room = 120 + want * .01; gone += st.distance;
+    let bi = -1, bd = Infinity;
+    for (let i = from_i; i < pts.length && cum[i] <= want + room; i++) { if (cum[i] < want - room) continue; const d = dist(pts[i], loc); if (d < bd) { bd = d; bi = i; } }
+    if (bi < 0) { bi = from_i; while (bi < pts.length - 1 && cum[bi] < want) bi++; }
+    from_i = bi;
+    return {at:cum[bi], mod:st.maneuver.modifier || '', key:via ? (via.hidden ? 'straight' : 'via') : mvKey(st.maneuver), road:via ? via.n : st.name || foot || !/^\d+$/.test(st.ref || '') ? roadName(st.name || (foot ? '' : st.ref) || '') : N().ref(st.ref), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
+  });
+  return {cum, steps};
+}
+// ---- the route in words: main roads, and every step with its lanes ----
+function routeInfo(a) { // worked out once per route and language
+  if (!a?.rt) return null;
+  if (a.info?.lang === lang) return a.info;
+  const foot = state.mode === 'foot', {cum, steps} = routeSteps(a.rt, a.pts, state.stops.map(st => ({n:nameOf(st)})), foot);
+  const I = a.info = {lang, pts:a.pts, cum, steps, total:cum[cum.length - 1], mode:foot ? 'foot' : 'car'};
+  const len = {}; steps.forEach((st, i) => { if (st.road && st.key !== 'via') len[st.road] = (len[st.road] || 0) + (steps[i + 1]?.at ?? I.total) - st.at; });
+  const top = Object.entries(len).sort((x, y) => y[1] - x[1]).filter(([, m], i) => i === 0 || m > I.total * .07).slice(0, 4).map(x => x[0]);
+  I.main = [...new Set([...(a.tolls || []).map(x => lang.startsWith('zh') ? x.t.n : x.t.ne || x.t.n), ...Object.keys(len).filter(n => top.includes(n))])]; // toll tunnels first: that is what drivers ask
+  I.list = listSteps(steps);
+  addLaneCounts(I).then(() => { const el = $('#stepList'); if (el && routeInfo(destRoute) === I) el.innerHTML = stepsHtml(I.list, I.total); });
+  return I;
+}
+// leave out "go straight" steps that only repeat the road you are already on
+function listSteps(steps) { let road = null; return steps.filter(st => { const skip = st.key === 'straight' && (!st.road || st.road === road); if (st.road && st.key !== 'via') road = st.road; return !skip; }); }
+const stepIcon = st => /ramp|merge/.test(st.key) ? (/left/.test(st.mod) ? '↖️' : /right/.test(st.mod) ? '↗️' : '⬆️') : MV_ICON[st.key] || '⬆️'; // exits can be on either side
+function stepsHtml(list, total, from = 0) {
+  return list.map((st, i) => { const g = laneGuide(st), go = (list[i + 1]?.at ?? total) - st.at;
+    return `<li><button data-at="${st.at}"><span class="em">${stepIcon(st)}</span><span style="min-width:0;flex:1"><span class="nm">${esc(stepText(st))}</span>${g.html ? `<span class="lanes">${g.html}</span>` : ''}${g.hint ? `<span class="mt">${esc(g.hint)}</span>` : ''}${go > 5 ? `<span class="mt">${esc(N().goFor(T.fmtDist(go)))}</span>` : ''}</span><span class="far">${esc(T.fmtDist(Math.max(0, st.at - from)))}</span></button></li>`; }).join('');
+}
+function altRoad(alts, i) { // the road that sets this choice apart from the others
+  const others = new Set(alts.flatMap((a, j) => j === i ? [] : routeInfo(a)?.main || [])), I = routeInfo(alts[i]);
+  const n = I?.main.find(x => !others.has(x)); return n ? esc(n) + ' · ' : '';
+}
+function routeHtml(r) {
+  const I = routeInfo(r); if (!I) return '';
+  return `${I.main.length ? `<div class="via">🛣️ ${esc(N().via(I.main))}</div>` : ''}
+    <details id="stepBox"${state.stepsOpen ? ' open' : ''}><summary>${esc(N().steps(I.list.length))}</summary><ol id="stepList" class="steps">${stepsHtml(I.list, I.total)}</ol></details>`;
+}
+let stepDot = null;
+function wireSteps() {
+  const box = $('#stepBox'); if (!box) return;
+  box.ontoggle = () => { state.stepsOpen = box.open; };
+  $('#stepList').onclick = e => { // tap a step: show that junction on the map
+    const b = e.target.closest('button'), I = routeInfo(destRoute); if (!b || !I) return;
+    const p = pointAt(I, +b.dataset.at), pad = sheetPad();
+    if (stepDot) routeLayer.removeLayer(stepDot);
+    stepDot = L.circleMarker(p, {radius:13, color:'#fff', weight:3, fillColor:'#1769ff', fillOpacity:.55, interactive:false}).addTo(routeLayer);
+    map.fitBounds(L.latLngBounds([p, p]), {paddingTopLeft:pad.tl, paddingBottomRight:pad.br, maxZoom:17});
+  };
+}
 async function buildNav(from, dest, vias = []) {
   const mode = state.mode === 'foot' ? 'foot' : 'car';
   const chain = [from, ...vias.map(v => [v.y, v.x]), [dest.y, dest.x]];
   const j = await osrm(mode, `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson&steps=true`, 9000);
   const rt = j.routes[0], pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
-  let from_i = 0;
-  const legs = rt.legs;
-  const steps = legs.flatMap((leg, li) => leg.steps.filter(st => !(li > 0 && st.maneuver.type === 'depart')).map(st => ({st, via:li < legs.length - 1 && st.maneuver.type === 'arrive' ? vias[li] : null}))).map(({st, via}) => {
-    const loc = [st.maneuver.location[1], st.maneuver.location[0]];
-    let bi = from_i, bd = Infinity;
-    for (let i = from_i; i < pts.length; i++) { const d = dist(pts[i], loc); if (d < bd) { bd = d; bi = i; } if (d > bd + 300) break; }
-    from_i = bi;
-    return {at:cum[bi], mod:st.maneuver.modifier || '', key:via ? (via.hidden ? 'straight' : 'via') : mvKey(st.maneuver), road:via ? via.n : roadName(st.name || (mode === 'foot' ? '' : st.ref) || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
-  });
+  const {cum, steps} = routeSteps(rt, pts, vias, mode === 'foot');
   const cams = (await loadCameras()).map(c => {
     let bi = -1, bd = 30; for (let i = 0; i < pts.length - 1; i++) { const d = segDist([c.y, c.x], pts[i], pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
     return bi < 0 ? null : {c, at:cum[bi], said:false};
@@ -2246,12 +2343,14 @@ async function startNav(dest, opts = {}) {
   map.setView(from, 17);
   NAV.fixArgs = null; startNav3D();
   navFix({latitude:from[0], longitude:from[1], speed:null});
+  if (dest.park && /no|tight/.test(heightState(dest.park)) && !NAV.foot && heightState(dest.park) !== 'unknown') { speak(heightSay(dest.park), true); navAlert('⚠️ ' + T.heightLim(dest.park.hgt)); } // better to know before driving off
   if (opts.preview) navSim(50, 4);
 }
 function endNav() {
   NAV.on = false; NAV.sim && clearInterval(NAV.sim); NAV.sim = null; NAV.fast = 1;
   if (typeof N3 !== 'undefined') N3.stop();
   if (NAV.last) map.setView(NAV.last.q, 16, {animate:false});
+  $('#navList').hidden = true;
   document.body.classList.remove('navOn'); $('#navUI').hidden = true;
   nsrLayer.addTo(map); meterLayer.addTo(map); catLayer.addTo(map);
   try { NAV.lock?.release(); } catch (e) {}
@@ -2269,6 +2368,13 @@ function beep() {
   try { const a = NAV.ac ||= new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
     o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {}
 }
+// tap the top bar while navigating: every step that is still ahead
+function showNavList(on) {
+  const el = $('#navList'), R = NAV.route, p = NAV.pos || 0; el.hidden = !on; $('#navTop').setAttribute('aria-expanded', !!on);
+  if (on) { const l = listSteps(R.steps).filter(st => st.at > p + 8); el.innerHTML = `<b>${esc(N().ahead)}</b><ol class="steps">${stepsHtml(l, R.total, p)}</ol>`; }
+}
+$('#navTop').onclick = () => showNavList($('#navList').hidden);
+$('#navTop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#navTop').onclick(); } };
 async function navFix(c) {
   if (!NAV.on) return;
   const R = NAV.route, q = [c.latitude, c.longitude], now = Date.now();
@@ -2298,7 +2404,8 @@ async function navFix(c) {
   // next manoeuvre
   const next = R.steps.find(st => st.at > pos + 8 && st.key !== 'straight') || R.steps[R.steps.length - 1];
   const dNext = Math.max(0, next.at - pos), remain = Math.max(0, R.total - pos);
-  $('#navArrow').textContent = /ramp|merge/.test(next.key) ? (/left/.test(next.mod) ? '↖️' : /right/.test(next.mod) ? '↗️' : '⬆️') : MV_ICON[next.key] || '⬆️'; // exits can be on either side
+  $('#navArrow').textContent = stepIcon(next);
+  NAV.pos = pos; if (NAV.shown !== next) { NAV.shown = next; if (!$('#navList').hidden) showNavList(true); }
   $('#navDist').textContent = T.fmtDist(dNext);
   $('#navText').textContent = stepText(next);
   NAV.fixArgs = {q, pos, on:bd <= 50, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
@@ -2338,7 +2445,7 @@ async function navFix(c) {
   const eta = new Date(now + left * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'});
   $('#navRemain').textContent = T.navRemain(T.fmtMin(left), T.fmtDist(remain), eta);
   const pk = NAV.dest.park;
-  if (pk && remain < 300 && remain > 60 && !NAV.entSaid) { NAV.entSaid = true; speak(T.entSoon((lang.startsWith('zh') ? R.steps.filter(st => st.road).slice(-1)[0]?.road : '') || entLabel(pk))); }
+  if (pk && remain < 300 && remain > 60 && !NAV.entSaid) { NAV.entSaid = true; speak(T.entSoon((lang.startsWith('zh') ? R.steps.filter(st => st.road).slice(-1)[0]?.road : '') || entLabel(pk)) + ' ' + heightSay(pk), true); if (heightState(pk)) navAlert(heightState(pk) === 'unknown' ? '↕ ' + H().unk : heightState(pk) === 'no' ? '⛔ ' + H().no(pk.hgt, vehH) : '↕ ' + T.heightLim(pk.hgt)); }
   if (remain < 30 && !NAV.arrived) {
     NAV.arrived = true; const msg = pk ? T.entArrive(pk.hgt) : T.navArrive;
     speak(msg); navAlert('🏁 ' + msg); setTimeout(endNav, 6000);
@@ -2383,6 +2490,7 @@ function speakResult() {
   if (p.c === 'ev' && evMinKwh(p) != null) extra += ' ' + T.sayKwh(money(evMinKwh(p)));
   if (p.c === 'fuel') { const pr = fuelPrice(p); if (pr != null) extra = T.sayPrice(T.fuelTypes[state.fuelType], pr.toFixed(2)); }
   if (p.c === 'park' && feeNow(p) != null) extra += ' ' + T.sayFee(money(feeNow(p)));
+  if (p.c === 'park') extra += ' ' + heightSay(p);
   if (r.wt != null) extra += ' ' + T.sayWalk((T.sayMin || T.fmtMin)(r.wt));
   const offs = p.c === 'offer' ? [p] : (p.offers || []);
   if (offs.length) extra += ' ' + T.sayOffer(offerText(offs[0]));
@@ -2802,6 +2910,7 @@ function setVehicle(v) {
   $('#mic').style.order = -2;
   $('#evEffHdr').hidden = $('#optEvEff').hidden = v !== 'ev';
   $('#kmLHdr').hidden = $('#optKmL').hidden = v === 'ev' || v === 'walk';
+  $('#vehHHdr').hidden = $('#optVehH').hidden = v === 'moto' || v === 'walk';
   vehOptions(); redrawRoadData(); renderOilCard();
   if (state.dest && !state.cat) setDest(state.dest); else if (state.cat && state.results.length) select(state.sel);
 }

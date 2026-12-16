@@ -22,17 +22,16 @@ const VecBase = L.Layer.extend({
   async _start(m) {
     const my = this._tok = {};
     const fail = e => { if (this._tok !== my) return; console.warn('vector map unavailable', e); this._fail(); };
-    const t = setTimeout(() => fail(new Error('slow')), 20000);
     this._wait = setTimeout(() => { if (this._tok === my) { m.addLayer(this._plain); this._ready(); } }, 1500);
     try {
-      await loadBridge(); if (this._tok !== my) return clearTimeout(t);
+      await loadBridge(); if (this._tok !== my) return;
       const o = this._get(); this._key = JSON.stringify(o);
       this._gl = L.maplibreGL({style:N3.style(o.night, o.lang, 'flat'), interactive:false, padding:.15, pixelRatio:Math.min(devicePixelRatio || 1, 2), fadeDuration:150, localIdeographFontFamily:N3.font});
       this._gl.addTo(m);
       const g = this._gl.getMaplibreMap(); N3.icons(g, o.night);
       const box = this._gl.getContainer(); box.style.opacity = 0;
-      g.once('load', () => { clearTimeout(t); clearTimeout(this._wait); if (this._tok !== my) return; box.style.opacity = 1; if (m.hasLayer(this._plain)) { m.removeLayer(this._plain); this._ready(); } });
-    } catch (e) { clearTimeout(t); this._drop(m); fail(e); }
+      g.once('load', () => { clearTimeout(this._wait); if (this._tok !== my) return; box.style.opacity = 1; if (m.hasLayer(this._plain)) { m.removeLayer(this._plain); this._ready(); } });
+    } catch (e) { this._drop(m); fail(e); }
   },
   onRemove(m) { this._tok = null; clearTimeout(this._wait); if (m.hasLayer(this._plain)) m.removeLayer(this._plain); this._drop(m); },
   _drop(m) { // a phone without WebGL leaves the layer half added: give it a stand-in so Leaflet can take it off cleanly
