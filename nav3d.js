@@ -19,7 +19,7 @@ const N3 = (() => {
   });
 
   // ---- look ----
-  const DAY = {bg:'#eef1ec', green:'#cfe6c4', water:'#a9d3ea', block:'#e4e7e4', bld:'#dcdad3', bldTop:'#f3f1ec', case:'#bcc5c9', minor:'#ffffff', main:'#ffffff', big:'#ffe3a1', mway:'#ffc46b', tunnel:'#d9dfe2', path:'#d7d2c6', text:'#33434b', halo:'#ffffff', sky:'#cfe6f5', route:'#1769ff', edge:'#0a3fb0'};
+  const DAY = {bg:'#f4f4f1', green:'#d2ebc8', water:'#a8d8f0', block:'#ececea', bld:'#dedcd6', bldTop:'#f3f1ec', case:'#cfd6da', minor:'#ffffff', main:'#ffffff', big:'#ffedb3', mway:'#ffd27a', tunnel:'#d9dfe2', path:'#d7d2c6', text:'#33434b', halo:'#ffffff', sky:'#cfe6f5', route:'#1769ff', edge:'#0a3fb0'};
   const NIGHT = {bg:'#16212a', green:'#1c352e', water:'#10304a', block:'#1b2832', bld:'#27353f', bldTop:'#31424d', case:'#0f181f', minor:'#33444f', main:'#3d505c', big:'#57606a', mway:'#6d6550', tunnel:'#26333c', path:'#2b3943', text:'#d5e0e6', halo:'#16212a', sky:'#0e1a24', route:'#3d8bff', edge:'#bcd6ff'};
   const W = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, a, 15, b, 19, c];
   // Places on the map: one coloured badge per kind. Class names come from the OpenMapTiles data.
@@ -34,11 +34,17 @@ const N3 = (() => {
     g.font = '22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(sym, 26, 27);
     return g.getImageData(0, 0, 52, 52);
   }
+  function shield() {
+    const c = document.createElement('canvas'); c.width = 44; c.height = 44; const g = c.getContext('2d');
+    g.beginPath(); g.moveTo(8, 4); g.lineTo(36, 4); g.quadraticCurveTo(41, 4, 41, 9); g.lineTo(41, 22); g.quadraticCurveTo(40, 36, 22, 42); g.quadraticCurveTo(4, 36, 3, 22); g.lineTo(3, 9); g.quadraticCurveTo(3, 4, 8, 4); g.closePath();
+    g.fillStyle = '#ffd400'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1c1c1c'; g.stroke(); return g.getImageData(0, 0, 44, 44);
+  }
   function icons(m, night) { // images are drawn here when the map first asks for them
     m._night = night; if (m._icons) return; m._icons = true;
     m.on('styleimagemissing', e => {
       if (m.hasImage(e.id)) return;
       if (e.id === 'chev') m.addImage('chev', chevron(m._night ? '#dfe9ef' : '#5d7079'));
+      else if (e.id === 'shield') m.addImage('shield', shield(), {pixelRatio:2});
       else if (e.id.startsWith('k-')) m.addImage(e.id, badge(KIND[e.id.slice(2)]), {pixelRatio:2});
     });
   }
@@ -51,7 +57,7 @@ const N3 = (() => {
     const poi = (id, keys, minzoom, rank) => ({id, type:'symbol', source:'v', 'source-layer':'poi', minzoom, filter:['all', ['<=', ['get', 'rank'], rank], ['in', ['get', 'class'], ['literal', keys.flatMap(k => KIND[k][2])]]],
       layout:{'icon-image':kindOf(keys), 'icon-size':['interpolate', ['linear'], ['zoom'], 14, .7, 18, 1], 'text-field':name, 'text-font':['Noto Sans Regular'], 'text-size':12, 'text-anchor':'top', 'text-offset':[0, 1.1], 'text-optional':true, 'text-max-width':8, 'icon-padding':mode === 'nav' ? 14 : 5, 'symbol-sort-key':['get', 'rank']},
       paint:{'text-color':P === NIGHT ? '#cfdbe1' : ['match', ['get', 'class'], ...keys.flatMap(k => [KIND[k][2], KIND[k][1]]), P.text], 'text-halo-color':P.halo, 'text-halo-width':1.5}});
-    const pois = mode === 'nav' ? [poi('poi', ['med', 'see', 'park', 'rail'], 16, 8)] : [poi('poi3', ['food', 'cafe', 'shop', 'bank', 'pray', 'bed'], 16, 40), poi('poi2', ['med', 'edu', 'see', 'park', 'cop', 'ferry'], 14.5, 25), poi('poi1', ['rail'], 13, 99)];
+    const pois = mode === 'nav' ? [poi('poi', ['med', 'see', 'park', 'rail'], 16, 8)] : [poi('poi4', ['food', 'cafe', 'shop', 'bank', 'pray', 'bed'], 17.5, 60), {...poi('poi3', ['food', 'cafe', 'shop', 'bank', 'pray', 'bed'], 16, 8), maxzoom:17.5}, poi('poi2', ['med', 'edu', 'see', 'park', 'cop', 'ferry'], 14.5, 25), poi('poi1', ['rail'], 13, 99)];
     const road = (id, cls, color, w, extra) => {
       const f = ['all', ['in', ['get', 'class'], ['literal', cls]], ['!=', ['get', 'brunnel'], 'tunnel'], ...(extra || [])];
       const base = {source:'v', 'source-layer':'transportation', type:'line', filter:f, layout:{'line-cap':'round', 'line-join':'round'}};
@@ -76,11 +82,14 @@ const N3 = (() => {
         {id:'oneway', type:'symbol', source:'v', 'source-layer':'transportation', minzoom:16, filter:['all', ['==', ['get', 'oneway'], 1], ['in', ['get', 'class'], ['literal', ['minor', 'secondary', 'tertiary', 'primary', 'trunk']]]], layout:{'symbol-placement':'line', 'symbol-spacing':160, 'icon-image':'chev', 'icon-size':mode === 'nav' ? .5 : .26, 'icon-rotation-alignment':'map'}, paint:{'icon-opacity':.45}},
         // towers are drawn lower than they are while driving and from above, or they would hide the roads
         {id:'bld', type:'fill-extrusion', source:'v', 'source-layer':'building', minzoom:mode === 'nav' ? 14.5 : 14, filter:['!=', ['get', 'hide_3d'], true], paint:{
-          'fill-extrusion-color':mode === 'nav' || P === NIGHT ? ['interpolate', ['linear'], H, 5, P.bld, 80, P.bldTop] : ['interpolate', ['linear'], H, 5, '#e3ddcf', 30, '#ece4d6', 90, '#dfe5ea', 200, '#cfdbe6'],
+          'fill-extrusion-color':mode === 'nav' || P === NIGHT ? ['interpolate', ['linear'], H, 5, P.bld, 80, P.bldTop] : ['interpolate', ['linear'], H, 5, '#e9e6df', 30, '#ebe7e0', 90, '#e2e6ea', 200, '#d3dde6'],
           'fill-extrusion-height':height, 'fill-extrusion-base':0, 'fill-extrusion-opacity':mode === 'nav' ? .72 : .88, 'fill-extrusion-vertical-gradient':true}},
         {id:'names', type:'symbol', source:'v', 'source-layer':'transportation_name', minzoom:13, filter:['!', ['in', ['get', 'class'], ['literal', ['ferry', 'path', 'track', 'rail', 'transit']]]], layout:{'symbol-placement':'line', 'text-field':name, 'text-font':['Noto Sans Bold'], 'text-size':['interpolate', ['linear'], ['zoom'], 13, 11, 18, 17], 'symbol-spacing':260, 'text-max-angle':35}, paint:{'text-color':P.text, 'text-halo-color':P.halo, 'text-halo-width':1.8}},
         ...pois,
-        {id:'place', type:'symbol', source:'v', 'source-layer':'place', maxzoom:15, layout:{'text-field':name, 'text-font':['Noto Sans Bold'], 'text-size':14}, paint:{'text-color':P.text, 'text-halo-color':P.halo, 'text-halo-width':2}},
+        // route numbers, as on Hong Kong road signs
+        {id:'shield', type:'symbol', source:'v', 'source-layer':'transportation_name', minzoom:10.5, filter:['all', ['has', 'ref'], ['<=', ['get', 'ref_length'], 2], ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]]], layout:{'symbol-placement':'line', 'symbol-spacing':420, 'icon-image':'shield', 'icon-rotation-alignment':'viewport', 'text-rotation-alignment':'viewport', 'icon-pitch-alignment':'viewport', 'text-pitch-alignment':'viewport', 'text-field':['get', 'ref'], 'text-font':['Noto Sans Bold'], 'text-size':12}, paint:{'text-color':'#1c1c1c'}},
+        // big districts first; village names only when zoomed in
+        {id:'place', type:'symbol', source:'v', 'source-layer':'place', maxzoom:15, filter:['any', ['!', ['in', ['get', 'class'], ['literal', ['village', 'hamlet', 'isolated_dwelling', 'neighbourhood', 'quarter']]]], ['>=', ['zoom'], 13]], layout:{'text-field':name, 'text-font':['Noto Sans Bold'], 'text-size':['interpolate', ['linear'], ['zoom'], 10, 12, 14, 15], 'text-padding':10, 'symbol-sort-key':['coalesce', ['get', 'rank'], 20]}, paint:{'text-color':P === NIGHT ? P.text : '#4c5c66', 'text-halo-color':P.halo, 'text-halo-width':1.6}},
       ],
     };
   }

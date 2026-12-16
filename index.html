@@ -1287,7 +1287,7 @@ async function loadSpeeds() {
     const x = await fetch('https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml').then(r => r.text());
     const sp = {};
     for (const m of x.matchAll(/<segment_id>(\d+)<\/segment_id><speed>([\d.]+)<\/speed><valid>Y<\/valid>/g)) sp[m[1]] = +m[2];
-    if (Object.keys(sp).length) SPEEDS = sp;
+    if (Object.keys(sp).length) { SPEEDS = sp; speedsAt = Date.now(); refreshTraffic(); }
     drawSpeeds();
     if (state.dest && !state.cat && !NAV.on) renderDest();
   } catch (e) { console.warn('live speeds unavailable', e); }
@@ -1315,6 +1315,66 @@ function routeCongestion(pts) { // slow segments (under 20 km/h) that the route 
     if (near(g[0]) && near(g[g.length - 1])) { count++; slowest = Math.min(slowest, v); }
   }
   return {count, slowest:Math.round(slowest)};
+}
+// ---- live traffic in journey times ----
+// The router's times assume clear roads. Where the Transport Department publishes a speed for a stretch
+// of the route, in our direction, compare the two and add the difference. It never makes a trip shorter.
+let speedsAt = 0;
+function trafficPieces(rt, pts) { // [{a, b, extra}] in metres along the route and seconds of delay; null = no live speeds
+  if (!SEGS || !Object.keys(SPEEDS).length || Date.now() - speedsAt > 15 * 60000 || pts.length < 2) return null;
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const total = cum[cum.length - 1], k = total / Math.max(1, rt.distance);
+  const knots = [[0, 0]]; for (const st of rt.legs.flatMap(l => l.steps)) { const p = knots[knots.length - 1]; knots.push([p[0] + st.distance * k, p[1] + st.duration]); }
+  if (knots.length < 2) knots.push([total, rt.duration]);
+  const clear = d => { let i = 1; while (i < knots.length - 1 && knots[i][0] < d) i++; const [a, ta] = knots[i - 1], [b, tb] = knots[i]; return b > a ? ta + (tb - ta) * Math.min(1, (d - a) / (b - a)) : tb; };
+  let s = 90, n = -90, w = 180, e = -180; for (const [la, lo] of pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+  const along = q => { let bd = 18, r = null; for (let i = 0; i < pts.length - 1; i++) { const d = segDist(q, pts[i], pts[i + 1]); if (d < bd) { bd = d; r = Math.min(cum[i + 1], cum[i] + dist(pts[i], q)); } } return r; };
+  const hit = [];
+  for (const [id, v] of Object.entries(SPEEDS)) {
+    const g = SEGS[id]; if (!g || v < 1) continue;
+    const m = g[g.length >> 1]; if (m[0] < s - .001 || m[0] > n + .001 || m[1] < w - .001 || m[1] > e + .001) continue;
+    const a = along(g[0]), b = a == null ? null : along(g[g.length - 1]), c = b == null ? null : along(m); if (c == null || b <= a || c < a - 5 || c > b + 5) continue; // our direction, and on the route all the way
+    let len = 0; for (let i = 1; i < g.length; i++) len += dist(g[i - 1], g[i]);
+    if (len > 5 && Math.abs(b - a - len) < Math.max(15, len * .2)) hit.push({a, b, v});
+  }
+  hit.sort((x, y) => x.a - y.a || y.b - x.b);
+  const out = []; let end = 0;
+  for (const h of hit) { const a = Math.max(h.a, end); if (h.b - a < 5) continue; end = h.b; out.push({a, b:h.b, extra:Math.max(0, (h.b - a) / (h.v / 3.6) - (clear(h.b) - clear(a)))}); }
+  return {list:out, cover:out.reduce((t, x) => t + x.b - x.a, 0) / Math.max(1, total), total, k};
+}
+const delayAfter = (tr, pos) => !tr ? 0 : tr.list.reduce((t, x) => t + (pos <= x.a ? x.extra : pos >= x.b ? 0 : x.extra * (x.b - pos) / (x.b - x.a)), 0);
+const leavingNow = () => state.timeMode !== 'arrive' && (!state.depart || Math.abs(state.depart - Date.now()) < 15 * 60000);
+function applyTraffic(a) { // a: a route with rt and pts. Sets t (with traffic), delay and the times at each stop
+  if (!a?.rt) return a;
+  const tr = state.mode !== 'foot' && leavingNow() ? trafficPieces(a.rt, a.pts) : null;
+  a.delay = delayAfter(tr, 0); a.cover = tr?.cover || 0; a.t = a.rt.duration + a.delay;
+  let d = 0; a.legs = a.rt.legs.map(l => { const from = d; d += l.distance * (tr?.k || 1); return l.duration + (tr ? delayAfter(tr, from) - delayAfter(tr, d) : 0); });
+  return a;
+}
+const TT = {
+  'zh-HK':{add:m => `已計塞車 +${m}`, none:'已計即時路況，暫時暢通', part:p => `約 ${p}% 路程有即時車速`, no:'未計塞車', faster:'已揀而家最快嘅路線', say:m => `已經計埋塞車，大約多${m}。`},
+  'zh-CN':{add:m => `已计堵车 +${m}`, none:'已计实时路况，目前畅通', part:p => `约 ${p}% 路程有实时车速`, no:'未计堵车', faster:'已选现在最快的路线', say:m => `已经算上堵车，大约多${m}。`},
+  en:{add:m => `Includes traffic: +${m}`, none:'Live traffic checked: clear for now', part:p => `live speeds for about ${p}% of the way`, no:'Traffic not included', faster:'Fastest route right now selected', say:m => `That includes about ${m} of traffic delay.`},
+  es:{add:m => `Incluye tráfico: +${m}`, none:'Tráfico en vivo revisado: fluido', part:p => `velocidad en vivo en un ${p}% del trayecto`, no:'Sin contar el tráfico', faster:'Elegida la ruta más rápida ahora', say:m => `Incluye unos ${m} de retraso por tráfico.`},
+  hi:{add:m => `ट्रैफ़िक सहित: +${m}`, none:'लाइव ट्रैफ़िक देखा गया: अभी साफ़', part:p => `लगभग ${p}% रास्ते की लाइव गति`, no:'ट्रैफ़िक शामिल नहीं', faster:'अभी सबसे तेज़ रास्ता चुना गया', say:m => `इसमें ट्रैफ़िक की लगभग ${m} की देरी शामिल है।`},
+};
+const TR = () => TT[lang] || TT.en;
+function trafficHtml(a) {
+  if (state.mode === 'foot' || a?.t == null || !a.rt) return '';
+  const pct = Math.round((a.cover || 0) * 100);
+  if (pct < 5) return `<div class="src">🚗 ${esc(TR().no)}</div>`;
+  return `<div class="facts"><span class="fact ${a.delay >= 60 ? 'bad' : 'good'}">🚗 ${esc(a.delay >= 60 ? TR().add(T.fmtMin(a.delay)) : TR().none)}</span>${a.auto ? `<span class="fact good">⚡ ${esc(TR().faster)}</span>` : ''}<span class="src">${esc(TR().part(pct))}</span></div>`;
+}
+function refreshTraffic() { // new speeds have arrived
+  if (NAV.on) { if (NAV.route?.rt && !NAV.foot) NAV.route.tr = trafficPieces(NAV.route.rt, NAV.route.pts); return; }
+  if (state.dest && !state.cat && destRoute?.alts) {
+    destRoute.alts.forEach(applyTraffic); const a = destRoute.alts[destRoute.sel];
+    const late = !destRoute.cover && a.cover;
+    Object.assign(destRoute, {t:a.t, delay:a.delay, cover:a.cover, legs:a.legs});
+    if (late) renderDest(); // the route was drawn before the first speeds came in
+  }
+  let late = false; for (const r of state.results || []) if (r.rt) { const c = r.cover; applyTraffic(r); late = late || (!c && r.cover); }
+  if (late && state.cat) renderResults();
 }
 // Temporary road closures / temporary speed limits (Transport Department traffic notices)
 let NOTICES = null;
@@ -1625,10 +1685,10 @@ async function select(i, {fit = true} = {}) {
   routeLayer.clearLayers();
   let pts;
   try {
-    const j = await osrm(state.mode, `route/v1/driving/${o[1]},${o[0]};${dst[1]},${dst[0]}?overview=full&geometries=geojson`);
+    const j = await osrm(state.mode, `route/v1/driving/${o[1]},${o[0]};${dst[1]},${dst[0]}?overview=full&geometries=geojson&steps=true`);
     if (id !== routeId) return;
     const rt = j.routes[0];
-    r.t = rt.duration; r.rd = rt.distance;
+    r.rt = rt; r.pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]); applyTraffic(r); r.rd = rt.distance;
     pts = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
     r.tolls = state.mode === 'car' ? routeTolls(pts, rt.duration) : [];
     r.lights = state.mode === 'car' ? await countLights(pts) : null;
@@ -1789,6 +1849,7 @@ function renderResults() {
       </div>
       ${warnHtml(r.warn)}
       ${state.mode === 'foot' ? '' : tollHtml(r.tolls)}
+      ${trafficHtml(r)}
       ${r.wt != null ? `<div class="facts"><span class="fact good">🚶 ${esc(T.walkTo(T.fmtMin(r.wt)))}</span>${r.t != null ? `<span class="fact">⏱ ${esc(T.doorTotal(T.fmtMin(r.t + r.wt)))}</span>` : ''}</div>` : ''}
       <div class="facts">${r.ar != null ? `<span class="fact good">🛣️ ${esc(T.alongTag)} · ${esc(T.offRoute(T.fmtDist(r.ar)))}</span>` : ''}${r.dd != null ? `<span class="fact good">📍 ${esc(T.fromDest(T.fmtDist(r.dd)))}</span>` : ''}${facts(p)}</div>
       ${cat === 'fuel' && OIL ? fuelControls() : ''}
@@ -1976,13 +2037,13 @@ function drawRoutes() { // chosen route in blue; the others in grey, tap to choo
 }
 async function chooseRoute(i) {
   const R = destRoute, a = R.alts?.[i]; if (!a) return;
-  state.routeIdx = i;
+  state.routeIdx = i; state.routePicked = true;
   if (state.timeMode === 'arrive' && state.arriveBy) { state.depart = new Date(state.arriveBy.getTime() - a.t * 1000); a.tolls = routeTolls(a.pts, a.t); }
-  destRoute = {...R, ...a, sel:i, warn:FOOT() ? null : await routeWarnings(a.pts, state.dest, a.t)};
+  destRoute = {...R, auto:false, ...a, sel:i, warn:FOOT() ? null : await routeWarnings(a.pts, state.dest, a.t)};
   drawRoutes(); renderDest();
 }
 async function setDest(d, {speak:say = false, keepStops = false} = {}) {
-  if (d !== state.dest) { state.routeIdx = 0; addRecent(d); }
+  if (d !== state.dest) { state.routeIdx = 0; state.routePicked = false; addRecent(d); }
   if (d !== state.dest && !keepStops) state.stops = [];
   state.dest = d; state.cat = null; state.near = null; state.along = null; state.results = []; state.mode = FOOT() ? 'foot' : 'car';
   document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
@@ -1999,12 +2060,17 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
   try {
     const foot = state.mode === 'foot';
     const j = await osrm(foot ? 'foot' : 'car', `route/v1/driving/${chain.map(([la, lo]) => `${lo},${la}`).join(';')}?overview=full&geometries=geojson&steps=true${state.stops.length ? '' : '&alternatives=3'}`);
-    const sel = Math.min(state.routeIdx || 0, j.routes.length - 1);
+    let sel = Math.min(state.routeIdx || 0, j.routes.length - 1);
     if (state.timeMode === 'arrive' && state.arriveBy) state.depart = new Date(state.arriveBy.getTime() - j.routes[sel].duration * 1000);
     const alts = [];
     for (const rt of j.routes.slice(0, 3)) {
       const p2 = rt.geometry.coordinates.map(([lo, la]) => [la, lo]);
-      alts.push({rt, t:rt.duration, rd:rt.distance, pts:p2, legs:rt.legs.map(l => l.duration), roads:[...new Set(rt.legs.flatMap(l => l.steps.flatMap(st => [st.name, st.ref])).concat(foot ? [] : routeTolls(p2, rt.duration).flatMap(x => [x.t.n, x.t.ne])).filter(Boolean))], tolls:foot ? [] : routeTolls(p2, rt.duration), lights:foot ? null : await countLights(p2)});
+      alts.push({rt, rd:rt.distance, pts:p2, roads:[...new Set(rt.legs.flatMap(l => l.steps.flatMap(st => [st.name, st.ref])).concat(foot ? [] : routeTolls(p2, rt.duration).flatMap(x => [x.t.n, x.t.ne])).filter(Boolean))], tolls:foot ? [] : routeTolls(p2, rt.duration), lights:foot ? null : await countLights(p2)});
+    }
+    alts.forEach(applyTraffic);
+    if (!state.routePicked && alts.length > 1 && alts[0].cover > .05) { // take the quickest way right now, if it saves two minutes or more
+      const q = alts.reduce((b, a, i) => a.t < alts[b].t ? i : b, 0);
+      if (alts[0].t - alts[q].t >= 120) { sel = q; alts[q].auto = true; } else sel = 0;
     }
     pts = alts[sel].pts;
     destRoute = {...alts[sel], alts, sel, warn:foot ? null : await routeWarnings(pts, d, alts[sel].t)};
@@ -2029,7 +2095,7 @@ function speakDest() {
   const cgS = !FOOT() && !state.depart && routeCongestion(destRoute?.pts);
   const incTxt = FOOT() ? '' : incOnRoute(destRoute?.roads).map(i => T.sayInc(lang.startsWith('zh') ? i.zh : i.en)).join(' ') + (cgS?.count ? ' ' + T.sayCong(cgS.count) : '');
   const viaTxt = (incTxt ? incTxt + ' ' : '') + (state.stops.length ? T.sayVia(state.stops.map(st => nameOf(st)).join(T.en ? ', ' : '、')) + ' ' : '');
-  speak(viaTxt + T.sayDest(nameOf(d), destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (routeInfo(destRoute)?.main.length ? N().via(routeInfo(destRoute).main) + (T.en ? '. ' : '。') : '') + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (FOOT() ? '' : tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
+  speak(viaTxt + T.sayDest(nameOf(d), destRoute?.t != null ? (T.sayMin || T.fmtMin)(destRoute.t) : '', (T.sayDist || T.fmtDist)(dd)) + ' ' + (destRoute?.delay >= 60 ? TR().say((T.sayMin || T.fmtMin)(destRoute.delay)) : '') + (routeInfo(destRoute)?.main.length ? N().via(routeInfo(destRoute).main) + (T.en ? '. ' : '。') : '') + (destRoute?.lights ? T.sayLights(destRoute.lights) : '') + ' ' + sayWarnings(destRoute?.warn) + ' ' + sayTolls(destRoute?.tolls) + ' ' + (FOOT() ? '' : tripCost().elec != null ? T.sayElec(tripCost().elec) + ' ' + T.sayTotal(money(tripCost().total)) : tripCost().fuel != null ? T.sayFuel(tripCost().fuel) + ' ' + T.sayTotal(money(tripCost().total)) : '') + ' ' + best);
 }
 function renderDest() {
   const d = state.dest; if (!d || state.cat) return;
@@ -2053,6 +2119,7 @@ function renderDest() {
         <div class="stat"><b>${esc(T.fmtDist(r.rd ?? dist(state.origin, [d.y, d.x])))}</b><span>${r.rd != null ? T.road : T.straight}</span></div>
         ${r.lights != null ? `<div class="stat"><b>🚦 ${r.lights}</b><span>${esc(T.lights)}</span></div>` : ''}
       </div>
+      ${trafficHtml(r)}
       ${routeHtml(r)}
       ${(r.alts?.length || 0) > 1 ? (() => {
         const toll = a => (a.tolls || []).reduce((s, x) => s + x.price, 0);
@@ -2310,7 +2377,8 @@ async function buildNav(from, dest, vias = []) {
     let bi = -1, bd = 30; for (let i = 0; i < pts.length - 1; i++) { const d = segDist([c.y, c.x], pts[i], pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
     return bi < 0 ? null : {c, at:cum[bi], said:false};
   }).filter(Boolean);
-  const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, mode, idx:0, off:0};
+  const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, rt, mode, idx:0, off:0};
+  R.tr = mode === 'car' ? trafficPieces(rt, pts) : null;
   if (mode === 'car') R.lights = await routeLights(pts).catch(() => null);
   addLaneCounts(R); // fills in while driving starts
   return R;
@@ -2441,7 +2509,7 @@ async function navFix(c) {
   $('#navSpeed b').textContent = kmh != null ? Math.round(kmh) : '–';
   if (over && now - NAV.lastWarn > 20000) { NAV.lastWarn = now; beep(); speak(T.overSpeed(lim), true); navAlert('⚠️ ' + T.overSpeed(lim)); }
   // remaining
-  const left = R.dur * remain / Math.max(1, R.total);
+  const left = R.dur * remain / Math.max(1, R.total) + delayAfter(R.tr, pos);
   const eta = new Date(now + left * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'});
   $('#navRemain').textContent = T.navRemain(T.fmtMin(left), T.fmtDist(remain), eta);
   const pk = NAV.dest.park;
@@ -2582,7 +2650,7 @@ document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
 });
 
 // ===================== Yellow lines & on-street parking (Transport Department) =====================
-const TILE = 0.01, ROAD_MIN_ZOOM = 16, METER_MIN_ZOOM = 16;
+const TILE = 0.01, ROAD_MIN_ZOOM = 17, METER_MIN_ZOOM = 17;
 const nsrLayer = L.layerGroup().addTo(map), meterLayer = L.layerGroup().addTo(map);
 const tileCache = {}, drawn = new Set();
 let showNsr = true, showMeter = true, parkDesc = null, drawGen = 0;
