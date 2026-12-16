@@ -382,7 +382,7 @@ const I18N = {
     evPark:'泊車收費', evParkNone:'泊車收費：未有資料', evParkNote:'充電費以外，泊車費可能另計，以現場為準', payLbl:'付款：',
     payNames:{octopus:'八達通', visa:'Visa', master:'Mastercard', cash:'現金', alipay:'支付寶'}, evPayNone:'充電付款方式：政府未有公開資料，請睇營運商 App 或現場',
     govTag:'🏛️ 政府停車場', govOnly:'🏛️ 只睇政府停車場', govNone:'附近冇政府停車場資料。', meterHint:'路邊政府咪錶位：放大地圖就會見到藍點',
-    veh:{petrol:'私家車（汽油）', diesel:'私家車（柴油）', ev:'電動車', taxi:'的士', goods:'貨車（輕型）', moto:'電單車', walk:'行人／遊客（行路）'},
+    veh:{petrol:'私家車（汽油）', diesel:'私家車（柴油）', ev:'私家車（電動）', taxi:'的士', goods:'貨車（輕型）', moto:'電單車', walk:'行人／遊客（行路）'},
     vehAsk:'你揸咩車？定係行路？', vehWhy:'用嚟計隧道費、油費同上落客規則，之後可以喺 🗺️ 改。', vehLbl:'車種', taxiOk:'的士豁免，可以上落客',
     elecEst:(y, e, pr) => `電費約 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'電動車耗電：每百公里幾多度', sayElec:y => `電費大約${y}蚊。`,
     evFree:n => `而家 ${n} 支空`, evFull:'而家冇空', evNoLive:'冇即時空位資料', evOp:'營運：', perKwh:p => `$${p}/度`, perHrC:p => `$${p}/小時`,
@@ -471,7 +471,7 @@ const I18N = {
     evPark:'停车收费', evParkNone:'停车收费：暂无资料', evParkNote:'充电费以外，停车费可能另计，以现场为准', payLbl:'付款：',
     payNames:{octopus:'八达通', visa:'Visa', master:'Mastercard', cash:'现金', alipay:'支付宝'}, evPayNone:'充电付款方式：政府未公开资料，请看营运商 App 或现场',
     govTag:'🏛️ 政府停车场', govOnly:'🏛️ 只看政府停车场', govNone:'附近没有政府停车场资料。', meterHint:'路边政府咪表位：放大地图就会看到蓝点',
-    veh:{petrol:'私家车（汽油）', diesel:'私家车（柴油）', ev:'电动车', taxi:'出租车', goods:'货车（轻型）', moto:'摩托车', walk:'行人／游客（步行）'},
+    veh:{petrol:'私家车（汽油）', diesel:'私家车（柴油）', ev:'私家车（电动）', taxi:'出租车', goods:'货车（轻型）', moto:'摩托车', walk:'行人／游客（步行）'},
     vehAsk:'你开什么车？还是步行？', vehWhy:'用来计算隧道费、油费和上下客规则，之后可以在 🗺️ 修改。', vehLbl:'车种', taxiOk:'出租车豁免，可以上下客',
     elecEst:(y, e, pr) => `电费约 $${y}（每百公里 ${e} 度 · $${pr}/度）`, evEff:'电动车耗电：每百公里多少度', sayElec:y => `电费大约${y}港元。`,
     evFree:n => `现在 ${n} 支空闲`, evFull:'现在没有空闲', evNoLive:'没有实时空位资料', evOp:'营运：', perKwh:p => `$${p}/度`, perHrC:p => `$${p}/小时`,
@@ -560,7 +560,7 @@ const I18N = {
     evPark:'Parking charge', evParkNone:'Parking charge: no data', evParkNote:'Parking may be charged on top of charging, check on site', payLbl:'Pay by: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Cash', alipay:'Alipay'}, evPayNone:'How to pay for charging: not in government data, check the operator app or on site',
     govTag:'🏛️ Government car park', govOnly:'🏛️ Government car parks only', govNone:'No government car parks nearby in the data.', meterHint:'Government street meters: zoom in to see the blue dots',
-    veh:{petrol:'Private car (petrol)', diesel:'Private car (diesel)', ev:'Electric car', taxi:'Taxi', goods:'Light goods vehicle', moto:'Motorcycle', walk:'On foot / visitor'},
+    veh:{petrol:'Private car (petrol)', diesel:'Private car (diesel)', ev:'Private car (electric)', taxi:'Taxi', goods:'Light goods vehicle', moto:'Motorcycle', walk:'On foot / visitor'},
     vehAsk:'What do you drive? Or on foot?', vehWhy:'Used for tolls, fuel costs and stopping rules. Change it any time in 🗺️.', vehLbl:'Vehicle', taxiOk:'Taxis exempt: you may pick up / drop off',
     elecEst:(y, e, pr) => `Electricity about $${y} (${e} kWh per 100 km · $${pr}/kWh)`, evEff:'EV use: kWh per 100 km', sayElec:y => `Electricity about ${y} dollars.`,
     evFree:n => `${n} free now`, evFull:'None free now', evNoLive:'No live availability', evOp:'Operator: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/hour`,
@@ -650,7 +650,7 @@ const I18N = {
     evPark:'Tarifa de parking', evParkNone:'Tarifa de parking: sin datos', evParkNote:'El parking puede cobrarse aparte de la carga; consúltalo allí', payLbl:'Pago: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'Efectivo', alipay:'Alipay'}, evPayNone:'Pago de la carga: no figura en datos oficiales; consulta la app del operador o allí',
     govTag:'🏛️ Aparcamiento del Gobierno', govOnly:'🏛️ Solo del Gobierno', govNone:'No hay aparcamientos del Gobierno cerca en los datos.', meterHint:'Parquímetros del Gobierno: acerca el mapa para ver los puntos azules',
-    veh:{petrol:'Coche (gasolina)', diesel:'Coche (diésel)', ev:'Coche eléctrico', taxi:'Taxi', goods:'Furgoneta de carga', moto:'Moto', walk:'A pie / turista'},
+    veh:{petrol:'Coche (gasolina)', diesel:'Coche (diésel)', ev:'Coche (eléctrico)', taxi:'Taxi', goods:'Furgoneta de carga', moto:'Moto', walk:'A pie / turista'},
     vehAsk:'¿Qué conduces? ¿O vas a pie?', vehWhy:'Se usa para peajes, combustible y normas de parada. Puedes cambiarlo en 🗺️.', vehLbl:'Vehículo', taxiOk:'Taxis exentos: puedes subir y bajar pasajeros',
     elecEst:(y, e, pr) => `Electricidad unos $${y} (${e} kWh/100 km · $${pr}/kWh)`, evEff:'Consumo VE: kWh por 100 km', sayElec:y => `Electricidad unos ${y} dólares.`,
     evFree:n => `${n} libres ahora`, evFull:'Ninguno libre ahora', evNoLive:'Sin datos en directo', evOp:'Operador: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/hora`,
@@ -740,7 +740,7 @@ const I18N = {
     evPark:'पार्किंग शुल्क', evParkNone:'पार्किंग शुल्क: जानकारी नहीं', evParkNote:'चार्जिंग के अलावा पार्किंग शुल्क अलग लग सकता है, मौके पर देखें', payLbl:'भुगतान: ',
     payNames:{octopus:'Octopus', visa:'Visa', master:'Mastercard', cash:'नकद', alipay:'Alipay'}, evPayNone:'चार्जिंग भुगतान: सरकारी डेटा में नहीं, ऑपरेटर ऐप या मौके पर देखें',
     govTag:'🏛️ सरकारी पार्किंग', govOnly:'🏛️ सिर्फ़ सरकारी पार्किंग', govNone:'आसपास कोई सरकारी पार्किंग दर्ज नहीं।', meterHint:'सरकारी मीटर पार्किंग: नीले बिंदु देखने के लिए ज़ूम करें',
-    veh:{petrol:'निजी कार (पेट्रोल)', diesel:'निजी कार (डीज़ल)', ev:'इलेक्ट्रिक कार', taxi:'टैक्सी', goods:'हल्का माल वाहन', moto:'मोटरसाइकिल', walk:'पैदल / पर्यटक'},
+    veh:{petrol:'निजी कार (पेट्रोल)', diesel:'निजी कार (डीज़ल)', ev:'निजी कार (इलेक्ट्रिक)', taxi:'टैक्सी', goods:'हल्का माल वाहन', moto:'मोटरसाइकिल', walk:'पैदल / पर्यटक'},
     vehAsk:'आप कौन सी गाड़ी चलाते हैं? या पैदल?', vehWhy:'टोल, ईंधन ख़र्च और रुकने के नियमों के लिए। 🗺️ में कभी भी बदलें।', vehLbl:'वाहन', taxiOk:'टैक्सी को छूट: सवारी चढ़ा/उतार सकते हैं',
     elecEst:(y, e, pr) => `बिजली लगभग $${y} (${e} kWh/100 किमी · $${pr}/kWh)`, evEff:'EV खपत: kWh प्रति 100 किमी', sayElec:y => `बिजली लगभग ${y} डॉलर।`,
     evFree:n => `अभी ${n} खाली`, evFull:'अभी कोई खाली नहीं', evNoLive:'लाइव जानकारी नहीं', evOp:'ऑपरेटर: ', perKwh:p => `$${p}/kWh`, perHrC:p => `$${p}/घंटा`,
@@ -965,7 +965,7 @@ $('#lang').onchange = e => {
 };
 
 // ===================== Location =====================
-const VEH_ICON = {petrol:'🚗', diesel:'🚙', ev:'🔋', taxi:'🚕', goods:'🚚', moto:'🏍️', walk:'🚶'};
+const VEH_ICON = {petrol:'🚗', diesel:'🚙', ev:'⚡🚗', taxi:'🚕', goods:'🚚', moto:'🏍️', walk:'🚶'};
 const FOOT = () => state.vehicle === 'walk'; // visitors on foot: walking routes, toilets first, no driving extras
 const TOLL_CLASS = {petrol:'PC', diesel:'PC', ev:'PC', taxi:'TA', goods:'LGV', moto:'MC'};
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
@@ -1352,11 +1352,11 @@ function applyTraffic(a) { // a: a route with rt and pts. Sets t (with traffic),
   return a;
 }
 const TT = {
-  'zh-HK':{add:m => `已計塞車 +${m}`, none:'已計即時路況，暫時暢通', part:p => `約 ${p}% 路程有即時車速`, no:'未計塞車', faster:'已揀而家最快嘅路線', say:m => `已經計埋塞車，大約多${m}。`},
-  'zh-CN':{add:m => `已计堵车 +${m}`, none:'已计实时路况，目前畅通', part:p => `约 ${p}% 路程有实时车速`, no:'未计堵车', faster:'已选现在最快的路线', say:m => `已经算上堵车，大约多${m}。`},
-  en:{add:m => `Includes traffic: +${m}`, none:'Live traffic checked: clear for now', part:p => `live speeds for about ${p}% of the way`, no:'Traffic not included', faster:'Fastest route right now selected', say:m => `That includes about ${m} of traffic delay.`},
-  es:{add:m => `Incluye tráfico: +${m}`, none:'Tráfico en vivo revisado: fluido', part:p => `velocidad en vivo en un ${p}% del trayecto`, no:'Sin contar el tráfico', faster:'Elegida la ruta más rápida ahora', say:m => `Incluye unos ${m} de retraso por tráfico.`},
-  hi:{add:m => `ट्रैफ़िक सहित: +${m}`, none:'लाइव ट्रैफ़िक देखा गया: अभी साफ़', part:p => `लगभग ${p}% रास्ते की लाइव गति`, no:'ट्रैफ़िक शामिल नहीं', faster:'अभी सबसे तेज़ रास्ता चुना गया', say:m => `इसमें ट्रैफ़िक की लगभग ${m} की देरी शामिल है।`},
+  'zh-HK':{add:m => `已計塞車 +${m}`, none:'已計即時路況，暫時暢通', part:p => `約 ${p}% 路程有即時車速`, no:'未計塞車', others:'下面其他選項嘅時間未計塞車，㩒入去先會計', faster:'已揀而家最快嘅路線', say:m => `已經計埋塞車，大約多${m}。`},
+  'zh-CN':{add:m => `已计堵车 +${m}`, none:'已计实时路况，目前畅通', part:p => `约 ${p}% 路程有实时车速`, no:'未计堵车', others:'下面其他选项的时间未计堵车，点进去才会计算', faster:'已选现在最快的路线', say:m => `已经算上堵车，大约多${m}。`},
+  en:{add:m => `Includes traffic: +${m}`, none:'Live traffic checked: clear for now', part:p => `live speeds for about ${p}% of the way`, no:'Traffic not included', others:'Times below do not include traffic. Tap one to add it', faster:'Fastest route right now selected', say:m => `That includes about ${m} of traffic delay.`},
+  es:{add:m => `Incluye tráfico: +${m}`, none:'Tráfico en vivo revisado: fluido', part:p => `velocidad en vivo en un ${p}% del trayecto`, no:'Sin contar el tráfico', others:'Los tiempos de abajo no incluyen tráfico. Toca uno para añadirlo', faster:'Elegida la ruta más rápida ahora', say:m => `Incluye unos ${m} de retraso por tráfico.`},
+  hi:{add:m => `ट्रैफ़िक सहित: +${m}`, none:'लाइव ट्रैफ़िक देखा गया: अभी साफ़', part:p => `लगभग ${p}% रास्ते की लाइव गति`, no:'ट्रैफ़िक शामिल नहीं', others:'नीचे के समय में ट्रैफ़िक शामिल नहीं है। जोड़ने के लिए किसी एक पर टैप करें', faster:'अभी सबसे तेज़ रास्ता चुना गया', say:m => `इसमें ट्रैफ़िक की लगभग ${m} की देरी शामिल है।`},
 };
 const TR = () => TT[lang] || TT.en;
 function trafficHtml(a) {
@@ -1864,6 +1864,7 @@ function renderResults() {
       <div class="src">${esc(T.from[state.originSrc])} · ${T.srcLbl}: ${esc(srcName(p.s))}${p.td && p.s !== '運輸署' ? ' + ' + srcName('運輸署') : ''} · ${esc(T.navNote)}</div>
       ${cat === 'park' || cat === 'offer' ? reportHtml() : ''}
     </article>
+    ${state.results.length > 1 && state.mode !== 'foot' && state.results.some((x, i) => i !== state.sel && x.t != null && !x.rt) ? `<div class="src" id="othersNote">${esc(TR().others)}</div>` : ''}
     ${state.results.length > 1 ? '<ul id="others">' + state.results.map((x, i) => i === state.sel ? '' : `
       <li><button data-i="${i}"><span class="badge small" style="background:${col}">${i+1}</span>
         <span style="min-width:0;flex:1"><div class="nm">${esc(nameOf(x.p))}${/^(廁所|洗手間|公廁|飲水機)$/.test(x.p.n) && addrOf(x.p) ? ' · ' + esc(addrOf(x.p)) : ''}</div>
