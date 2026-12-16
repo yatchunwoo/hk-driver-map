@@ -1,5 +1,5 @@
 /* 3D navigation view: a tilted vector map that turns with the car.
-   Loaded by index.html only when navigation starts. If the phone has no WebGL, or the map
+   The map library itself loads only when needed; the map style here is shared with view3d.js. If the phone has no WebGL, or the map
    service cannot be reached, start() rejects and the page keeps using its flat map.
 
    N3.start(opts)  opts: {pts, cum, night, lang, foot, pins:[{y,x,html}], slow:[{pts,color}]}
@@ -22,9 +22,36 @@ const N3 = (() => {
   const DAY = {bg:'#eef1ec', green:'#cfe6c4', water:'#a9d3ea', block:'#e4e7e4', bld:'#dcdad3', bldTop:'#f3f1ec', case:'#bcc5c9', minor:'#ffffff', main:'#ffffff', big:'#ffe3a1', mway:'#ffc46b', tunnel:'#d9dfe2', path:'#d7d2c6', text:'#33434b', halo:'#ffffff', sky:'#cfe6f5', route:'#1769ff', edge:'#0a3fb0'};
   const NIGHT = {bg:'#16212a', green:'#1c352e', water:'#10304a', block:'#1b2832', bld:'#27353f', bldTop:'#31424d', case:'#0f181f', minor:'#33444f', main:'#3d505c', big:'#57606a', mway:'#6d6550', tunnel:'#26333c', path:'#2b3943', text:'#d5e0e6', halo:'#16212a', sky:'#0e1a24', route:'#3d8bff', edge:'#bcd6ff'};
   const W = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, a, 15, b, 19, c];
-  function style(P, lang) {
+  // Places on the map: one coloured badge per kind. Class names come from the OpenMapTiles data.
+  const KIND = {rail:['🚇', '#c0392b', ['railway', 'rail']], ferry:['⛴️', '#1f6fb2', ['ferry_terminal', 'harbor']], food:['🍴', '#e8792b', ['restaurant', 'fast_food', 'ice_cream', 'bakery']], cafe:['☕', '#a5673f', ['cafe', 'bar', 'beer']],
+    shop:['🛍️', '#d9558b', ['shop', 'clothing_store', 'grocery', 'alcohol_shop', 'music']], med:['➕', '#d64545', ['hospital', 'pharmacy', 'doctors', 'dentist']], edu:['🎓', '#7a6bd1', ['school', 'college', 'library']], bed:['🛏️', '#4b6cb7', ['lodging']],
+    see:['🏛️', '#8e5bb5', ['attraction', 'museum', 'art_gallery', 'monument', 'castle', 'theatre', 'cinema', 'stadium', 'town_hall']], park:['🌳', '#3f9b57', ['park', 'garden', 'playground', 'zoo', 'picnic_site']], pray:['🙏', '#8a7a5c', ['place_of_worship']], bank:['🏦', '#4d7c8a', ['bank']], cop:['👮', '#34568b', ['police', 'fire_station']]};
+  const kindOf = keys => ['match', ['get', 'class'], ...keys.flatMap(k => [KIND[k][2], 'k-' + k]), 'k-shop'];
+  function badge([sym, color]) {
+    const c = document.createElement('canvas'); c.width = c.height = 52; const g = c.getContext('2d');
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(26, 25, 22, 0, 7); g.fill();
+    g.shadowColor = 'transparent'; g.fillStyle = color; g.beginPath(); g.arc(26, 25, 19, 0, 7); g.fill();
+    g.font = '22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(sym, 26, 27);
+    return g.getImageData(0, 0, 52, 52);
+  }
+  function icons(m, night) { // images are drawn here when the map first asks for them
+    m._night = night; if (m._icons) return; m._icons = true;
+    m.on('styleimagemissing', e => {
+      if (m.hasImage(e.id)) return;
+      if (e.id === 'chev') m.addImage('chev', chevron(m._night ? '#dfe9ef' : '#5d7079'));
+      else if (e.id.startsWith('k-')) m.addImage(e.id, badge(KIND[e.id.slice(2)]), {pixelRatio:2});
+    });
+  }
+  // mode: 'nav' (driving), 'flat' (everyday map from above), 'tilt' (3D looking around)
+  function style(P, lang, mode = 'nav') {
+    const H = ['coalesce', ['get', 'render_height'], 10];
+    const height = mode === 'nav' ? ['min', 42, ['*', .42, H]] : mode === 'flat' ? ['min', 22, ['*', .25, H]] : ['*', .85, H];
     const zh = lang.startsWith('zh');
     const name = zh ? ['coalesce', ['get', 'name:zh-Hant'], ['get', 'name:zh'], ['get', 'name']] : ['coalesce', ['get', 'name:en'], ['get', 'name']];
+    const poi = (id, keys, minzoom, rank) => ({id, type:'symbol', source:'v', 'source-layer':'poi', minzoom, filter:['all', ['<=', ['get', 'rank'], rank], ['in', ['get', 'class'], ['literal', keys.flatMap(k => KIND[k][2])]]],
+      layout:{'icon-image':kindOf(keys), 'icon-size':['interpolate', ['linear'], ['zoom'], 14, .7, 18, 1], 'text-field':name, 'text-font':['Noto Sans Regular'], 'text-size':12, 'text-anchor':'top', 'text-offset':[0, 1.1], 'text-optional':true, 'text-max-width':8, 'icon-padding':mode === 'nav' ? 14 : 5, 'symbol-sort-key':['get', 'rank']},
+      paint:{'text-color':P === NIGHT ? '#cfdbe1' : ['match', ['get', 'class'], ...keys.flatMap(k => [KIND[k][2], KIND[k][1]]), P.text], 'text-halo-color':P.halo, 'text-halo-width':1.5}});
+    const pois = mode === 'nav' ? [poi('poi', ['med', 'see', 'park', 'rail'], 16, 8)] : [poi('poi3', ['food', 'cafe', 'shop', 'bank', 'pray', 'bed'], 16, 40), poi('poi2', ['med', 'edu', 'see', 'park', 'cop', 'ferry'], 14.5, 25), poi('poi1', ['rail'], 13, 99)];
     const road = (id, cls, color, w, extra) => {
       const f = ['all', ['in', ['get', 'class'], ['literal', cls]], ['!=', ['get', 'brunnel'], 'tunnel'], ...(extra || [])];
       const base = {source:'v', 'source-layer':'transportation', type:'line', filter:f, layout:{'line-cap':'round', 'line-join':'round'}};
@@ -43,19 +70,21 @@ const N3 = (() => {
         {id:'park', type:'fill', source:'v', 'source-layer':'park', paint:{'fill-color':P.green, 'fill-opacity':.6}},
         {id:'water', type:'fill', source:'v', 'source-layer':'water', filter:['!=', ['get', 'brunnel'], 'tunnel'], paint:{'fill-color':P.water}},
         {id:'tunnel', type:'line', source:'v', 'source-layer':'transportation', filter:['all', ['==', ['get', 'brunnel'], 'tunnel'], ['!', ['in', ['get', 'class'], ['literal', ['rail', 'transit', 'path']]]]], paint:{'line-color':P.tunnel, 'line-width':W(1, 7, 50), 'line-dasharray':[2, .6]}},
+        ...(mode === 'nav' ? [] : [{id:'rail', type:'line', source:'v', 'source-layer':'transportation', minzoom:12, filter:['all', ['in', ['get', 'class'], ['literal', ['rail', 'transit']]], ['!=', ['get', 'brunnel'], 'tunnel']], paint:{'line-color':P === NIGHT ? '#5b7280' : '#98a9b3', 'line-width':W(.8, 2, 7), 'line-dasharray':[3, 1]}}]),
         {id:'path', type:'line', source:'v', 'source-layer':'transportation', minzoom:15, filter:['==', ['get', 'class'], 'path'], paint:{'line-color':P.path, 'line-width':W(.3, 1.5, 8), 'line-dasharray':[2, 1]}},
         ...sets.map(s => s[0]), ...sets.map(s => s[1]),
-        {id:'oneway', type:'symbol', source:'v', 'source-layer':'transportation', minzoom:16, filter:['all', ['==', ['get', 'oneway'], 1], ['in', ['get', 'class'], ['literal', ['minor', 'secondary', 'tertiary', 'primary', 'trunk']]]], layout:{'symbol-placement':'line', 'symbol-spacing':160, 'icon-image':'chev', 'icon-size':.5, 'icon-rotation-alignment':'map'}, paint:{'icon-opacity':.45}},
-        // towers are drawn lower than they are, or they would hide the road behind them
-        {id:'bld', type:'fill-extrusion', source:'v', 'source-layer':'building', minzoom:14.5, filter:['!=', ['get', 'hide_3d'], true], paint:{
-          'fill-extrusion-color':['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 5, P.bld, 80, P.bldTop],
-          'fill-extrusion-height':['min', 42, ['*', .42, ['coalesce', ['get', 'render_height'], 12]]], 'fill-extrusion-base':0, 'fill-extrusion-opacity':.72, 'fill-extrusion-vertical-gradient':true}},
+        {id:'oneway', type:'symbol', source:'v', 'source-layer':'transportation', minzoom:16, filter:['all', ['==', ['get', 'oneway'], 1], ['in', ['get', 'class'], ['literal', ['minor', 'secondary', 'tertiary', 'primary', 'trunk']]]], layout:{'symbol-placement':'line', 'symbol-spacing':160, 'icon-image':'chev', 'icon-size':mode === 'nav' ? .5 : .26, 'icon-rotation-alignment':'map'}, paint:{'icon-opacity':.45}},
+        // towers are drawn lower than they are while driving and from above, or they would hide the roads
+        {id:'bld', type:'fill-extrusion', source:'v', 'source-layer':'building', minzoom:mode === 'nav' ? 14.5 : 14, filter:['!=', ['get', 'hide_3d'], true], paint:{
+          'fill-extrusion-color':mode === 'nav' || P === NIGHT ? ['interpolate', ['linear'], H, 5, P.bld, 80, P.bldTop] : ['interpolate', ['linear'], H, 5, '#e3ddcf', 30, '#ece4d6', 90, '#dfe5ea', 200, '#cfdbe6'],
+          'fill-extrusion-height':height, 'fill-extrusion-base':0, 'fill-extrusion-opacity':mode === 'nav' ? .72 : .88, 'fill-extrusion-vertical-gradient':true}},
         {id:'names', type:'symbol', source:'v', 'source-layer':'transportation_name', minzoom:13, filter:['!', ['in', ['get', 'class'], ['literal', ['ferry', 'path', 'track', 'rail', 'transit']]]], layout:{'symbol-placement':'line', 'text-field':name, 'text-font':['Noto Sans Bold'], 'text-size':['interpolate', ['linear'], ['zoom'], 13, 11, 18, 17], 'symbol-spacing':260, 'text-max-angle':35}, paint:{'text-color':P.text, 'text-halo-color':P.halo, 'text-halo-width':1.8}},
-        {id:'poi', type:'symbol', source:'v', 'source-layer':'poi', minzoom:16, filter:['all', ['<=', ['get', 'rank'], 12], ['in', ['get', 'class'], ['literal', ['railway', 'bus', 'shop', 'hospital', 'attraction', 'museum', 'fuel', 'college', 'park', 'town_hall']]]], layout:{'text-field':name, 'text-font':['Noto Sans Regular'], 'text-size':12, 'text-max-width':8, 'text-padding':14}, paint:{'text-color':P.text, 'text-opacity':.75, 'text-halo-color':P.halo, 'text-halo-width':1.4}},
+        ...pois,
         {id:'place', type:'symbol', source:'v', 'source-layer':'place', maxzoom:15, layout:{'text-field':name, 'text-font':['Noto Sans Bold'], 'text-size':14}, paint:{'text-color':P.text, 'text-halo-color':P.halo, 'text-halo-width':2}},
       ],
     };
   }
+  const font = '"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif';
   const pal = () => opts.night ? NIGHT : DAY;
 
   // ---- geometry (points are [lat, lng]; the map wants [lng, lat]) ----
@@ -113,7 +142,7 @@ const N3 = (() => {
   function drawSlow() { map?.getSource('slow')?.setData({type:'FeatureCollection', features:(opts.slow || []).map(s => ({type:'Feature', properties:{c:s.color}, geometry:{type:'LineString', coordinates:flip(s.pts)}}))}); }
   function drawPins() {
     pins.forEach(m => m.remove());
-    pins = (opts.pins || []).map(p => { const d = document.createElement('div'); d.className = 'n3pin'; d.innerHTML = p.html; return new maplibregl.Marker({element:d, anchor:'bottom'}).setLngLat([p.x, p.y]).addTo(map); });
+    pins = (opts.pins || []).map(p => { const d = document.createElement('div'); d.className = 'n3pin' + (p.small ? ' small' : ''); d.innerHTML = p.html; return new maplibregl.Marker({element:d, anchor:'bottom'}).setLngLat([p.x, p.y]).addTo(map); });
   }
 
   // ---- the moving view ----
@@ -153,11 +182,10 @@ const N3 = (() => {
     const box = document.createElement('div'); box.className = 'n3map'; el.append(box);
     const p = at(cur).p;
     map = new maplibregl.Map({container:box, style:style(pal(), o.lang), center:[p[1], p[0]], zoom, pitch, bearing:heading, maxPitch:70, attributionControl:false, fadeDuration:120, pixelRatio:Math.min(devicePixelRatio || 1, 2),
-      localIdeographFontFamily:'"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif'});
+      localIdeographFontFamily:font});
     map.addControl(new maplibregl.AttributionControl({compact:true}), 'bottom-left');
     const me = map;
-    const addChev = () => { if (!map.hasImage('chev')) map.addImage('chev', chevron(opts.night ? '#dfe9ef' : '#5d7079')); };
-    map.on('styleimagemissing', e => { if (e.id === 'chev') addChev(); });
+    icons(map, o.night);
     box.addEventListener('pointerdown', () => { freeUntil = Math.max(freeUntil, performance.now() + 1200); }, {capture:true}); // pause following so the drag can begin
     await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('map did not load')), 15000); me.once('load', () => { clearTimeout(t); ok(); }); });
     if (my !== gen) throw new Error('stopped');
@@ -181,8 +209,8 @@ const N3 = (() => {
     else { const p = free ? free.p : R ? at(cur).p : f.q; const moved = free && (free.q[0] !== f.q[0] || free.q[1] !== f.q[1]); free = {p, q:f.q, h:f.heading ?? (moved ? bearing(free.q, f.q) : free?.h)}; }
   }
   function turn(a) { if (a !== turnAt) { turnAt = a; if (ready) drawTurn(); } }
-  function night(on) { if (!map || !!opts.night === !!on) return; opts.night = on; map.setStyle(style(pal(), opts.lang), {diff:false}); map.once('style.load', () => { for (const i of ['chev', 'flow', 'head']) if (map.hasImage(i)) map.removeImage(i); addRoute(); }); }
+  function night(on) { if (!map || !!opts.night === !!on) return; opts.night = on; map._night = on; map.setStyle(style(pal(), opts.lang), {diff:false}); map.once('style.load', () => { for (const i of ['chev', 'flow', 'head']) if (map.hasImage(i)) map.removeImage(i); addRoute(); }); }
   function setSlow(slow) { opts.slow = slow; if (ready) drawSlow(); }
   function stop() { gen++; cancelAnimationFrame(raf); ready = false; pins = []; if (map) { map.remove(); map = null; } el?.remove(); el = null; }
-  return {start, setRoute, setSlow, turn, fix, night, stop, get on() { return ready; }, get state() { return {cur, target, heading, zoom, pitch, free:!!free}; }, get map() { return map; }};
+  return {load, icons, font, style:(night, lang, mode) => style(night ? NIGHT : DAY, lang, mode), start, setRoute, setSlow, turn, fix, night, stop, get on() { return ready; }, get state() { return {cur, target, heading, zoom, pitch, free:!!free}; }, get map() { return map; }};
 })();

@@ -8,7 +8,8 @@
 <title>香港車主地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="nav3d.js" defer></script>
+<script src="nav3d.js"></script>
+<script src="view3d.js"></script>
 <style>
   /* Layout: full-screen government map, a bottom sheet on phones / side panel on desktop. */
   :root{
@@ -180,6 +181,18 @@
   .row2{display:flex;gap:8px;flex-wrap:wrap}.row2 .seg{flex:1 1 auto}
   .btn.ghost{background:var(--soft);color:var(--ink);font-size:14px;min-height:40px;padding:8px}
   .mk{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;line-height:1;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .mk svg{width:17px;height:17px;fill:currentColor;display:block}
+  .mk.pinned{position:relative;width:30px;height:30px;box-shadow:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .mk.pinned::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #fff;border-bottom:0}
+  .flagSvg,.camSvg,.litSvg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  #v3{position:fixed;inset:0;z-index:1;opacity:0;transition:opacity .35s}#v3.on{opacity:1}
+  #v3 .maplibregl-ctrl-top-left{top:calc(var(--safe-t) + 108px)}
+  #view3{position:fixed;z-index:480;right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--safe-t) + 112px);display:flex;flex-direction:column;gap:8px}
+  #view3 button{width:46px;height:46px;border-radius:50%;background:var(--panel);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #btn3D[aria-pressed="true"]{background:#1769ff;color:#fff}#btn3D.busy{opacity:.55}
+  .navOn #view3,body.farOut:not(.navOn) .litSvg{display:none}
+  .n3pin.small{width:22px}.n3pin.small .litSvg{width:13px;margin:auto}
+  .leaflet-gl-layer{background:#eef1ec}body.night .leaflet-gl-layer{background:#16212a}
   .mk.park{background:#1d4ed8;border-radius:7px}              /* car park: blue square, P */
   .mk.ev{background:#16a34a;border-radius:50%;font-size:15px}  /* charging: green circle, ⚡ */
   .mk.fuel{background:#c2410c;border-radius:50%;font-size:14px}
@@ -208,7 +221,7 @@
 
   .me{width:18px;height:18px;border-radius:50%;background:#1d72f3;border:3px solid #fff;box-shadow:0 0 0 7px rgba(29,114,243,.22)}
   .pinA{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-  .num{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);font-size:13px}
+  .num{width:30px;height:30px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);font-size:13px}
   .num.sel{width:38px;height:38px;font-size:16px;border-width:3px}
   .leaflet-popup-content{font-family:var(--font);font-size:13px;line-height:1.5}
   .rule-ok{color:var(--ok);font-weight:700}.rule-no{color:var(--no);font-weight:700}
@@ -251,6 +264,8 @@
   <button class="pill round" id="btnLayers" aria-expanded="false">🗺️</button>
 </div>
 
+<div id="view3"><button id="btn3D" aria-pressed="false">3D</button><button id="btnNorth" hidden><span style="display:inline-block">🧭</span></button></div>
+
 <div id="wxBar" hidden role="status"></div>
 
 <div id="layers" hidden>
@@ -258,7 +273,8 @@
   <div class="seg" id="regionSeg"><button data-r="hk" aria-pressed="true" data-t="regHK"></button><button data-r="mo" aria-pressed="false" data-t="regMO"></button></div>
   <h3 data-t="base"></h3>
   <div class="seg" id="baseSeg">
-    <button data-b="gov" aria-pressed="true" data-t="mapTxt"></button>
+    <button data-b="vec"></button>
+    <button data-b="gov"></button>
     <button data-b="img" aria-pressed="false" data-t="sat"></button>
   </div>
   <h3 id="nightHdr"></h3>
@@ -853,15 +869,21 @@ const bases = {
   img: L.layerGroup([L.tileLayer(G+'/imagery/wgs84/{z}/{x}/{y}.png', {maxZoom:19, attribution:attr}), labelLayers[1]]),
 };
 bases.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors · Macau: DSAT'});
-let base = bases.gov.addTo(map);
+// the colourful vector map; if this phone or connection cannot show it, the government map takes over
+const viewOpts = () => ({night:document.body.classList.contains('night'), lang});
+let userBase = 'vec'; try { userBase = localStorage.getItem('base') || 'vec'; } catch (e) {}
+if (typeof VecBase !== 'undefined') bases.vec = new VecBase(viewOpts, bases.gov, () => applyNight(), () => { if (userBase === 'vec') { userBase = 'gov'; syncBase(); markBase(); applyNight(); } });
+if (!bases[userBase] || userBase === 'osm') userBase = bases.vec ? 'vec' : 'gov';
+let base = null; // set by syncBase() once the language and night mode are known
 const isMacau = ([la, lo]) => la > 22.09 && la < 22.23 && lo > 113.52 && lo < 113.61;
-let userBase = 'gov';
+function markBase() { document.querySelectorAll('#baseSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === userBase)); }
 function syncBase() { // Lands Department tiles stop at the boundary, so use OpenStreetMap over Macau
-  const want = isMacau([map.getCenter().lat, map.getCenter().lng]) ? 'osm' : userBase;
-  if (bases[want] && base !== bases[want]) { map.removeLayer(base); base = bases[want].addTo(map); }
-  document.querySelectorAll('#regionSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === 'mo') === (want === 'osm')));
+  const mo = isMacau([map.getCenter().lat, map.getCenter().lng]), want = mo && userBase !== 'vec' ? 'osm' : userBase;
+  if (!(typeof V3 !== 'undefined' && V3.on) && base !== bases[want]) { if (base) map.removeLayer(base); base = bases[want]; base.addTo(map); } // the 3D view has its own map
+  document.querySelectorAll('#regionSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === 'mo') === mo));
 }
 map.on('moveend', syncBase);
+map.on('zoomend', () => document.body.classList.toggle('farOut', map.getZoom() < 15)); // traffic lights would pile up
 const catLayer = L.layerGroup().addTo(map), resLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map);
 
 // ===================== Helpers =====================
@@ -895,6 +917,9 @@ async function getJSON(url, ms = 12000) {
 function applyLang() {
   T = I18N[lang];
   syncLabels();
+  $('[data-b=vec]').textContent = N().vec; $('[data-b=gov]').textContent = N().gov; markBase();
+  for (const [id, t] of [['#btn3D', N().view], ['#btnNorth', N().north]]) { $(id).title = t; $(id).setAttribute('aria-label', t); }
+  bases.vec?.refresh(); if (typeof V3 !== 'undefined') V3.restyle(viewOpts());
   document.documentElement.lang = T.html;
   $('#lang').value = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[el.dataset.t]);
@@ -1066,23 +1091,31 @@ function sayWarnings(w) {
   if (w.stop && w.stop.kind !== 'off') t += ' ' + (w.stop.kind === 'dbl' ? T.dblWarn : T.sglOn(T.TZ[w.stop.f.t]));
   return t;
 }
+const FLAG = '<svg class="flagSvg" viewBox="0 0 32 42"><path d="M16 1C7.7 1 1.5 7.2 1.5 15 1.5 25 16 40.5 16 40.5S30.5 25 30.5 15C30.5 7.2 24.3 1 16 1z" fill="#e0322f" stroke="#fff" stroke-width="2"/><circle cx="16" cy="15" r="5.5" fill="#fff"/></svg>';
+const CAMI = '<svg class="camSvg" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5" fill="#dc2626" stroke="#fff" stroke-width="2"/><path d="M7 10.5h3l1.2-1.8h5.600l1.2 1.8h3V19H7z" fill="#fff"/><circle cx="14" cy="14.5" r="2.7" fill="#dc2626"/></svg>';
+const LIGHT = '<svg class="litSvg" viewBox="0 0 14 28"><rect x="1" y="1" width="12" height="26" rx="4" fill="#1f2a30" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="6.5" r="2.7" fill="#ff5247"/><circle cx="7" cy="14" r="2.7" fill="#ffc531"/><circle cx="7" cy="21.5" r="2.7" fill="#35d06a"/></svg>';
 function drawCams(w) {
   for (const c of [...(w?.rlc || []), ...(w?.sec || [])])
-    L.marker([c.y, c.x], {icon:L.divIcon({className:'', html:'<div class="cam">📸</div>', iconSize:[22,22]}), interactive:false, zIndexOffset:650}).addTo(routeLayer);
+    L.marker([c.y, c.x], {icon:L.divIcon({className:'', html:CAMI, iconSize:[24,24]}), interactive:false, zIndexOffset:650}).addTo(routeLayer);
 }
 let SIGNALS = null;
 const loadSignals = () => SIGNALS ??= getJSON('data/signals.json', 20000).catch(() => []);
-async function countLights(pts) { // junctions within 30 m of the route
+async function routeLights(pts) { // traffic-light junctions within 30 m of the route
   const sig = await loadSignals(); if (!sig.length || pts.length < 2) return null;
   if (isMacau(pts[0]) || isMacau(pts[pts.length - 1])) return null; // traffic light data covers Hong Kong only
   let s = 90, n = -90, w = 180, e = -180;
   for (const [la, lo] of pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
-  const pad = 0.0004; let c = 0;
+  const pad = 0.0004; const c = [];
   for (const q of sig) {
     if (q[0] < s - pad || q[0] > n + pad || q[1] < w - pad || q[1] > e + pad) continue;
-    for (let i = 0; i < pts.length - 1; i++) if (segDist(q, pts[i], pts[i + 1]) < 30) { c++; break; }
+    for (let i = 0; i < pts.length - 1; i++) if (segDist(q, pts[i], pts[i + 1]) < 30) { c.push(q); break; }
   }
   return c;
+}
+const countLights = async pts => (await routeLights(pts))?.length ?? null;
+async function drawLights(pts) { // small traffic lights along the route on the map
+  const mark = L.layerGroup().addTo(routeLayer), l = await routeLights(pts);
+  if (routeLayer.hasLayer(mark)) for (const q of (l || []).slice(0, 80)) L.marker([q[0], q[1]], {icon:L.divIcon({className:'', html:LIGHT, iconSize:[12, 24]}), interactive:false, zIndexOffset:300}).addTo(mark);
 }
 function segDist(q, a, b) { // metres from point q to segment ab (local flat approximation)
   const k = Math.cos(q[0] * Math.PI / 180), X = p => [(p[1] - q[1]) * 111320 * k, (p[0] - q[0]) * 111320];
@@ -1509,7 +1542,19 @@ async function findNearest(cat, {quiet = false, speak = false} = {}) {
 }
 // Each type has its own shape, colour and symbol. Big icons are drawn for what is on screen
 // (up to 300); further out, small dots keep the map fast.
-const MK = {park:['P', 'park'], ev:['⚡', 'ev'], fuel:['⛽', 'fuel'], wc:['🚻', 'wc'], lpg:['🔥', 'lpg'], offer:['🎁', 'offer'], water:['🚰', 'water'], sight:['📸', 'sight']};
+const SVG = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>${extra}</svg>`;
+const ICON = {
+  park:'P',
+  ev:SVG('M13.5 2L5 13.5h5.5L9.5 22 19 10h-6z'),
+  fuel:SVG('M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16zM6 5.5v4h6v-4z', '<path d="M14 12h2.2v5.5a1.6 1.6 0 0 0 3.2 0V9l-2.9-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+  wc:SVG('M6.5 2.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM4 7.5h5a1 1 0 0 1 1 1V14H8.5v7.5h-4V14H3V8.5a1 1 0 0 1 1-1zM17.5 2.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM16 7.5h3l2.5 8h-2v6h-4v-6h-2z'),
+  water:SVG('M12 2C8 7.5 5.5 10.8 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.8 16 7.5 12 2z'),
+  sight:SVG('M12 2.2l3 6.3 6.9 .9-5 4.8 1.2 6.8L12 17.7 5.9 21l1.2-6.8-5-4.8 6.9-.9z'),
+  lpg:SVG('M12.5 2c.5 4.5 6 6.5 6 12.5a6.5 6.5 0 0 1-13 0c0-2.5 1.2-4.5 2.8-6 .2 2 .9 3.2 2.2 3.7C11.5 9 11 5.5 12.5 2z'),
+  offer:SVG('M3 8h18v4H3zM4.5 13.5h6.7V21H4.5zM12.8 13.5h6.7V21h-6.7zM12 7.5C9 7.5 6.5 6.5 7 4.5S11 3 12 7.5C13 3 16.5 2.5 17 4.5S15 7.5 12 7.5z'),
+};
+const pinIcon = (cls, sym) => ({className:'', html:`<div class="mk pinned ${cls}">${sym}</div>`, iconSize:[30, 36], iconAnchor:[15, 36]});
+const MK = Object.fromEntries(Object.keys(ICON).map(k => [k, [ICON[k], k]]));
 let drawnCat = null;
 function drawCategory(cat) {
   drawnCat = cat; catLayer.clearLayers();
@@ -1520,8 +1565,8 @@ function drawCategory(cat) {
     L.circleMarker([p.y, p.x], {radius:6, color:'#fff', weight:1.5, fillColor:CAT[cat].color, fillOpacity:.9}).on('click', () => pickPlace(p)).addTo(catLayer);
   if (big) for (const p of inView) {
     const [sym, cls] = MK[cat] || ['•', ''];
-    const html = p.gov ? '<div class="govpin">🏛️P</div>' : `<div class="mk ${cls}${p.mall ? ' mall' : ''}">${sym}</div>`;
-    L.marker([p.y, p.x], {icon:L.divIcon({className:'', html, iconSize:p.gov ? [40,26] : [28,28]}), zIndexOffset:p.gov ? 500 : 400}).on('click', () => pickPlace(p)).addTo(catLayer);
+    const icon = p.gov ? {className:'', html:'<div class="govpin">🏛️P</div>', iconSize:[40,26]} : pinIcon(cls + (p.mall ? ' mall' : ''), sym);
+    L.marker([p.y, p.x], {icon:L.divIcon(icon), zIndexOffset:p.gov ? 500 : 400}).on('click', () => pickPlace(p)).addTo(catLayer);
   }
 }
 map.on('moveend', () => { if (drawnCat && !NAV.on && state.cat === drawnCat) drawCategory(drawnCat); });
@@ -1689,7 +1734,7 @@ function renderResults() {
   if (!state.results.length) { body.innerHTML = govBar + `<p class="hint">${esc(cat === 'offer' ? T.noOffers : cat === 'park' && state.govOnly ? T.govNone : T.noneFound(T.catLong[cat]))}</p>` + (cat === 'offer' ? reportHtml() : ''); bindGov(); return; }
   state.results.forEach((r, i) => {
     const sel = i === state.sel;
-    L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${col}">${i+1}</div>`, iconSize:sel ? [38,38] : [28,28]}), zIndexOffset:sel ? 800 : 700 - i})
+    L.marker([r.p.y, r.p.x], {icon:L.divIcon({className:'', html:`<div class="num ${sel ? 'sel' : ''}" style="background:${col}">${i+1}</div>`, iconSize:sel ? [38,38] : [30,30], iconAnchor:sel ? [19,40] : [15,36]}), zIndexOffset:sel ? 800 : 700 - i})
       .on('click', () => select(i)).addTo(resLayer);
   });
   const r = state.results[state.sel], p = r.p;
@@ -1742,7 +1787,7 @@ function drawOffers() {
   offerLayer.clearLayers();
   if (!showOffers) return;
   for (const p of POIS) if (p.c === 'offer')
-    L.marker([p.y, p.x], {icon:L.divIcon({className:'', html:'<div class="gift">🎁</div>', iconSize:[26,26]}), zIndexOffset:600})
+    L.marker([p.y, p.x], {icon:L.divIcon(pinIcon('offer', ICON.offer)), zIndexOffset:600})
       .on('click', () => {
         if (state.cat !== 'offer') { state.cat = 'offer'; state.mode = 'car'; state.results = []; drawCategory('offer');
           document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === 'offer')); }
@@ -1879,6 +1924,7 @@ function drawRoutes() { // chosen route in blue; the others in grey, tap to choo
     L.polyline(a.pts, {color:'#64748b', weight:6, opacity:.75}).on('click', () => chooseRoute(i)).addTo(routeLayer); });
   L.polyline(R.pts, {color:'#fff', weight:9, opacity:.9, interactive:false}).addTo(routeLayer);
   L.polyline(R.pts, {color:'#1d72f3', weight:5, lineCap:'round', interactive:false}).addTo(routeLayer);
+  if (state.mode !== 'foot') drawLights(R.pts);
   drawCams(R.warn);
 }
 async function chooseRoute(i) {
@@ -1894,7 +1940,7 @@ async function setDest(d, {speak:say = false, keepStops = false} = {}) {
   state.dest = d; state.cat = null; state.near = null; state.along = null; state.results = []; state.mode = FOOT() ? 'foot' : 'car';
   document.querySelectorAll('.cat[data-c]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   catLayer.clearLayers(); resLayer.clearLayers(); routeLayer.clearLayers(); destLayer.clearLayers();
-  L.marker([d.y, d.x], {icon:L.divIcon({className:'', html:'<div class="flag">🚩</div>', iconSize:[30,30], iconAnchor:[8,28]}), zIndexOffset:950, interactive:false}).addTo(destLayer);
+  L.marker([d.y, d.x], {icon:L.divIcon({className:'', html:FLAG, iconSize:[32,42], iconAnchor:[16,41]}), zIndexOffset:950, interactive:false}).addTo(destLayer);
   state.stops.forEach((st, i) => L.marker([st.y, st.x], {icon:L.divIcon({className:'', html:`<div class="stopPin">${i + 1}</div>`, iconSize:[24,24]}), zIndexOffset:940, interactive:false}).addTo(destLayer));
   if (!state.origin) setOrigin(state.gps || DEFAULT_POS, state.gps ? 'gps' : 'none');
   const o = state.origin;
@@ -2077,11 +2123,11 @@ function laneAdvice(lanes) { // which side the valid lanes are on
 }
 // ===================== Lane guide and 3D navigation =====================
 const NT = {
-  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置'},
-  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置'},
-  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position'},
-  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición'},
-  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें'},
+  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置', vec:'彩色', gov:'地政', north:'轉返向北', no3d:'暫時開唔到 3D 地圖'},
+  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置', vec:'彩色', gov:'地政', north:'转回向北', no3d:'暂时打不开 3D 地图'},
+  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position', vec:'Colour', gov:'Official', north:'Face north', no3d:'The 3D map is not available right now'},
+  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición', vec:'Color', gov:'Oficial', north:'Mirar al norte', no3d:'El mapa 3D no está disponible ahora'},
+  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें', vec:'रंगीन', gov:'सरकारी', north:'उत्तर की ओर', no3d:'3D नक्शा अभी उपलब्ध नहीं है'},
 };
 const N = () => NT[lang] || NT.en;
 const LANEV = {}; // lane-count tiles (data/lanes), by square
@@ -2141,7 +2187,7 @@ function slowPieces(R) { // slow stretches of this route, in our direction of tr
   return out;
 }
 const has3D = () => typeof N3 !== 'undefined' && N3.on;
-const nav3dOpts = () => { const R = NAV.route, D = NAV.dest, pin = (e, p) => ({y:p.y, x:p.x, html:e}); return {pts:R.pts, cum:R.cum, slow:slowPieces(R), foot:NAV.foot, lang, night:document.body.classList.contains('night'), txt:N(), pins:[...NAV.vias.filter(v => !v.done && !v.hidden).map(v => pin('📍', v)), pin('🏁', D)]}; };
+const nav3dOpts = () => { const R = NAV.route, D = NAV.dest, pin = (e, p) => ({y:p.y, x:p.x, html:e}); return {pts:R.pts, cum:R.cum, slow:slowPieces(R), foot:NAV.foot, lang, night:document.body.classList.contains('night'), txt:N(), pins:[...NAV.vias.filter(v => !v.done && !v.hidden).map(v => pin('📍', v)), pin('🏁', D), ...(NAV.foot ? [] : [...R.cams.map(x => ({y:x.c.y, x:x.c.x, html:CAMI, small:1})), ...(R.lights || []).slice(0, 80).map(q => ({y:q[0], x:q[1], html:LIGHT, small:1}))])]}; };
 async function startNav3D() {
   if (typeof N3 === 'undefined') return;
   const R = NAV.route;
@@ -2168,6 +2214,7 @@ async function buildNav(from, dest, vias = []) {
     return bi < 0 ? null : {c, at:cum[bi], said:false};
   }).filter(Boolean);
   const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, mode, idx:0, off:0};
+  if (mode === 'car') R.lights = await routeLights(pts).catch(() => null);
   addLaneCounts(R); // fills in while driving starts
   return R;
 }
@@ -2190,6 +2237,7 @@ async function startNav(dest, opts = {}) {
   const from = opts.from || state.gps || state.origin, vias = (opts.vias || []).map(v => ({...v, done:false}));
   try { Object.assign(NAV, {on:true, dest, vias, route:await buildNav(from, dest, vias), lastWarn:0, limit:50, arrived:false, entSaid:false, foot:state.mode === 'foot'}); }
   catch (e) { NAV.on = false; toast(T.navReroute); return; }
+  leave3D();
   document.body.classList.add('navOn'); $('#navUI').hidden = false; $('#navLimit').hidden = $('#navSpeed').hidden = NAV.foot; $('#navEnd').textContent = T.navEnd;
   map.removeLayer(nsrLayer); map.removeLayer(meterLayer); map.removeLayer(catLayer);
   try { NAV.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
@@ -2396,12 +2444,33 @@ $('#mic').onclick = () => {
 window.speechSynthesis?.getVoices?.(); // warm up the voice list
 
 // ===================== Layers panel =====================
+// ---- 3D view for looking around ----
+async function enter3D() {
+  const b = $('#btn3D'); if (b.classList.contains('busy') || V3.on) return; b.classList.add('busy');
+  try {
+    if (await V3.enter(map, {...viewOpts(), onTurn:a => { $('#btnNorth span').style.transform = `rotate(${-a}deg)`; }})) {
+      if (base) map.removeLayer(base); base = null; b.textContent = '2D'; b.setAttribute('aria-pressed', true); $('#btnNorth').hidden = false;
+    }
+  } catch (e) { console.warn('3D view unavailable', e); V3.exit(); toast(N().no3d, 4000); }
+  b.classList.remove('busy');
+}
+function leave3D() {
+  if (typeof V3 === 'undefined') return;
+  const was = V3.on; V3.exit(); if (!was) return;
+  syncBase(); applyNight();
+  $('#btn3D').textContent = '3D'; $('#btn3D').setAttribute('aria-pressed', false); $('#btnNorth').hidden = true;
+}
+if (typeof V3 === 'undefined') $('#view3').hidden = true;
+$('#btn3D').onclick = () => V3.on ? leave3D() : enter3D();
+$('#btnNorth').onclick = () => V3.north();
 $('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
 document.querySelectorAll('#baseSeg button').forEach(b => b.addEventListener('click', () => setTimeout(applyNight)));
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
-  userBase = b.dataset.b; map.removeLayer(base); base = bases[b.dataset.b].addTo(map); syncBase();
-  document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (!bases[b.dataset.b]) return;
+  userBase = b.dataset.b; lsSet('base', userBase); markBase();
+  if (typeof V3 !== 'undefined' && V3.on) return leave3D();
+  syncBase();
 });
 
 // ===================== Yellow lines & on-street parking (Transport Department) =====================
@@ -2435,9 +2504,9 @@ function nsrApplies(f) {
   return true;
 }
 function nsrStyle(f) {
-  if (!nsrApplies(f)) return {color:'#6b7280', weight:3, dashArray:'2 6', opacity:.9};
-  if (f.t === 1) return {color:'#dc2626', weight:6, opacity:.9};
-  return activeNow(f) === false ? {color:'#f59e0b', weight:4, dashArray:'8 6', opacity:.85} : {color:'#f59e0b', weight:5, opacity:.95};
+  if (!nsrApplies(f)) return {color:'#6b7280', weight:2, dashArray:'1 5', opacity:.7};
+  if (f.t === 1) return {color:'#dc2626', weight:3.5, opacity:.85};
+  return activeNow(f) === false ? {color:'#f59e0b', weight:2.5, dashArray:'7 5', opacity:.8} : {color:'#f59e0b', weight:3.5, opacity:.9};
 }
 function nsrPopup(f) {
   const a = activeNow(f), some = !nsrApplies(f);
@@ -2467,7 +2536,7 @@ async function drawRoadData() {
       const d = parkDesc[di] || [];
       const vt = d[2] || '';
       if (state.vehicle === 'moto' ? vt !== 'Motor Cycles' : state.vehicle === 'goods' ? !/Goods|Any/.test(vt) : !/Any|Others|^$/.test(vt)) continue;
-      L.circleMarker([la, lo], {radius:8, color:'#fff', weight:2, fillColor:'#1e293b', fillOpacity:1, bubblingMouseEvents:false})
+      L.circleMarker([la, lo], {radius:6, color:'#fff', weight:1.5, fillColor:'#1e293b', fillOpacity:1, bubblingMouseEvents:false})
         .bindPopup(() => `<b>🅿 ${esc(d[0])} · ${d[1] === 'M' ? T.mMeter + ' ' : ''}${T.mRoadside}</b><br>${T.mVeh}: ${esc(d[2])}`
           + (d[3] ? `<br>${T.mMax}: ${esc(d[3])}` : '') + (d[4] ? `<br>${T.mHours}: ${esc(d[4])}` : '') + (d[5] ? `<br>${esc(d[5])}` : '')
           + `<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&hl=${T.gm}" target="_blank" rel="noopener">${T.mNav}</a>`)
@@ -2654,6 +2723,7 @@ function applyNight() {
   const on = nightPref === 'on' || (nightPref === 'auto' && isNightHour());
   document.body.classList.toggle('night', on);
   if (has3D()) N3.night(on);
+  bases.vec?.refresh(); if (typeof V3 !== 'undefined') V3.restyle(viewOpts());
   document.body.classList.toggle('govBase', map.hasLayer(bases.gov));
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#18242a' : '#0f3d3e');
   document.querySelectorAll('#nightSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nightPref));
@@ -2701,7 +2771,7 @@ drawParked(); armMeter(); applyNight();
 loadWx(); setInterval(loadWx, 300000);
 
 // ===================== Start =====================
-applyLang();
+applyLang(); syncBase(); applyNight();
 startGps();
 function vehOptions() {
   $('#optVeh').innerHTML = Object.keys(VEH_ICON).map(k => `<option value="${k}">${VEH_ICON[k]} ${esc(T.veh[k])}</option>`).join('');
