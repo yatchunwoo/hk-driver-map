@@ -85,3 +85,9 @@
 - 商場洗手間：OpenStreetMap 有記錄位置嘅直接用；其他大商場（`est`）只標商場位置，網頁會寫明樓層未核實。
 - 景點：旅遊事務署主要景點、地政總署地名，再加 OpenStreetMap 嘅博物館同觀景台。`top` = 熱門，排名會優先。
 - OpenStreetMap 資料用 ODbL 授權，網頁要保留「© OpenStreetMap contributors」。
+
+## 3D 導航同行車線
+
+- `nav3d.js`：開始導航時先載入 MapLibre GL，用 OpenFreeMap 向量地圖，跟車頭方向轉、斜角、3D 大廈。電話唔支援或者載入唔到，會自動用返原本嘅平面地圖。
+- 行車線箭嘴來自路線伺服器（OpenStreetMap `turn:lanes`）。冇箭嘴資料嘅路口只顯示行車線數目（`data/lanes/`，由 `tools/build_lanes.py` 整），同埋提早靠左／靠右，唔會估箭嘴。
+- 語音：限速 70 或以上喺 2 公里、1 公里、400 米提早講；市區 600 米、250 米。

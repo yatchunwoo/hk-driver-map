@@ -8,6 +8,7 @@
 <title>香港車主地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="nav3d.js" defer></script>
 <style>
   /* Layout: full-screen government map, a bottom sheet on phones / side panel on desktop. */
   :root{
@@ -87,9 +88,23 @@
   #navArrow{font-size:40px;line-height:1;flex:none}
   #navDist{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
   #navText{font-size:16px;font-weight:600;line-height:1.3}
-  #navLanes{display:flex;gap:3px;margin-top:6px}
-  #navLanes span{min-width:26px;height:30px;border-radius:6px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
-  #navLanes span.ok{background:#fff;color:#0f3d3e;opacity:1;font-weight:800}
+  #navLanes{display:flex;margin-top:8px;width:max-content;max-width:100%;background:#26343a;border-radius:8px;overflow:hidden;border:2px solid #dfe7ea}
+  #navLanes:empty{display:none}
+  #navLanes span{width:36px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 1 36px;min-width:22px}
+  #navLanes span + span{border-left:2px dashed rgba(255,255,255,.55)}
+  #navLanes svg{width:26px;height:30px;fill:none;stroke:#8fa1a9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #navLanes span.ok{background:#1769ff}#navLanes span.ok svg{stroke:#fff}
+  #navLanes span.edge{background:linear-gradient(#1769ff99,#1769ff33)}
+  #navThen{font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
+  #n3{position:fixed;inset:0;z-index:700;opacity:0;transition:opacity .4s;pointer-events:none}
+  #n3.on{opacity:1;pointer-events:auto}
+  .n3map{position:absolute!important;inset:0}
+  .n3car{width:54px;height:54px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}.n3car.foot{width:42px;height:42px}.n3car svg{display:block;width:100%;height:100%}
+  .n3pin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  .n3btn{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--safe-b) + 100px);display:flex;flex-direction:column;gap:8px}
+  .n3btn button{width:48px;height:48px;border-radius:50%;background:var(--panel);color:var(--ink);font-weight:800;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  #n3.look .n3btn [data-k=me]{background:#1769ff}
+  #n3 .maplibregl-ctrl-bottom-left{bottom:calc(var(--safe-b) + 88px)}
   #navHint{font-size:13px;color:#fde68a;margin-top:4px}
   #navAlert{margin:6px auto 0;background:#b91c1c;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
   #navBottom{margin:0 max(8px,env(safe-area-inset-right,0px)) calc(var(--safe-b) + 8px) max(8px,env(safe-area-inset-left,0px));background:var(--panel);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 -2px 16px rgba(0,0,0,.25)}
@@ -211,9 +226,9 @@
 <body>
 <div id="map"></div>
 <div id="navUI" hidden>
-  <div id="navTop"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navDist"></div><div id="navText"></div><div id="navLanes"></div><div id="navHint"></div></div></div>
+  <div id="navTop"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navDist"></div><div id="navText"></div><div id="navLanes"></div><div id="navHint"></div><div id="navThen"></div></div></div>
   <div id="navAlert" hidden></div>
-  <div style="flex:1"></div>
+  <div style="flex:1;pointer-events:none"></div>
   <div id="navBottom"><div id="navLimit">50</div><div id="navSpeed"><b>0</b><small>km/h</small></div><div id="navRemain"></div><button id="navEnd"></button></div>
 </div>
 <div id="navChoice" hidden role="dialog" aria-modal="true" aria-labelledby="ncTitle"><div class="box"><h2 id="ncTitle"></h2>
@@ -1233,6 +1248,7 @@ function drawSpeeds() {
     L.polyline(SEGS[id], {pane:'speedPane', color:v < 20 ? '#dc2626' : '#f97316', weight:6, opacity:.85, interactive:false}).addTo(speedLayer);
   }
 }
+setInterval(() => { if (has3D() && NAV.on) N3.setSlow(slowPieces(NAV.route)); }, 60000);
 function routeCongestion(pts) { // slow segments (under 20 km/h) that the route runs along
   if (!SEGS || !pts?.length) return null;
   let s = 90, n = -90, w = 180, e = -180;
@@ -2034,7 +2050,6 @@ $('#oMe').onclick = () => { if (state.gps) { setOrigin(state.gps, 'gps'); origin
 const NAV = {on:false, sim:null};
 const MV_ICON = {via:'📍', left:'⬅️', right:'➡️', slightleft:'↖️', slightright:'↗️', sharpleft:'↙️', sharpright:'↘️', straight:'⬆️', uturn:'↩️', merge:'⤴️',
   onramp:'↗️', offramp:'↘️', forkleft:'↖️', forkright:'↗️', keepleft:'↖️', keepright:'↗️', roundabout:'🔄', arrive:'🏁'};
-const LANE_ICON = {left:'↰', 'slight left':'↖', 'sharp left':'↰', right:'↱', 'slight right':'↗', 'sharp right':'↱', straight:'↑', uturn:'↶', none:'↑'};
 function mvKey(m) {
   const t = m.type, mod = (m.modifier || 'straight').replace(' ', '');
   if (t === 'arrive') return 'arrive';
@@ -2060,6 +2075,79 @@ function laneAdvice(lanes) { // which side the valid lanes are on
   const first = ok.indexOf(true), last = ok.lastIndexOf(true);
   return {side:first === 0 ? 'left' : last === ok.length - 1 ? 'right' : 'mid', n};
 }
+// ===================== Lane guide and 3D navigation =====================
+const NT = {
+  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置'},
+  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置'},
+  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position'},
+  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición'},
+  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें'},
+};
+const N = () => NT[lang] || NT.en;
+const LANEV = {}; // lane-count tiles (data/lanes), by square
+const getLanes = k => LANEV[k] ??= fetch(`data/lanes/${k}.json`).then(r => r.ok ? r.json() : []).catch(() => { delete LANEV[k]; return []; });
+const headingOf = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
+function pointAt(R, d) {
+  d = Math.max(0, Math.min(d, R.total)); let i = R.cum.findIndex(c => c > d); if (i < 1) i = i < 0 ? R.pts.length - 1 : 1;
+  const a = R.pts[i - 1], b = R.pts[i], f = Math.min(1, (d - R.cum[i - 1]) / Math.max(.1, R.cum[i] - R.cum[i - 1]));
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+async function laneCountAt(R, d) { // lanes in our direction on the road we are on, d metres along the route
+  const q = pointAt(R, d), dir = headingOf(pointAt(R, d - 8), pointAt(R, d + 8)), T2 = 0.02;
+  let best = 12, n = 0;
+  for (const [f, b, c] of await getLanes(`${Math.floor(q[0] / T2)}_${Math.floor(q[1] / T2)}`)) for (let i = 0; i < c.length - 3; i += 2) {
+    const a = [c[i], c[i + 1]], e = [c[i + 2], c[i + 3]], m = segDist(q, a, e); if (m >= best) continue;
+    const off = Math.abs(((headingOf(a, e) - dir + 540) % 360) - 180), k = off < 35 ? f : off > 145 ? b : 0;
+    if (k) { best = m; n = k; }
+  }
+  return n;
+}
+const SIDE = {left:'left', slightleft:'left', sharpleft:'left', forkleft:'left', keepleft:'left', right:'right', slightright:'right', sharpright:'right', forkright:'right', keepright:'right'};
+const stepSide = st => SIDE[st.key] || (/ramp/.test(st.key) ? /left/.test(st.mod) ? 'left' : /right/.test(st.mod) ? 'right' : null : null);
+async function addLaneCounts(R) { // where the router has no arrows, at least show how many lanes there are
+  if (R.mode === 'foot') return;
+  await Promise.all(R.steps.map(async st => {
+    if (st.lanes?.length > 1 || !stepSide(st)) return;
+    for (const back of [45, 25, 80]) { const n = await laneCountAt(R, st.at - back); if (n) { st.nLanes = n; break; } }
+  }));
+}
+// Arrow shapes drawn for the left-hand directions and mirrored for the right
+const LANE_PATH = {straight:'M12 23V4M7 9l5-5 5 5', left:'M15 23V13q0-4-4-4H4M9 4L4 9l5 5', 'slight left':'M14 23v-8L6 5M6 12V5h7', 'sharp left':'M15 23V8L6 16M6 9v7h7', uturn:'M17 23V10a5 5 0 0 0-10 0v7M3 13l4 4 4-4'};
+function laneSvg(list) {
+  const p = (list?.length ? list : ['none']).map(x => { const L = x.replace('right', 'left'), d = LANE_PATH[L]; return d ? `<path d="${d}"${x.includes('right') ? ' transform="matrix(-1 0 0 1 24 0)"' : ''}/>` : ''; }).join('');
+  return `<svg viewBox="0 0 24 26" aria-hidden="true">${p}</svg>`;
+}
+function laneGuide(st) { // {html, hint}: the lanes before this turn and what to do about them
+  if (st.lanes?.length > 1) {
+    const adv = laneAdvice(st.lanes);
+    return {hint:adv ? T.lane(adv.side, adv.n) : '', html:st.lanes.map(l => `<span class="${l.valid ? 'ok' : ''}">${laneSvg(l.indications)}</span>`).join('')};
+  }
+  const side = stepSide(st), n = st.nLanes || 0;
+  if (n < 2 || !side) return {hint:'', html:''};
+  // no arrows known here: show the count and only point to the side of the turn
+  return {hint:N().keep(side, n), html:Array.from({length:n}, (_, i) => `<span class="${i === (side === 'left' ? 0 : n - 1) ? 'edge' : ''}"></span>`).join('')};
+}
+function slowPieces(R) { // slow stretches of this route, in our direction of travel
+  if (!SEGS || R.mode === 'foot') return [];
+  let s = 90, n = -90, w = 180, e = -180; for (const [la, lo] of R.pts) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+  const along = q => { let b = 20, r = null; for (let i = 0; i < R.pts.length - 1; i++) { const d = segDist(q, R.pts[i], R.pts[i + 1]); if (d < b) { b = d; r = Math.min(R.cum[i + 1], R.cum[i] + dist(R.pts[i], q)); } } return r; };
+  const out = [];
+  for (const [id, v] of Object.entries(SPEEDS)) {
+    const g = SEGS[id]; if (v >= 35 || !g) continue;
+    const m = g[g.length >> 1]; if (m[0] < s - .002 || m[0] > n + .002 || m[1] < w - .002 || m[1] > e + .002) continue;
+    const a = along(g[0]), b = along(g[g.length - 1]); if (a == null || b == null || b - a < 10) continue;
+    out.push({color:v < 20 ? '#dc2626' : '#f97316', pts:[pointAt(R, a), ...R.pts.filter((_, i) => R.cum[i] > a && R.cum[i] < b), pointAt(R, b)]});
+  }
+  return out;
+}
+const has3D = () => typeof N3 !== 'undefined' && N3.on;
+const nav3dOpts = () => { const R = NAV.route, D = NAV.dest, pin = (e, p) => ({y:p.y, x:p.x, html:e}); return {pts:R.pts, cum:R.cum, slow:slowPieces(R), foot:NAV.foot, lang, night:document.body.classList.contains('night'), txt:N(), pins:[...NAV.vias.filter(v => !v.done && !v.hidden).map(v => pin('📍', v)), pin('🏁', D)]}; };
+async function startNav3D() {
+  if (typeof N3 === 'undefined') return;
+  const R = NAV.route;
+  try { await N3.start(nav3dOpts()); if (NAV.route !== R) N3.setRoute(nav3dOpts()); if (NAV.fixArgs) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); } }
+  catch (e) { if (e.message !== 'stopped') { console.warn('3D map unavailable, using the flat map', e); N3.stop(); } }
+}
 async function buildNav(from, dest, vias = []) {
   const mode = state.mode === 'foot' ? 'foot' : 'car';
   const chain = [from, ...vias.map(v => [v.y, v.x]), [dest.y, dest.x]];
@@ -2073,13 +2161,15 @@ async function buildNav(from, dest, vias = []) {
     let bi = from_i, bd = Infinity;
     for (let i = from_i; i < pts.length; i++) { const d = dist(pts[i], loc); if (d < bd) { bd = d; bi = i; } if (d > bd + 300) break; }
     from_i = bi;
-    return {at:cum[bi], key:via ? (via.hidden ? 'straight' : 'via') : mvKey(st.maneuver), road:via ? via.n : roadName(st.name || st.ref || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
+    return {at:cum[bi], mod:st.maneuver.modifier || '', key:via ? (via.hidden ? 'straight' : 'via') : mvKey(st.maneuver), road:via ? via.n : roadName(st.name || (mode === 'foot' ? '' : st.ref) || ''), exit:st.maneuver.exit, lanes:st.intersections?.[0]?.lanes, said:new Set()};
   });
   const cams = (await loadCameras()).map(c => {
     let bi = -1, bd = 30; for (let i = 0; i < pts.length - 1; i++) { const d = segDist([c.y, c.x], pts[i], pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
     return bi < 0 ? null : {c, at:cum[bi], said:false};
   }).filter(Boolean);
-  return {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, mode, idx:0, off:0};
+  const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, mode, idx:0, off:0};
+  addLaneCounts(R); // fills in while driving starts
+  return R;
 }
 // Not at the start point you picked? Ask: start from here, go there first, or preview the drive.
 function navChoice(dest, opts) {
@@ -2106,11 +2196,14 @@ async function startNav(dest, opts = {}) {
   routeLayer.clearLayers();
   NAV.line = L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer);
   map.setView(from, 17);
+  NAV.fixArgs = null; startNav3D();
   navFix({latitude:from[0], longitude:from[1], speed:null});
   if (opts.preview) navSim(50, 4);
 }
 function endNav() {
-  NAV.on = false; NAV.sim && clearInterval(NAV.sim); NAV.sim = null;
+  NAV.on = false; NAV.sim && clearInterval(NAV.sim); NAV.sim = null; NAV.fast = 1;
+  if (typeof N3 !== 'undefined') N3.stop();
+  if (NAV.last) map.setView(NAV.last.q, 16, {animate:false});
   document.body.classList.remove('navOn'); $('#navUI').hidden = true;
   nsrLayer.addTo(map); meterLayer.addTo(map); catLayer.addTo(map);
   try { NAV.lock?.release(); } catch (e) {}
@@ -2144,11 +2237,11 @@ async function navFix(c) {
   if (bd > 50) { // off the route: recalculate after three fixes
     if (++R.off >= 3 && !NAV.busy) {
       NAV.busy = true; $('#navText').textContent = T.navReroute; speak(T.navReroute);
-      try { NAV.route = await buildNav(q, NAV.dest, NAV.vias.filter(v => !v.done)); routeLayer.clearLayers(); L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer); } catch (e) {}
+      try { NAV.route = await buildNav(q, NAV.dest, NAV.vias.filter(v => !v.done)); routeLayer.clearLayers(); L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer); if (has3D()) { N3.setRoute(nav3dOpts()); } } catch (e) {}
       NAV.busy = false; return;
     }
   } else R.off = 0;
-  if (!NAV.sim) map.panTo(q, {animate:true}); else map.setView(q, map.getZoom(), {animate:false});
+  if (has3D()) { /* the 3D map follows by itself */ } else if (!NAV.sim) map.panTo(q, {animate:true}); else map.setView(q, map.getZoom(), {animate:false});
   // stops we have passed (even if a GPS jump skipped the prompts): mark them reached and say so once
   for (const st of R.steps) if (st.key === 'via' && st.at <= pos + 30 && !st.said.has('now')) {
     st.said.add('now'); speak(T.viaArrive(st.road)); navAlert('📍 ' + T.viaArrive(st.road));
@@ -2157,36 +2250,41 @@ async function navFix(c) {
   // next manoeuvre
   const next = R.steps.find(st => st.at > pos + 8 && st.key !== 'straight') || R.steps[R.steps.length - 1];
   const dNext = Math.max(0, next.at - pos), remain = Math.max(0, R.total - pos);
-  $('#navArrow').textContent = MV_ICON[next.key] || '⬆️';
+  $('#navArrow').textContent = /ramp|merge/.test(next.key) ? (/left/.test(next.mod) ? '↖️' : /right/.test(next.mod) ? '↗️' : '⬆️') : MV_ICON[next.key] || '⬆️'; // exits can be on either side
   $('#navDist').textContent = T.fmtDist(dNext);
   $('#navText').textContent = stepText(next);
-  const lanes = next.lanes || [];
-  $('#navLanes').innerHTML = lanes.length > 1 ? lanes.map(l => `<span class="${l.valid ? 'ok' : ''}">${LANE_ICON[l.indications?.[0]] || '↑'}</span>`).join('') : '';
-  const adv = laneAdvice(lanes);
-  $('#navHint').textContent = adv && dNext < 900 ? T.lane(adv.side, adv.n) : '';
+  NAV.fixArgs = {q, pos, on:bd <= 50, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
+  if (has3D()) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); }
+  const fast = !NAV.foot && (NAV.limit || 50) >= 70; // changing lanes takes longer on fast roads, so everything comes earlier there
+  const guide = NAV.foot ? {html:'', hint:''} : laneGuide(next), showLanes = dNext < (fast ? 2500 : 1200);
+  const lh = showLanes ? guide.html : ''; if ($('#navLanes').dataset.h !== lh) { $('#navLanes').innerHTML = lh; $('#navLanes').dataset.h = lh; }
+  $('#navHint').textContent = showLanes ? guide.hint : '';
+  const after = next.key === 'arrive' ? null : R.steps.find(st => st.at > next.at + 5 && !/^(straight|arrive|via)$/.test(st.key));
+  const then = after && after.at - next.at < (fast ? 500 : 250) ? N().then(T.mv[after.key] || T.mvRound(after.exit || 1)) : '';
+  $('#navThen').textContent = then && dNext < (fast ? 1200 : 600) ? then : '';
   // voice prompts: far / near (with lane advice) / now
-  const far = (kmh || 0) > 60 ? 1000 : 500;
-  // each turn gets at most three prompts: early (with lane advice), ~200 m, and at the turn.
+  const [early, far, near, at] = NAV.foot ? [0, 0, 100, 20] : fast ? [2000, 1000, 400, 120] : [0, 600, 250, 50];
+  // prompts per turn: 2 km (fast roads only), 1 km / 600 m, 400 m / 250 m, and at the turn; lane advice in all but the last.
   // A prompt only fires if the previous one was more than 150 m earlier, so nothing repeats.
   if (next.key !== 'straight' && next.key !== 'arrive') { // arrival has its own message
-    const end = T.en ? '. ' : '。', laneTxt = adv ? T.lane(adv.side, adv.n) + end : '';
+    const end = T.en ? '. ' : '。', laneTxt = (guide.hint ? guide.hint + end : '') + (then && dNext <= far ? then + end : '');
     const ahead = step => T.inDist((T.sayDist || T.fmtDist)(Math.round(dNext / step) * step)) + stepText(next) + end + laneTxt;
-    const stage = dNext <= 60 ? 'now' : dNext <= 250 ? 'near' : dNext <= far ? 'far' : null;
+    const stage = dNext <= at ? 'now' : dNext <= near ? 'near' : dNext <= far ? 'far' : dNext <= early ? 'early' : null;
     if (stage && !next.said.has(stage) && (stage === 'now' || next.lastAt == null || next.lastAt - dNext > 150)) {
       next.said.add(stage); next.lastAt = dNext;
-      speak(stage === 'now' ? stepText(next) : ahead(stage === 'far' ? 50 : 10));
+      speak(stage === 'now' ? stepText(next) : ahead(stage === 'near' ? 10 : 50));
     }
   }
   // cameras ahead
   const cam = !NAV.foot && R.cams.find(x => !x.said && x.at - pos > 0 && x.at - pos < 400);
-  if (cam) { cam.said = true; const txt = T.camAhead(cam.c.k, (T.sayDist || T.fmtDist)(Math.round((cam.at - pos) / 50) * 50)); speak(txt); navAlert('📸 ' + txt); }
+  if (cam) { cam.said = true; const txt = T.camAhead(cam.c.k, (T.sayDist || T.fmtDist)(Math.round((cam.at - pos) / 50) * 50)); speak(txt, true); navAlert('📸 ' + txt); }
   // speed limit and speeding
   const lim = speedLimitAt(q); NAV.limit = lim;
   $('#navLimit').textContent = lim;
   const over = !NAV.foot && kmh != null && kmh > lim + 5;
   $('#navLimit').classList.toggle('over', over); $('#navSpeed').classList.toggle('over', over);
   $('#navSpeed b').textContent = kmh != null ? Math.round(kmh) : '–';
-  if (over && now - NAV.lastWarn > 20000) { NAV.lastWarn = now; beep(); speak(T.overSpeed(lim)); navAlert('⚠️ ' + T.overSpeed(lim)); }
+  if (over && now - NAV.lastWarn > 20000) { NAV.lastWarn = now; beep(); speak(T.overSpeed(lim), true); navAlert('⚠️ ' + T.overSpeed(lim)); }
   // remaining
   const left = R.dur * remain / Math.max(1, R.total);
   const eta = new Date(now + left * 1000).toLocaleTimeString(T.html, {hour:'2-digit', minute:'2-digit'});
@@ -2204,7 +2302,7 @@ function navAlert(t) { const a = $('#navAlert'); a.textContent = t; a.hidden = f
 window.navSim = (kmh = 40, fast = 1) => { // fast: time speed-up for testing
   if (!NAV.on) return 'start navigation first';
   NAV.sim && clearInterval(NAV.sim);
-  let along = 0;
+  let along = 0; NAV.fast = fast;
   NAV.sim = setInterval(() => {
     const R = NAV.route; along += kmh / 3.6 * fast;
     let i = R.cum.findIndex(c => c > along); if (i < 0) { clearInterval(NAV.sim); i = R.pts.length - 1; }
@@ -2217,9 +2315,9 @@ window.navSim = (kmh = 40, fast = 1) => { // fast: time speed-up for testing
 };
 
 // ===================== Voice =====================
-function speak(text) {
+function speak(text, queue) { // queue: wait for the current sentence (never cut off lane advice)
   if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!queue) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = T.voice;
   const vs = speechSynthesis.getVoices(), base = T.voice.split('-')[0];
@@ -2555,6 +2653,7 @@ const isNightHour = () => { const h = new Date().getHours(); return h >= 19 || h
 function applyNight() {
   const on = nightPref === 'on' || (nightPref === 'auto' && isNightHour());
   document.body.classList.toggle('night', on);
+  if (has3D()) N3.night(on);
   document.body.classList.toggle('govBase', map.hasLayer(bases.gov));
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#18242a' : '#0f3d3e');
   document.querySelectorAll('#nightSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nightPref));
