@@ -549,7 +549,7 @@ const I18N = {
     mv:{left:'Turn left', right:'Turn right', slightleft:'Bear left', slightright:'Bear right', sharpleft:'Sharp left', sharpright:'Sharp right', straight:'Go straight', uturn:'Make a U-turn', merge:'Merge',
       onramp:'Take the ramp', offramp:'Take the exit', forkleft:'Keep left at the fork', forkright:'Keep right at the fork', keepleft:'Keep left', keepright:'Keep right', arrive:'Arrive at your destination'},
     mvRound:e => `At the roundabout, take exit ${e}`, mvAlong:r => `Continue on ${r}`, mvText:(a, r) => a + (r ? ` onto ${r}` : ''), inDist:d => `In ${d}, `,
-    lane:(side, n) => `Move early into the ${n} ${{left:'left', right:'right', mid:'middle'}[side]} lane${n > 1 ? 's' : ''}`,
+    lane:(side, n) => `Move early into the ${n > 1 ? n + ' ' : ''}${{left:'left', right:'right', mid:'middle'}[side]} lane${n > 1 ? 's' : ''}`,
     overSpeed:n => `You are over the ${n} limit.`, camAhead:(k, d) => `${k === 'sec' ? 'Speed camera' : 'Red light camera'} in ${d}`,
     warnTitle:'⚠️ Heads-up', rlcWarn:(n, l) => `${n} red light camera(s) on the way: ${l}`, secWarn:(n, l) => `${n} speed camera box(es) on the way (not always armed): ${l}`,
     dblWarn:'The destination is in a 24-hour no-stopping zone (double yellow). Do not stop to pick up or drop off; you may get a ticket.', sglOn:t => `The destination is in a timed no-stopping zone (single yellow, ${t}) that will be in force when you arrive. Do not stop there.`,
@@ -2327,6 +2327,23 @@ function routeSteps(rt, pts, vias, foot) {
   });
   return {cum, steps};
 }
+// junctions where we go straight on but some lanes leave our road: the driver must be told, there is no "turn" there
+function straightLanes(rt, pts, {cum, steps}) {
+  const out = [], raw = rt.legs.flatMap((leg, li) => leg.steps.filter(st => !(li > 0 && st.maneuver.type === 'depart'))); // same order as steps
+  raw.forEach((st, k) => {
+    const end = steps[k + 1]?.at ?? cum[cum.length - 1];
+    let i = cum.findIndex(c => c >= steps[k].at);
+    (st.intersections || []).forEach((x, n) => {
+      if (n === 0 ? steps[k].key !== 'straight' : false) return; // a turn has its own advice
+      const loc = [x.location[1], x.location[0]];
+      let j = i; while (j < pts.length && cum[j] <= end + 5 && dist(pts[j], loc) > 4) j++;
+      if (j >= pts.length || cum[j] > end + 5) return; // not found: keep the place and try the next one
+      i = j; const adv = laneAdvice(x.lanes); if (!adv) return;
+      out.push({at:cum[j], lanes:x.lanes, adv, road:steps[k].road});
+    });
+  });
+  return out;
+}
 // ---- the route in words: main roads, and every step with its lanes ----
 function routeInfo(a) { // worked out once per route and language
   if (!a?.rt) return null;
@@ -2380,6 +2397,7 @@ async function buildNav(from, dest, vias = []) {
   }).filter(Boolean);
   const R = {pts, cum, steps, cams, total:cum[cum.length - 1], dur:rt.duration, rt, mode, idx:0, off:0};
   R.tr = mode === 'car' ? trafficPieces(rt, pts) : null;
+  R.mid = mode === 'car' ? straightLanes(rt, pts, {cum, steps}) : [];
   if (mode === 'car') R.lights = await routeLights(pts).catch(() => null);
   addLaneCounts(R); // fills in while driving starts
   return R;
@@ -2480,24 +2498,39 @@ async function navFix(c) {
   NAV.fixArgs = {q, pos, on:bd <= 50, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
   if (has3D()) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); }
   const fast = !NAV.foot && (NAV.limit || 50) >= 70; // changing lanes takes longer on fast roads, so everything comes earlier there
-  const guide = NAV.foot ? {html:'', hint:''} : laneGuide(next), showLanes = dNext < (fast ? 2500 : 1200);
+  // a junction before the turn where we go straight on but must be in the right lanes (close to the turn, the turn's own advice rules)
+  const mid = R.mid.find(m => m.at > pos + 8 && next.at - m.at > (fast ? 300 : 150)), dMid = mid ? mid.at - pos : Infinity, midOn = dMid < (fast ? 1200 : 500);
+  const guide = NAV.foot ? {html:'', hint:''} : midOn ? laneGuide(mid) : laneGuide(next), showLanes = midOn || dNext < (fast ? 2500 : 1200);
   const lh = showLanes ? guide.html : ''; if ($('#navLanes').dataset.h !== lh) { $('#navLanes').innerHTML = lh; $('#navLanes').dataset.h = lh; }
-  $('#navHint').textContent = showLanes ? guide.hint : '';
+  $('#navHint').textContent = !showLanes ? '' : midOn ? `${T.fmtDist(dMid)} · ${T.mv.straight} · ${guide.hint}` : guide.hint;
   const after = next.key === 'arrive' ? null : R.steps.find(st => st.at > next.at + 5 && !/^(straight|arrive|via)$/.test(st.key));
   const then = after && after.at - next.at < (fast ? 500 : 250) ? N().then(T.mv[after.key] || T.mvRound(after.exit || 1)) : '';
   $('#navThen').textContent = then && dNext < (fast ? 1200 : 600) ? then : '';
   // voice prompts: far / near (with lane advice) / now
+  let turned = false;
   const [early, far, near, at] = NAV.foot ? [0, 0, 100, 20] : fast ? [2000, 1000, 400, 120] : [0, 600, 250, 50];
   // prompts per turn: 2 km (fast roads only), 1 km / 600 m, 400 m / 250 m, and at the turn; lane advice in all but the last.
   // A prompt only fires if the previous one was more than 150 m earlier, so nothing repeats.
   if (next.key !== 'straight' && next.key !== 'arrive') { // arrival has its own message
-    const end = T.en ? '. ' : '。', laneTxt = (guide.hint ? guide.hint + end : '') + (then && dNext <= far ? then + end : '');
+    const end = T.en ? '. ' : '。', laneTxt = (guide.hint && !midOn ? guide.hint + end : '') + (then && dNext <= far ? then + end : '');
     const ahead = step => T.inDist((T.sayDist || T.fmtDist)(Math.round(dNext / step) * step)) + stepText(next) + end + laneTxt;
     const stage = dNext <= at ? 'now' : dNext <= near ? 'near' : dNext <= far ? 'far' : dNext <= early ? 'early' : null;
     if (stage && !next.said.has(stage) && (stage === 'now' || next.lastAt == null || next.lastAt - dNext > 150)) {
-      next.said.add(stage); next.lastAt = dNext;
+      next.said.add(stage); next.lastAt = dNext; turned = true;
+      next.owe = midOn && stage !== 'now'; // lane advice for the turn waits until the junction before it is behind us
       speak(stage === 'now' ? stepText(next) : ahead(stage === 'near' ? 10 : 50));
+    } else if (next.owe && !midOn) {
+      next.owe = false; if (guide.hint && dNext > at + 50) { next.lastAt = dNext; turned = true; speak(ahead(dNext > 600 ? 50 : 10), true); }
     }
+  }
+  // going straight on, but not every lane does: say it once, early enough to change lanes
+  // once more nearer the junction when a good part of the lanes leave the road
+  const again = midOn && mid.said && !mid.said2 && mid.said - dMid > (fast ? 400 : 200) && dMid < (fast ? 400 : 180) && mid.adv.n * 2 <= mid.lanes.length + 1;
+  if (midOn && !turned && (again || !mid.said && dMid < (fast ? 1000 : 400))) {
+    if (again) mid.said2 = true; else mid.said = dMid; const same = NAV.midLast, key = mid.adv.side + mid.adv.n + '/' + mid.lanes.length;
+    NAV.midLast = {key, at:mid.at, R};
+    if (dMid > 80 && !(same && !again && same.R === R && same.key === key && mid.at - same.at < 300)) // the same lanes again just after: no need to repeat
+      speak(T.inDist((T.sayDist || T.fmtDist)(Math.round(dMid / 10) * 10)) + T.mv.straight + (T.en ? '. ' : '。') + guide.hint + (T.en ? '. ' : '。'), true);
   }
   // cameras ahead
   const cam = !NAV.foot && R.cams.find(x => !x.said && x.at - pos > 0 && x.at - pos < 400);
