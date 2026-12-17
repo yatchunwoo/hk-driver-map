@@ -209,7 +209,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (all != null) for (Voice v : all) {
             String tag = v.getLocale().toLanguageTag();
             boolean fits = lang.equals("zh-HK") ? tag.startsWith("yue") || tag.equals("zh-HK") : lang.equals("zh-CN") ? tag.equals("zh-CN") || tag.equals("cmn-CN") : tag.split("-")[0].equals(lang.split("-")[0]);
-            if (fits && !v.isNetworkConnectionRequired() && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) l.add(v);
+            if (fits && !v.getName().endsWith("-language") /* just the default again */ && !v.isNetworkConnectionRequired() && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) l.add(v);
         }
         l.sort(Comparator.comparing((Voice v) -> !v.getLocale().toLanguageTag().equals(lang)).thenComparing(Voice::getName));
         return l;
