@@ -186,6 +186,8 @@
   .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
   #heard{font-size:13px;background:var(--soft);border-radius:10px;padding:6px 10px}
 
+  .card > .head{order:-2}.card > .stats{order:-1} /* time and distance first */
+  .card .actions{position:sticky;bottom:0;z-index:2;margin:0 -12px;padding:8px 12px;background:var(--panel);box-shadow:0 -6px 10px -8px rgba(0,0,0,.3)} /* Start stays in view without scrolling */
   .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
   .card .head{display:flex;gap:10px;align-items:flex-start}
   .badge{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
