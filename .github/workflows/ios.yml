@@ -2,7 +2,7 @@ name: Build and test the iPhone app
 on:
   push:
     branches: [ios-app, main]
-    paths: ['ios/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', '!ios/shots.sh', '!ios/release.py', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
