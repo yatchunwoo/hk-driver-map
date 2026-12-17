@@ -348,6 +348,24 @@
 </section>
 
 <script>
+// ---- inside our Android app: the phone's own GPS, voice and microphone (android/) ----
+const APP = window.AppNative || null, tell = (t, o) => APP.postMessage(JSON.stringify({t, ...o}));
+if (APP) {
+  APP.onmessage = e => { const m = JSON.parse(e.data); ({
+    loc:() => onGps({coords:m}), locErr:() => onGpsErr({code:m.code}), end:() => { if (NAV.on) endNav(); }, tick:() => navTick(),
+    noVoice:() => { if (!APP.warned) toast(IN().voice, 8000); APP.warned = true; },
+    ear:() => rec?.onresult?.({results:[m.list.map(transcript => ({transcript}))]}), earErr:() => rec?.onerror?.({error:m.error}), earEnd:() => rec?.onend?.(),
+  })[m.t]?.(); };
+  // the app's browser has no speech of its own: give the rest of the page the same names to call
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  Object.defineProperty(window, 'speechSynthesis', {configurable:true, value:{cancel() { tell('hush'); }, resume() {}, getVoices:() => [], speak(u) { if (u.text.trim()) tell('say', {text:u.text, lang:u.lang, queue:true}); }}});
+  window.SpeechRecognition = class { start() { tell('listen', {lang:this.lang}); } abort() { tell('unlisten'); } };
+  window.appBack = () => { // the phone's back button: close the topmost open thing; false = nothing was open
+    if (!$('#navUI').hidden && !$('#navList').hidden) { $('#navList').hidden = true; return true; }
+    if (!$('#layers').hidden) { $('#layers').hidden = true; return true; }
+    return false;
+  };
+}
 // ===================== Languages =====================
 // voice: BCP-47 tag used for speech recognition and speech synthesis
 const I18N = {
@@ -1012,6 +1030,7 @@ function onGpsErr(e) {
 }
 let gpsWatch = null;
 function startGps() {
+  if (APP) return tell('gps');
   if (!navigator.geolocation) return onGpsErr({code:0});
   if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
   gpsWatch = navigator.geolocation.watchPosition(onGps, onGpsErr, {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
@@ -1587,15 +1606,15 @@ let searchId = 0;
 // metres added when ranking: an unconfirmed mall toilet gives way to a mapped one, a famous sight comes before a minor one
 // ---- install as an app ----
 const INS = {
-  'zh-HK':{btn:'安裝落手機主畫面', ios:'用 Safari 開呢頁，撳「分享」⬆️，再揀「加入主畫面」。', other:'撳瀏覽器右上角 ⋮，再揀「安裝應用程式」或者「加到主畫面」。', done:'已安裝，可以喺主畫面開。'},
-  'zh-CN':{btn:'安装到手机主屏幕', ios:'用 Safari 打开本页，点“分享”⬆️，再选“添加到主屏幕”。', other:'点浏览器右上角 ⋮，再选“安装应用”或“添加到主屏幕”。', done:'已安装，可从主屏幕打开。'},
-  en:{btn:'Install on your home screen', ios:'Open this page in Safari, tap Share ⬆️, then Add to Home Screen.', other:'Tap ⋮ in your browser, then Install app or Add to Home screen.', done:'Installed. Open it from your home screen.'},
-  es:{btn:'Instalar en la pantalla de inicio', ios:'Abre esta página en Safari, toca Compartir ⬆️ y luego Añadir a pantalla de inicio.', other:'Toca ⋮ en el navegador y luego Instalar aplicación o Añadir a pantalla de inicio.', done:'Instalada. Ábrela desde la pantalla de inicio.'},
-  hi:{btn:'होम स्क्रीन पर इंस्टॉल करें', ios:'यह पेज Safari में खोलें, शेयर ⬆️ दबाएँ, फिर "होम स्क्रीन में जोड़ें" चुनें।', other:'ब्राउज़र में ⋮ दबाएँ, फिर "ऐप इंस्टॉल करें" या "होम स्क्रीन पर जोड़ें" चुनें।', done:'इंस्टॉल हो गया। होम स्क्रीन से खोलें।'},
+  'zh-HK':{btn:'安裝落手機主畫面', ios:'用 Safari 開呢頁，撳「分享」⬆️，再揀「加入主畫面」。', other:'撳瀏覽器右上角 ⋮，再揀「安裝應用程式」或者「加到主畫面」。', done:'已安裝，可以喺主畫面開。', voice:'部電話未有呢種語言嘅語音。去「設定」→「文字轉語音」下載語音。'},
+  'zh-CN':{btn:'安装到手机主屏幕', ios:'用 Safari 打开本页，点“分享”⬆️，再选“添加到主屏幕”。', other:'点浏览器右上角 ⋮，再选“安装应用”或“添加到主屏幕”。', done:'已安装，可从主屏幕打开。', voice:'手机没有这种语言的语音。请到“设置”→“文字转语音”下载语音。'},
+  en:{btn:'Install on your home screen', ios:'Open this page in Safari, tap Share ⬆️, then Add to Home Screen.', other:'Tap ⋮ in your browser, then Install app or Add to Home screen.', done:'Installed. Open it from your home screen.', voice:'This phone has no voice for this language. Download one in Settings → Text-to-speech.'},
+  es:{btn:'Instalar en la pantalla de inicio', ios:'Abre esta página en Safari, toca Compartir ⬆️ y luego Añadir a pantalla de inicio.', other:'Toca ⋮ en el navegador y luego Instalar aplicación o Añadir a pantalla de inicio.', done:'Instalada. Ábrela desde la pantalla de inicio.', voice:'Este teléfono no tiene voz para este idioma. Descárgala en Ajustes → Texto a voz.'},
+  hi:{btn:'होम स्क्रीन पर इंस्टॉल करें', ios:'यह पेज Safari में खोलें, शेयर ⬆️ दबाएँ, फिर "होम स्क्रीन में जोड़ें" चुनें।', other:'ब्राउज़र में ⋮ दबाएँ, फिर "ऐप इंस्टॉल करें" या "होम स्क्रीन पर जोड़ें" चुनें।', done:'इंस्टॉल हो गया। होम स्क्रीन से खोलें।', voice:'फ़ोन में इस भाषा की आवाज़ नहीं है। सेटिंग → टेक्स्ट-टू-स्पीच में डाउनलोड करें।'},
 };
 const IN = () => INS[lang] || INS.en;
 let installAsk = null;
-const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installed = () => !!APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 $('#btnInstall').hidden = installed();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAsk = e; });
 addEventListener('appinstalled', () => { installAsk = null; $('#btnInstall').hidden = true; toast(IN().done, 5000); });
@@ -2510,6 +2529,7 @@ async function startNav(dest, opts = {}) {
   routeLayer.clearLayers();
   NAV.line = L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer);
   map.setView(from, 17);
+  if (APP) tell('nav', {on:true, title:nameOf(dest) || T.navStart, end:T.navEnd});
   NAV.fixArgs = null; startNav3D();
   navFix({latitude:from[0], longitude:from[1], speed:null});
   if (dest.park && /no|tight/.test(heightState(dest.park)) && !NAV.foot && heightState(dest.park) !== 'unknown') { speak(heightSay(dest.park), true); navAlert('⚠️ ' + T.heightLim(dest.park.hgt)); } // better to know before driving off
@@ -2517,6 +2537,7 @@ async function startNav(dest, opts = {}) {
   if (opts.preview) navSim(50, 4);
 }
 function endNav() {
+  if (APP) tell('nav', {on:false});
   NAV.on = false; NAV.sim && clearInterval(NAV.sim); NAV.sim = null; NAV.fast = 1;
   if (typeof N3 !== 'undefined') N3.stop();
   if (NAV.last) map.setView(NAV.last.q, 16, {animate:false});
@@ -2584,6 +2605,7 @@ async function navFix(c) {
   NAV.pos = pos; if (NAV.shown !== next) { NAV.shown = next; if (!$('#navList').hidden) showNavList(true); }
   $('#navDist').textContent = T.fmtDist(dNext);
   $('#navText').textContent = stepText(next);
+  if (APP) { const n = T.fmtDist(dNext) + ' · ' + stepText(next); if (n !== NAV.note) { NAV.note = n; tell('note', {title:n, text:nameOf(NAV.dest)}); } } // shown on the lock screen
   NAV.fixArgs = {q, pos, on:bd <= tol, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
   if (has3D()) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); }
   const fast = !NAV.foot && (NAV.limit || 50) >= 70; // changing lanes takes longer on fast roads, so everything comes earlier there

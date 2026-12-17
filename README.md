@@ -120,3 +120,8 @@
 
 - `manifest.webmanifest`、`icons/`（`python tools/build_icons.py`）同 `sw.js` 令網站可以裝落手機主畫面。
 - `sw.js`：自己嘅檔案永遠先攞最新，冇網絡或者等超過 6 秒先用舊版；即時資料同地圖圖塊唔會儲存。
+
+## Android app
+
+- `android/`：原生外殼，開網站本身，用手機原生 GPS、語音同咪；導航時有通知，熄螢幕都繼續。只有我哋網站先可以同原生功能溝通。
+- 砌測試版：`cd android && ./gradlew assembleDebug`。上架簽名用 `android/keystore.properties`（唔會上傳）。
