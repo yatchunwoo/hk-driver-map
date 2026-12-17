@@ -254,6 +254,8 @@
     #layers{right:auto;left:420px;top:calc(var(--safe-t) + 66px)}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  /* phones show an empty date box with no text at all: say what it means */
+  @media (pointer:coarse){#departAt[data-hint]:not([data-hint=""])::before{content:attr(data-hint);white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -938,6 +940,7 @@ function dist(a, b) {
 }
 const SRC = {'康文署':['康文署','康文署','LCSD'],'旅遊事務署':['旅遊事務署','旅游事务署','Tourism Commission'],'OpenStreetMap':['© OpenStreetMap contributors','© OpenStreetMap contributors','© OpenStreetMap contributors'],'澳門交通事務局':['澳門交通事務局','澳门交通事务局','Macau DSAT'],'地政總署':['地政總署','地政总署','Lands Department'],'環境保護署':['環境保護署','环境保护署','EPD'],'食環署':['食環署','食环署','FEHD'],'運輸署':['運輸署','运输署','Transport Department']};
 const srcName = s => (SRC[s] || [s, s, s])[lang === 'zh-HK' ? 0 : lang === 'zh-CN' ? 1 : 2];
+const PICK_TIME = {'zh-HK':'揀時間', 'zh-CN':'选择时间', en:'Choose time', es:'Elegir hora', hi:'समय चुनें'};
 const nameOf = p => (T.en && p.ne) ? p.ne : p.n;
 // 18 districts (Lands Department place list gives the Chinese short name at the end)
 const DIST_EN = {'中西':'Central and Western', '灣仔':'Wan Chai', '東':'Eastern', '南':'Southern', '油尖旺':'Yau Tsim Mong', '深水埗':'Sham Shui Po', '九龍城':'Kowloon City', '黃大仙':'Wong Tai Sin', '觀塘':'Kwun Tong', '葵青':'Kwai Tsing', '荃灣':'Tsuen Wan', '屯門':'Tuen Mun', '元朗':'Yuen Long', '北':'North', '大埔':'Tai Po', '沙田':'Sha Tin', '西貢':'Sai Kung', '離島':'Islands'};
@@ -2209,7 +2212,7 @@ function renderDest() {
       <div class="trip"><span>${T.tripRev ? '' : esc(T.tripFrom) + ' '}<b>${esc(state.originSrc === 'gps' ? T.me : state.originSrc === 'pick' ? originLabel() : T.none)}</b>${T.tripRev ? ' ' + esc(T.tripFrom) : ''} <button class="chip" id="chgOrigin" style="padding:2px 8px;font-size:12px">✎</button></span>
         ${state.stops.map((st, i) => `<span class="leg"><span class="stopPin" style="width:20px;height:20px;font-size:11px">${i + 1}</span><b>${esc(nameOf(st))}</b>${r.legs?.[i] != null ? `<span class="src">≈ ${hhmm(new Date(tripStart() + r.legs.slice(0, i + 1).reduce((a, b) => a + b, 0) * 1000))}</span>` : ''}<button class="chip rmStop" data-i="${i}" style="padding:2px 8px;font-size:12px" aria-label="${esc(T.cancelLbl)}">✕</button></span>`).join('')}
         <span class="leg"><button class="chip" id="addStop" style="padding:4px 10px;font-size:13px">＋ ${esc(T.addStop)}</button>
-          <select id="timeMode" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--panel);color:var(--ink)"><option value="depart"${state.timeMode === 'depart' ? ' selected' : ''}>🕒 ${esc(T.timeDep)}</option><option value="arrive"${state.timeMode === 'arrive' ? ' selected' : ''}>🏁 ${esc(T.timeArr)}</option></select><input type="datetime-local" id="departAt" value="${localInput(state.timeMode === 'arrive' ? state.arriveBy : (state.depart && state.timeMode === 'depart' ? state.depart : null))}">
+          <select id="timeMode" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--panel);color:var(--ink)"><option value="depart"${state.timeMode === 'depart' ? ' selected' : ''}>🕒 ${esc(T.timeDep)}</option><option value="arrive"${state.timeMode === 'arrive' ? ' selected' : ''}>🏁 ${esc(T.timeArr)}</option></select><input type="datetime-local" id="departAt" data-hint="${(state.timeMode === 'arrive' ? state.arriveBy : state.depart) ? '' : esc(state.timeMode === 'arrive' ? PICK_TIME[lang] : T.departNow)}" value="${localInput(state.timeMode === 'arrive' ? state.arriveBy : (state.depart && state.timeMode === 'depart' ? state.depart : null))}">
           ${state.depart || state.arriveBy ? `<button class="chip" id="departNow" style="padding:2px 8px;font-size:12px">${esc(T.departNow)}</button>` : ''}</span>
         ${state.timeMode === 'arrive' && state.arriveBy && r.t != null ? `<span class="leg"><b style="color:var(--ok)">⏰ ${esc(T.leaveAt(hhmm(state.depart)))}</b></span>` : ''}</div>
       <div class="stats">

@@ -33,27 +33,35 @@
 
   <section lang="zh-HK" data-l="zh-HK">
     <h1>私隱政策</h1>
-    <p class="meta">最後更新：2026 年 11 月 30 日</p>
-    <p>「香港車主地圖」唔使登記、冇帳戶，亦唔會喺我哋嘅伺服器儲存你嘅個人資料。以下講清楚邊啲資料會經過邊度。</p>
+    <p class="meta">最後更新：2026 年 12 月 17 日</p>
+    <p>「香港車主地圖」（網站同 Android app「車主地圖」）唔使登記、冇帳戶，亦唔會喺我哋嘅伺服器儲存你嘅個人資料。以下講清楚邊啲資料會經過邊度。</p>
     <h2>你嘅位置</h2>
     <ul>
-      <li>你允許定位之後，位置只喺你部手機嘅瀏覽器入面用嚟搵最近嘅設施。</li>
-      <li>計路線時，出發點同目的地嘅座標會傳送去 OpenStreetMap 嘅路線服務（routing.openstreetmap.de，由 FOSSGIS 營運）。</li>
-      <li>彩色地圖同立體地圖由 OpenFreeMap（tiles.openfreemap.org）提供，程式由 unpkg.com 載入；佢哋會見到你嘅 IP 地址，同埋你睇緊邊一區地圖。</li>
-      <li>㩒「開始導航」會打開 Google 地圖，之後受 Google 嘅私隱政策管理。</li>
+      <li>你允許定位之後，你嘅位置會喺手機入面用嚟搵最近嘅設施同帶路。我哋唔會儲存你嘅位置。</li>
+      <li>計路線時（包括導航途中行錯路要重新計），出發點、途經點同目的地嘅座標會傳送去 OpenStreetMap 嘅路線服務：routing.openstreetmap.de（FOSSGIS 營運）同後備嘅 router.project-osrm.org。</li>
+      <li>地圖由地政總署、OpenFreeMap（tiles.openfreemap.org）同 OpenStreetMap 提供，部分程式由 unpkg.com 載入；佢哋會見到你嘅 IP 地址，同埋你睇緊邊一區地圖。</li>
+      <li>搵地址時，你打嘅字會傳送去政府嘅地址搜尋服務（www.als.gov.hk）。</li>
+      <li>如果你揀用 Google、百度或者高德地圖開，目的地（同出發地）會交畀嗰個 app，之後受佢哋嘅私隱政策管理。</li>
+    </ul>
+    <h2>Android app 嘅權限</h2>
+    <ul>
+      <li><b>位置：</b>用嚟搵附近設施同導航。只有你開始咗導航，熄咗螢幕或者轉去其他 app 先會繼續用位置，期間會一直顯示通知；撳「結束」就即刻停。冇導航嗰陣，離開 app 就唔會再攞位置。</li>
+      <li><b>咪高峰：</b>只會喺你㩒 🎤 之後用。</li>
+      <li><b>通知：</b>只用嚟顯示導航，冇推廣通知。</li>
+      <li>唔允許都可以用：可以自己喺地圖揀出發地同打字搜尋。你可以隨時喺手機設定收回權限。</li>
     </ul>
     <h2>語音</h2>
     <ul>
-      <li>㩒 🎤 時，語音由你部手機嘅瀏覽器處理。Chrome 通常會傳送錄音去 Google，Safari 會傳去 Apple，用嚟轉做文字。我哋收唔到你嘅錄音。</li>
+      <li>㩒 🎤 時，語音由你部手機嘅瀏覽器或者語音辨識服務處理（Android 通常係 Google，iPhone 係 Apple），錄音可能會傳送去佢哋嗰度轉做文字。我哋收唔到你嘅錄音。</li>
       <li>讀出結果用嘅係手機內置嘅語音。</li>
     </ul>
     <h2>地圖同數據</h2>
     <ul>
       <li>地圖由地政總署提供，即時車位由運輸署提供。你嘅瀏覽器向佢哋攞資料時，佢哋會見到你嘅 IP 地址，好似瀏覽任何網站一樣。</li>
-      <li>網站寄存喺 Cloudflare／GitHub，佢哋會有一般嘅伺服器記錄（例如 IP、時間）。</li>
+      <li>網站寄存喺 Cloudflare／GitHub，佢哋會有一般嘅伺服器記錄（例如 IP、時間、載入咗邊一區嘅地圖資料）。</li>
     </ul>
     <h2>喺你手機上儲存嘅嘢</h2>
-    <p>只會記住你揀嘅語言同油種（瀏覽器 localStorage）。冇 cookie、冇追蹤、冇分析工具。</p>
+    <p>只會喺你部手機記住你嘅選擇：語言、地圖款式、車種、車高、油種同耗油／耗電量，同你自己儲存嘅屋企、公司、收藏同泊車位置，以及最近去過嘅目的地。冇 cookie、冇追蹤、冇分析工具。想刪除，可以清除瀏覽器嘅網站資料；用 app 就清除 app 嘅儲存空間或者解除安裝。我哋冇你嘅資料副本。</p>
     <h2>報料優惠</h2>
     <p>報料會喺 GitHub 開一個公開嘅 Issue，任何人都睇到，亦需要你自己嘅 GitHub 帳戶。請唔好寫個人資料。</p>
     <h2>廣告同贊助</h2>
@@ -65,27 +73,35 @@
 
   <section lang="zh-CN" data-l="zh-CN" hidden>
     <h1>隐私政策</h1>
-    <p class="meta">最后更新：2026 年 11 月 30 日</p>
-    <p>“香港车主地图”无需注册、没有账户，也不会在我们的服务器储存你的个人资料。以下说明哪些资料会经过哪里。</p>
+    <p class="meta">最后更新：2026 年 12 月 17 日</p>
+    <p>“香港车主地图”（网站和 Android 应用“車主地圖”）无需注册、没有账户，也不会在我们的服务器储存你的个人资料。以下说明哪些资料会经过哪里。</p>
     <h2>你的位置</h2>
     <ul>
-      <li>你允许定位后，位置只在你手机的浏览器里用来寻找最近的设施。</li>
-      <li>计算路线时，出发点和目的地的坐标会发送到 OpenStreetMap 的路线服务（routing.openstreetmap.de，由 FOSSGIS 运营）。</li>
-      <li>彩色地图和立体地图由 OpenFreeMap（tiles.openfreemap.org）提供，程序由 unpkg.com 载入；它们会看到你的 IP 地址，以及你正在看哪一区地图。</li>
-      <li>按“开始导航”会打开 Google 地图，之后受 Google 的隐私政策约束。</li>
+      <li>你允许定位后，你的位置会在手机里用来寻找最近的设施和导航。我们不会储存你的位置。</li>
+      <li>计算路线时（包括导航途中走错路重新计算），出发点、途经点和目的地的坐标会发送到 OpenStreetMap 的路线服务：routing.openstreetmap.de（FOSSGIS 运营）和备用的 router.project-osrm.org。</li>
+      <li>地图由地政总署、OpenFreeMap（tiles.openfreemap.org）和 OpenStreetMap 提供，部分程序由 unpkg.com 载入；它们会看到你的 IP 地址，以及你正在看哪一区地图。</li>
+      <li>查找地址时，你输入的文字会发送到政府的地址搜索服务（www.als.gov.hk）。</li>
+      <li>如果你选择用 Google、百度或高德地图打开，目的地（和出发地）会交给该应用，之后受它们的隐私政策约束。</li>
+    </ul>
+    <h2>Android 应用的权限</h2>
+    <ul>
+      <li><b>位置：</b>用来寻找附近设施和导航。只有在你开始导航后，关屏或切换到其他应用时才会继续使用位置，期间会一直显示通知；按“结束”立即停止。没有导航时，离开应用就不再获取位置。</li>
+      <li><b>麦克风：</b>只在你按 🎤 之后使用。</li>
+      <li><b>通知：</b>只用来显示导航，没有推广通知。</li>
+      <li>不允许也可以使用：可以自己在地图上选出发地和打字搜索。你可以随时在手机设置收回权限。</li>
     </ul>
     <h2>语音</h2>
     <ul>
-      <li>按 🎤 时，语音由你手机的浏览器处理。Chrome 通常会把录音发送给 Google，Safari 会发给 Apple，用来转成文字。我们收不到你的录音。</li>
+      <li>按 🎤 时，语音由你手机的浏览器或语音识别服务处理（Android 通常是 Google，iPhone 是 Apple），录音可能会发送给它们转成文字。我们收不到你的录音。</li>
       <li>朗读结果使用手机内置的语音。</li>
     </ul>
     <h2>地图和数据</h2>
     <ul>
       <li>地图由地政总署提供，实时车位由运输署提供。你的浏览器向它们获取资料时，它们会看到你的 IP 地址，和浏览任何网站一样。</li>
-      <li>网站托管在 Cloudflare／GitHub，它们会有一般的服务器记录（例如 IP、时间）。</li>
+      <li>网站托管在 Cloudflare／GitHub，它们会有一般的服务器记录（例如 IP、时间、载入了哪一区的地图数据）。</li>
     </ul>
     <h2>储存在你手机上的内容</h2>
-    <p>只会记住你选择的语言和油种（浏览器 localStorage）。没有 cookie、没有追踪、没有分析工具。</p>
+    <p>只会在你的手机记住你的选择：语言、地图样式、车种、车高、油种和油耗／电耗，以及你自己储存的住家、公司、收藏和停车位置，以及最近的目的地。没有 cookie、没有追踪、没有分析工具。想删除，可以清除浏览器的网站数据；用应用则清除应用的存储空间或卸载。我们没有你的资料副本。</p>
     <h2>报料优惠</h2>
     <p>报料会在 GitHub 开一个公开的 Issue，任何人都看得到，也需要你自己的 GitHub 账户。请不要写个人资料。</p>
     <h2>广告和赞助</h2>
@@ -97,27 +113,35 @@
 
   <section lang="en" data-l="en" hidden>
     <h1>Privacy policy</h1>
-    <p class="meta">Last updated: 30 November 2026</p>
-    <p>HK Driver Map needs no sign-up, has no accounts, and does not store your personal data on our servers. Here is where your data goes.</p>
+    <p class="meta">Last updated: 17 December 2026</p>
+    <p>HK Driver Map (the website and the Android app “車主地圖”) needs no sign-up, has no accounts, and does not store your personal data on our servers. Here is where your data goes.</p>
     <h2>Your location</h2>
     <ul>
-      <li>Once you allow location, it is used only inside your phone's browser to find the nearest places.</li>
-      <li>To work out a route, the start and destination coordinates are sent to the OpenStreetMap routing service (routing.openstreetmap.de, run by FOSSGIS).</li>
-      <li>The colour map and 3D map come from OpenFreeMap (tiles.openfreemap.org), using code loaded from unpkg.com. They can see your IP address and which map area you are viewing.</li>
-      <li>“Start navigation” opens Google Maps, where Google's privacy policy applies.</li>
+      <li>Once you allow location, it is used on your phone to find the nearest places and to guide you. We never store your location.</li>
+      <li>To work out a route (and to work it out again if you leave it while navigating), the start, stop and destination coordinates are sent to OpenStreetMap routing services: routing.openstreetmap.de (run by FOSSGIS) and, as a backup, router.project-osrm.org.</li>
+      <li>Maps come from the Lands Department, OpenFreeMap (tiles.openfreemap.org) and OpenStreetMap, with some code loaded from unpkg.com. They can see your IP address and which map area you are viewing.</li>
+      <li>When you search for an address, the words you type are sent to the government address lookup service (www.als.gov.hk).</li>
+      <li>If you choose to open Google, Baidu or Amap, the destination (and start) is passed to that app, where its own privacy policy applies.</li>
+    </ul>
+    <h2>Android app permissions</h2>
+    <ul>
+      <li><b>Location:</b> to find nearby places and to navigate. Location keeps being used with the screen off or while you use another app only after you start navigation. A notification is shown the whole time, and tapping End stops it at once. When you are not navigating, the app stops reading location as soon as you leave it.</li>
+      <li><b>Microphone:</b> used only after you tap 🎤.</li>
+      <li><b>Notifications:</b> only to show navigation. No promotions.</li>
+      <li>You can say no and still use the app: pick a starting point on the map and type your search. You can withdraw a permission at any time in your phone's settings.</li>
     </ul>
     <h2>Voice</h2>
     <ul>
-      <li>When you tap 🎤, your browser handles the speech. Chrome usually sends the audio to Google and Safari to Apple to turn it into text. We never receive your recording.</li>
+      <li>When you tap 🎤, your phone's browser or speech recognition service handles the speech (usually Google on Android, Apple on iPhone). The audio may be sent to them to turn it into text. We never receive your recording.</li>
       <li>Results are read aloud with your phone's built-in voices.</li>
     </ul>
     <h2>Maps and data</h2>
     <ul>
       <li>Maps come from the Lands Department and live parking spaces from the Transport Department. When your browser fetches them, they see your IP address, as with any website.</li>
-      <li>The site is hosted on Cloudflare / GitHub, which keep normal server logs (such as IP and time).</li>
+      <li>The site is hosted on Cloudflare / GitHub, which keep normal server logs (such as IP, time and which area's map data was loaded).</li>
     </ul>
     <h2>Stored on your phone</h2>
-    <p>Only your chosen language and fuel type (browser localStorage). No cookies, no tracking, no analytics.</p>
+    <p>Only your choices, kept on your phone: language, map style, vehicle, vehicle height, fuel type and consumption, any home, work, favourites and parking spot you save, and your recent destinations. No cookies, no tracking, no analytics. To delete them, clear the site data in your browser, or clear the app's storage or uninstall it. We hold no copy.</p>
     <h2>Reporting deals</h2>
     <p>A report opens a public GitHub issue that anyone can read, and needs your own GitHub account. Please do not include personal details.</p>
     <h2>Ads and sponsors</h2>
@@ -129,27 +153,35 @@
 
   <section lang="es" data-l="es" hidden>
     <h1>Política de privacidad</h1>
-    <p class="meta">Última actualización: 30 de noviembre de 2026</p>
-    <p>HK Driver Map no necesita registro, no tiene cuentas y no guarda tus datos personales en nuestros servidores. Esto es a dónde van tus datos.</p>
+    <p class="meta">Última actualización: 17 de diciembre de 2026</p>
+    <p>HK Driver Map (la web y la aplicación Android «車主地圖») no necesita registro, no tiene cuentas y no guarda tus datos personales en nuestros servidores. Esto es a dónde van tus datos.</p>
     <h2>Tu ubicación</h2>
     <ul>
-      <li>Cuando permites la ubicación, solo se usa dentro del navegador de tu móvil para buscar los lugares más cercanos.</li>
-      <li>Para calcular una ruta, las coordenadas de salida y destino se envían al servicio de rutas de OpenStreetMap (routing.openstreetmap.de, gestionado por FOSSGIS).</li>
-      <li>El mapa en color y el mapa 3D proceden de OpenFreeMap (tiles.openfreemap.org) y usan código cargado desde unpkg.com. Pueden ver tu dirección IP y la zona del mapa que estás viendo.</li>
-      <li>«Iniciar navegación» abre Google Maps, donde se aplica la política de privacidad de Google.</li>
+      <li>Cuando permites la ubicación, se usa en tu móvil para buscar los lugares más cercanos y guiarte. Nunca guardamos tu ubicación.</li>
+      <li>Para calcular una ruta (y recalcularla si te desvías durante la navegación), las coordenadas de salida, paradas y destino se envían a servicios de rutas de OpenStreetMap: routing.openstreetmap.de (gestionado por FOSSGIS) y, como reserva, router.project-osrm.org.</li>
+      <li>Los mapas son del Lands Department, OpenFreeMap (tiles.openfreemap.org) y OpenStreetMap, con parte del código cargado desde unpkg.com. Pueden ver tu dirección IP y la zona del mapa que estás viendo.</li>
+      <li>Al buscar una dirección, el texto que escribes se envía al servicio de direcciones del Gobierno (www.als.gov.hk).</li>
+      <li>Si eliges abrir Google, Baidu o Amap, el destino (y la salida) pasa a esa aplicación, donde se aplica su propia política de privacidad.</li>
+    </ul>
+    <h2>Permisos de la aplicación Android</h2>
+    <ul>
+      <li><b>Ubicación:</b> para buscar lugares cercanos y navegar. Solo después de iniciar la navegación se sigue usando con la pantalla apagada o mientras usas otra aplicación. Durante ese tiempo siempre se muestra una notificación, y al pulsar Salir se detiene al instante. Si no estás navegando, la aplicación deja de leer la ubicación en cuanto sales de ella.</li>
+      <li><b>Micrófono:</b> solo después de pulsar 🎤.</li>
+      <li><b>Notificaciones:</b> solo para mostrar la navegación. Sin promociones.</li>
+      <li>Puedes negarte y seguir usándola: elige la salida en el mapa y escribe la búsqueda. Puedes retirar un permiso en cualquier momento en los ajustes del móvil.</li>
     </ul>
     <h2>Voz</h2>
     <ul>
-      <li>Al pulsar 🎤, tu navegador procesa la voz. Chrome suele enviar el audio a Google y Safari a Apple para convertirlo en texto. Nosotros nunca recibimos tu grabación.</li>
+      <li>Al pulsar 🎤, la voz la procesa el navegador o el servicio de reconocimiento de voz de tu móvil (normalmente Google en Android y Apple en iPhone). El audio puede enviarse a ellos para convertirlo en texto. Nosotros nunca recibimos tu grabación.</li>
       <li>Los resultados se leen con las voces integradas de tu móvil.</li>
     </ul>
     <h2>Mapas y datos</h2>
     <ul>
       <li>Los mapas son del Lands Department y las plazas libres del Transport Department. Cuando tu navegador los descarga, ven tu dirección IP, como en cualquier web.</li>
-      <li>La web está alojada en Cloudflare / GitHub, que guardan registros normales del servidor (como IP y hora).</li>
+      <li>La web está alojada en Cloudflare / GitHub, que guardan registros normales del servidor (como IP, hora y la zona cuyos datos de mapa se cargaron).</li>
     </ul>
     <h2>Guardado en tu móvil</h2>
-    <p>Solo el idioma y el tipo de combustible que eliges (localStorage del navegador). Sin cookies, sin rastreo, sin analítica.</p>
+    <p>Solo tus elecciones, guardadas en tu móvil: idioma, estilo de mapa, vehículo, altura del vehículo, combustible y consumo, la casa, el trabajo, los favoritos y el aparcamiento que guardes, y tus destinos recientes. Sin cookies, sin rastreo, sin analítica. Para borrarlos, elimina los datos del sitio en el navegador, o borra el almacenamiento de la aplicación o desinstálala. No tenemos ninguna copia.</p>
     <h2>Enviar ofertas</h2>
     <p>Un aviso abre una incidencia pública en GitHub que cualquiera puede leer, y necesita tu propia cuenta de GitHub. No incluyas datos personales.</p>
     <h2>Publicidad y patrocinios</h2>
@@ -161,27 +193,35 @@
 
   <section lang="hi" data-l="hi" hidden>
     <h1>गोपनीयता नीति</h1>
-    <p class="meta">पिछला अपडेट: 30 नवंबर 2026</p>
-    <p>HK Driver Map के लिए साइन-अप नहीं चाहिए, कोई अकाउंट नहीं है, और हम आपकी निजी जानकारी अपने सर्वर पर नहीं रखते। आपकी जानकारी कहाँ जाती है, यह नीचे लिखा है।</p>
+    <p class="meta">पिछला अपडेट: 17 दिसंबर 2026</p>
+    <p>HK Driver Map (वेबसाइट और Android ऐप “車主地圖”) के लिए साइन-अप नहीं चाहिए, कोई अकाउंट नहीं है, और हम आपकी निजी जानकारी अपने सर्वर पर नहीं रखते। आपकी जानकारी कहाँ जाती है, यह नीचे लिखा है।</p>
     <h2>आपकी लोकेशन</h2>
     <ul>
-      <li>अनुमति देने पर लोकेशन सिर्फ़ आपके फ़ोन के ब्राउज़र में सबसे नज़दीकी जगहें ढूंढने के लिए इस्तेमाल होती है।</li>
-      <li>रास्ता निकालने के लिए शुरुआत और मंज़िल के निर्देशांक OpenStreetMap की रूटिंग सेवा (routing.openstreetmap.de, FOSSGIS द्वारा संचालित) को भेजे जाते हैं।</li>
-      <li>रंगीन और 3D नक्शे OpenFreeMap (tiles.openfreemap.org) से आते हैं और इनका कोड unpkg.com से लोड होता है। वे आपका IP पता और आप नक्शे का कौन-सा इलाका देख रहे हैं, यह देख सकते हैं।</li>
-      <li>“नेविगेशन शुरू करें” Google Maps खोलता है, जहाँ Google की गोपनीयता नीति लागू होती है।</li>
+      <li>अनुमति देने पर आपकी लोकेशन आपके फ़ोन पर सबसे नज़दीकी जगहें ढूंढने और रास्ता बताने के लिए इस्तेमाल होती है। हम आपकी लोकेशन कभी सेव नहीं करते।</li>
+      <li>रास्ता निकालने के लिए (और नेविगेशन में रास्ता भटकने पर दोबारा निकालने के लिए) शुरुआत, बीच के पड़ाव और मंज़िल के निर्देशांक OpenStreetMap की रूटिंग सेवाओं को भेजे जाते हैं: routing.openstreetmap.de (FOSSGIS द्वारा संचालित) और बैकअप के लिए router.project-osrm.org।</li>
+      <li>नक्शे Lands Department, OpenFreeMap (tiles.openfreemap.org) और OpenStreetMap से आते हैं, और कुछ कोड unpkg.com से लोड होता है। वे आपका IP पता और आप नक्शे का कौन-सा इलाका देख रहे हैं, यह देख सकते हैं।</li>
+      <li>पता खोजने पर आपका लिखा हुआ सरकार की पता-खोज सेवा (www.als.gov.hk) को भेजा जाता है।</li>
+      <li>अगर आप Google, Baidu या Amap में खोलना चुनते हैं, तो मंज़िल (और शुरुआत) उस ऐप को दी जाती है, जहाँ उसकी अपनी गोपनीयता नीति लागू होती है।</li>
+    </ul>
+    <h2>Android ऐप की अनुमतियाँ</h2>
+    <ul>
+      <li><b>लोकेशन:</b> पास की जगहें ढूंढने और नेविगेशन के लिए। स्क्रीन बंद होने पर या दूसरा ऐप चलाते समय लोकेशन सिर्फ़ तभी इस्तेमाल होती रहती है जब आपने नेविगेशन शुरू किया हो। उस दौरान नोटिफ़िकेशन लगातार दिखता है, और “बंद करें” दबाते ही यह रुक जाता है। नेविगेशन न चल रहा हो तो ऐप से बाहर जाते ही लोकेशन लेना बंद हो जाता है।</li>
+      <li><b>माइक्रोफ़ोन:</b> सिर्फ़ 🎤 दबाने के बाद।</li>
+      <li><b>नोटिफ़िकेशन:</b> सिर्फ़ नेविगेशन दिखाने के लिए। कोई प्रचार नहीं।</li>
+      <li>अनुमति न देने पर भी ऐप चलता है: नक्शे पर शुरुआत चुनें और लिखकर खोजें। आप फ़ोन की सेटिंग में कभी भी अनुमति वापस ले सकते हैं।</li>
     </ul>
     <h2>आवाज़</h2>
     <ul>
-      <li>🎤 दबाने पर आपका ब्राउज़र आवाज़ को संभालता है। Chrome आमतौर पर ऑडियो Google को और Safari Apple को भेजता है ताकि उसे टेक्स्ट में बदला जा सके। आपकी रिकॉर्डिंग हमें कभी नहीं मिलती।</li>
+      <li>🎤 दबाने पर आपके फ़ोन का ब्राउज़र या आवाज़ पहचानने की सेवा आवाज़ को संभालती है (Android पर आमतौर पर Google, iPhone पर Apple)। ऑडियो टेक्स्ट में बदलने के लिए उन्हें भेजा जा सकता है। आपकी रिकॉर्डिंग हमें कभी नहीं मिलती।</li>
       <li>नतीजे आपके फ़ोन की बिल्ट-इन आवाज़ से पढ़े जाते हैं।</li>
     </ul>
     <h2>नक्शे और डेटा</h2>
     <ul>
       <li>नक्शे Lands Department से और लाइव पार्किंग Transport Department से आते हैं। आपका ब्राउज़र जब इन्हें लोड करता है, तो वे आपका IP पता देखते हैं, जैसे किसी भी वेबसाइट पर।</li>
-      <li>साइट Cloudflare / GitHub पर होस्ट है, जो सामान्य सर्वर लॉग (जैसे IP और समय) रखते हैं।</li>
+      <li>साइट Cloudflare / GitHub पर होस्ट है, जो सामान्य सर्वर लॉग (जैसे IP, समय और किस इलाके का नक्शा डेटा लोड हुआ) रखते हैं।</li>
     </ul>
     <h2>आपके फ़ोन पर क्या सेव होता है</h2>
-    <p>सिर्फ़ आपकी चुनी भाषा और ईंधन का प्रकार (ब्राउज़र localStorage)। कोई कुकी नहीं, कोई ट्रैकिंग नहीं, कोई एनालिटिक्स नहीं।</p>
+    <p>सिर्फ़ आपकी पसंद, आपके फ़ोन पर: भाषा, नक्शे का स्टाइल, गाड़ी, गाड़ी की ऊँचाई, ईंधन और खपत, और आपका सेव किया हुआ घर, दफ़्तर, पसंदीदा जगहें और पार्किंग की जगह, और हाल की मंज़िलें। कोई कुकी नहीं, कोई ट्रैकिंग नहीं, कोई एनालिटिक्स नहीं। हटाने के लिए ब्राउज़र में साइट का डेटा मिटाएँ, या ऐप का स्टोरेज मिटाएँ या ऐप हटा दें। हमारे पास कोई कॉपी नहीं है।</p>
     <h2>ऑफ़र बताना</h2>
     <p>ऑफ़र बताने पर GitHub पर एक सार्वजनिक issue खुलता है जिसे कोई भी पढ़ सकता है, और इसके लिए आपका अपना GitHub अकाउंट चाहिए। निजी जानकारी न लिखें।</p>
     <h2>विज्ञापन और प्रायोजन</h2>
