@@ -1,7 +1,7 @@
 """Sign the unsigned iPhone app from GitHub and, with --upload, send it to TestFlight. Runs on the owner's computer: the keys in ios/signing/ never leave it.
 python ios/release.py unsigned-app.zip path/to/rcodesign.exe [--upload]   (or just: --status)"""
 import base64, json, pathlib, plistlib, shutil, subprocess, sys, time, urllib.request, urllib.error, zipfile
-HERE = pathlib.Path(__file__).parent; KEYS = HERE / 'signing'; OUT = HERE / 'build' / 'release'
+HERE = pathlib.Path(__file__).resolve().parent; KEYS = HERE / 'signing'; OUT = HERE / 'build' / 'release'
 KEY_ID, ISSUER, APP = 'D47V94BGFS', '0f3f613b-fd58-4b01-90fe-06a4cf787690', '6848510117'
 
 def token():
@@ -23,7 +23,7 @@ def status():
     for b in api('GET', f'/v1/apps/{APP}/buildUploads?limit=5')['data']: print('upload', b['id'], json.dumps(b['attributes'], ensure_ascii=False))
 
 def sign(src, tool):
-    shutil.rmtree(OUT, ignore_errors=True); (OUT / 'Payload').mkdir(parents=True)
+    tool = str(pathlib.Path(tool).resolve()); shutil.rmtree(OUT, ignore_errors=True); (OUT / 'Payload').mkdir(parents=True)
     with zipfile.ZipFile(src) as z:
         links = [i.filename for i in z.infolist() if i.external_attr >> 28 == 0xA]; assert not links, links
         z.extractall(OUT / 'Payload', [i for i in z.namelist() if not i.startswith('__MACOSX')])
@@ -34,7 +34,8 @@ def sign(src, tool):
     team = '898RT44GG8'; allowed = plistlib.loads(p)['Entitlements']
     ent = {k: allowed[k] for k in ('application-identifier', 'com.apple.developer.team-identifier', 'get-task-allow', 'beta-reports-active') if k in allowed}
     (OUT / 'ent.plist').write_bytes(plistlib.dumps(ent)); print('entitlements', ent)
-    subprocess.run([tool, 'sign', '--pem-file', str(KEYS / 'dist.key'), '--pem-file', str(KEYS / 'dist.pem'), '--team-name', team, '--entitlements-xml-file', str(OUT / 'ent.plist'), str(app)], check=True)
+    subprocess.run([tool, 'sign', '--pem-file', str(KEYS / 'dist.key'), '--pem-file', str(KEYS / 'dist.pem'), '--team-name', team, '--entitlements-xml-file', 'ent.plist', str(app)], check=True, cwd=OUT)  # relative: the tool reads the ":" of "C:" as a separator
+    got = subprocess.run([tool, 'extract', 'blobs', str(app / 'HKDriverMap')], capture_output=True, text=True).stdout; assert 'Entitlements' in got and b'898RT44GG8.com.hkdrivermap.app</string>' in (app / 'HKDriverMap').read_bytes(), 'entitlements missing'
     ipa = OUT / 'HKDriverMap.ipa'
     with zipfile.ZipFile(ipa, 'w', zipfile.ZIP_DEFLATED) as z:
         for f in sorted((OUT / 'Payload').rglob('*')):
