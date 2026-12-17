@@ -6,7 +6,7 @@ APP=com.hkdrivermap.app
 xcodegen generate
 xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build -quiet
 xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd build -quiet
-D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name']=='iPhone 17 Pro Max'][-1])")
+D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].endswith('Pro Max')][-1])")
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b
 S() { xcrun simctl "$@"; }
 shot() { S io "$D" screenshot "$OUT/$1.png"; }

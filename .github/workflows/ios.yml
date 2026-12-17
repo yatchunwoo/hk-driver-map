@@ -8,14 +8,19 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 40
+    strategy:   # Apple-chip machines are often all taken: try several kinds, any one passing is enough
+      fail-fast: false
+      matrix:
+        machine: [macos-26, macos-26-intel, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: which xcodegen || brew install xcodegen
       - run: bash ios/test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-test
+          name: iphone-test-${{ matrix.machine }}
           path: ios/build/out
