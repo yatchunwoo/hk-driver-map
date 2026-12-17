@@ -17,8 +17,9 @@ S install "$D" build/dd/Build/Products/Debug-iphonesimulator/HKDriverMap.app
 S location "$D" set 22.3193,114.1694
 ZH=(-AppleLanguages "(zh-HK)" -AppleLocale zh_HK)
 S privacy "$D" grant location $APP # before the first start, or its question stays on the screen
-S launch "$D" $APP "${ZH[@]}"; sleep 25; shot 1-home
-DATA=$(S get_app_container "$D" $APP data); DIARY="$DATA/Documents/diary.txt"; cp "$DIARY" "$OUT/diary-home.txt"
+seen() { for _ in $(seq 1 40); do grep -q "$1" "$DIARY" 2>/dev/null && return 0; sleep 5; done; echo "never saw: $1"; cp "$DIARY" "$OUT/diary-stuck.txt" || true; shot stuck; return 1; } # the machines can be very slow
+S launch "$D" $APP "${ZH[@]}"
+DATA=$(S get_app_container "$D" $APP data); DIARY="$DATA/Documents/diary.txt"; seen "front page"; sleep 10; shot 1-home; cp "$DIARY" "$OUT/diary-home.txt"
 S terminate "$D" $APP
 export SIMCTL_CHILD_TEST_JS="
  const log = o => AppNative.postMessage(JSON.stringify({t:'log', ...o}));
@@ -28,7 +29,7 @@ export SIMCTL_CHILD_TEST_JS="
  const d = {n:'測試目的地', y:22.2988, x:114.1722};
  await startNav(d); log({on: NAV.on, pts: NAV.route.pts.map(p => p.map(v => +v.toFixed(6)))});
  setInterval(() => log({pos: Math.round(NAV.pos), kmh: Math.round(NAV.kmh), on: NAV.on}), 5000);"
-S launch "$D" $APP "${ZH[@]}"; sleep 30
+S launch "$D" $APP "${ZH[@]}"; seen '"pts"'
 python3 - "$DIARY" > build/route.txt <<'P'
 import json,sys
 for l in open(sys.argv[1],encoding='utf8'):
