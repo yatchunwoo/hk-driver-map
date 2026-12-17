@@ -13,9 +13,9 @@ shot() { S io "$D" screenshot "$OUT/$1.png"; }
 S status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 S install "$D" build/dd/Build/Products/Debug-iphonesimulator/HKDriverMap.app
 S location "$D" set 22.3193,114.1694
-S launch "$D" $APP; sleep 15; shot 1-first-run-permission
-S terminate "$D" $APP; S privacy "$D" grant location $APP
-S launch "$D" $APP; sleep 18; shot 2-home
+ZH=(-AppleLanguages "(zh-HK)" -AppleLocale zh_HK)
+S privacy "$D" grant location $APP # before the first start, or its question stays on the screen
+S launch "$D" $APP "${ZH[@]}"; sleep 25; shot 1-home
 DATA=$(S get_app_container "$D" $APP data); DIARY="$DATA/Documents/diary.txt"; cp "$DIARY" "$OUT/diary-home.txt"
 S terminate "$D" $APP
 export SIMCTL_CHILD_TEST_JS="
@@ -25,7 +25,7 @@ export SIMCTL_CHILD_TEST_JS="
  const d = {n:'測試目的地', y:22.2988, x:114.1722};
  await startNav(d); log({on: NAV.on, pts: NAV.route.pts.map(p => p.map(v => +v.toFixed(6)))});
  setInterval(() => log({pos: Math.round(NAV.pos), kmh: Math.round(NAV.kmh), on: NAV.on}), 5000);"
-S launch "$D" $APP; sleep 30
+S launch "$D" $APP "${ZH[@]}"; sleep 30
 python3 - "$DIARY" > build/route.txt <<'P'
 import json,sys
 for l in open(sys.argv[1],encoding='utf8'):
@@ -34,11 +34,14 @@ for l in open(sys.argv[1],encoding='utf8'):
         break
 P
 wc -l build/route.txt
-S location "$D" start --speed=13 --interval=1 - < build/route.txt
-sleep 25; shot 3-navigating
-S launch "$D" com.apple.Preferences; sleep 4; shot 4-away; sleep 56
+S location "$D" start --speed=8 --interval=1 - < build/route.txt
+sleep 25; shot 2-navigating
+S launch "$D" com.apple.Preferences; sleep 4; shot 3-away; sleep 56
+S launch "$D" $APP; sleep 5; shot 4-back; cp "$DIARY" "$OUT/diary-nav.txt"
+export SIMCTL_CHILD_TEST_JS="document.querySelector('#vehModal').hidden = true; document.querySelector('#mic').click();"
+S terminate "$D" $APP; S launch "$D" $APP "${ZH[@]}"; sleep 25; shot 5-microphone-question; cp "$DIARY" "$OUT/diary-mic.txt"
 unset SIMCTL_CHILD_TEST_JS
-S launch "$D" $APP; sleep 5; shot 5-back; cp "$DIARY" "$OUT/diary-nav.txt"
+S terminate "$D" $APP; S privacy "$D" reset location $APP; S launch "$D" $APP "${ZH[@]}"; sleep 20; shot 6-location-question
 S terminate "$D" $APP
 S spawn "$D" log show --last 10m --predicate 'process == "HKDriverMap" AND messageType == error' --style compact | tail -60 > "$OUT/errors.txt" || true
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i HKDriver > "$OUT/crashes.txt" || echo "no crashes" > "$OUT/crashes.txt"
