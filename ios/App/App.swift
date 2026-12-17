@@ -118,7 +118,8 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
         note("in", s)
         switch t {
         case "gps": wantGps = true; startGps()
-        case "say": say(o["text"] as? String ?? "", o["lang"] as? String ?? "zh-HK", queue: o["queue"] as? Bool ?? false)
+        case "say": say(o["text"] as? String ?? "", o["lang"] as? String ?? "zh-HK", queue: o["queue"] as? Bool ?? false, voice: o["voice"] as? String)
+        case "voices": let l = o["lang"] as? String ?? "zh-HK"; send("voices", ["lang": l, "list": voices(l)])
         case "hush": voice.stopSpeaking(at: .immediate)
         case "nav": o["on"] as? Bool == true ? startNav() : endNav()
         case "listen": listen(o["lang"] as? String ?? "zh-HK")
@@ -173,8 +174,8 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
     }
 
     // ---- voice ----
-    private func say(_ text: String, _ lang: String, queue: Bool) {
-        guard let v = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice.speechVoices().first(where: { $0.language.prefix(2) == lang.prefix(2) && !lang.hasPrefix("zh") }) else { return send("noVoice") }
+    private func say(_ text: String, _ lang: String, queue: Bool, voice id: String?) {
+        guard let v = id.flatMap({ AVSpeechSynthesisVoice(identifier: $0) }) ?? AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice.speechVoices().first(where: { $0.language.prefix(2) == lang.prefix(2) && !lang.hasPrefix("zh") }) else { return send("noVoice") }
         if listening { stopListening(nil) }
         if !queue { voice.stopSpeaking(at: .immediate) }
         let s = AVAudioSession.sharedInstance()
@@ -184,6 +185,13 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
         u.voice = v
         talking += 1
         voice.speak(u)
+    }
+    private func voices(_ lang: String) -> [[String: String]] { // the ones on this phone for the language; Chinese needs the exact region
+        AVSpeechSynthesisVoice.speechVoices().filter { v in
+            if #available(iOS 17.0, *), v.voiceTraits.contains(.isNoveltyVoice) { return false }
+            return !v.identifier.contains("eloquence") && (lang.hasPrefix("zh") ? v.language == lang : v.language.prefix(2) == lang.prefix(2))
+        }.sorted { ($0.language == lang ? 0 : 1, -$0.quality.rawValue, $0.name) < ($1.language == lang ? 0 : 1, -$1.quality.rawValue, $1.name) }
+        .map { ["id": $0.identifier, "name": $0.name + ($0.quality == .default ? "" : " ★") + ($0.language == lang ? "" : " (\($0.language))")] }
     }
     private func over() {
         talking = max(0, talking - 1)

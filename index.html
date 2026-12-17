@@ -303,6 +303,11 @@
   </div>
   <h3 id="nightHdr"></h3>
   <div class="seg" id="nightSeg"><button data-n="auto"></button><button data-n="on"></button><button data-n="off"></button></div>
+  <div id="voiceBox" hidden>
+    <h3 id="voiceHdr"></h3>
+    <div style="display:flex;gap:8px;margin:6px 0"><select id="voiceSel" aria-labelledby="voiceHdr" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-size:14px"></select><button class="chip" id="voiceTry"></button></div>
+    <p class="hint" id="voiceTip" style="margin:0;font-size:12px"></p>
+  </div>
   <h3 data-t="roadHdr"></h3>
   <label><input type="checkbox" id="optNsr" checked> <span data-t="nsr"></span></label>
   <label><input type="checkbox" id="optMeter" checked> <span data-t="meter"></span></label>
@@ -350,17 +355,18 @@
 </section>
 
 <script>
-// ---- inside our Android app: the phone's own GPS, voice and microphone (android/) ----
+// ---- inside our Android or iPhone app: the phone's own GPS, voice and microphone (android/, ios/) ----
 const APP = window.AppNative || null, tell = (t, o) => APP.postMessage(JSON.stringify({t, ...o}));
 if (APP) {
   APP.onmessage = e => { const m = JSON.parse(e.data); ({
     loc:() => onGps({coords:m}), locErr:() => onGpsErr({code:m.code}), end:() => { if (NAV.on) endNav(); }, tick:() => navTick(),
+    voices:() => { APP.voices = m.list.map(v => ({voiceURI:v.id, name:v.name, lang:m.lang})); drawVoices(); },
     noVoice:() => { if (!APP.warned) toast(IN().voice, 8000); APP.warned = true; },
     ear:() => rec?.onresult?.({results:[m.list.map(transcript => ({transcript}))]}), earErr:() => rec?.onerror?.({error:m.error}), earEnd:() => rec?.onend?.(),
   })[m.t]?.(); };
   // the app's browser has no speech of its own: give the rest of the page the same names to call
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  Object.defineProperty(window, 'speechSynthesis', {configurable:true, value:{cancel() { tell('hush'); }, resume() {}, getVoices:() => [], speak(u) { if (u.text.trim()) tell('say', {text:u.text, lang:u.lang, queue:true}); }}});
+  Object.defineProperty(window, 'speechSynthesis', {configurable:true, value:{cancel() { tell('hush'); }, resume() {}, getVoices:() => APP.voices || [], speak(u) { if (u.text.trim()) tell('say', {text:u.text, lang:u.lang, queue:true, voice:u.voice?.voiceURI}); }}});
   window.SpeechRecognition = class { start() { tell('listen', {lang:this.lang}); } abort() { tell('unlisten'); } };
   window.appBack = () => { // the phone's back button: close the topmost open thing; false = nothing was open
     if (!$('#navUI').hidden && !$('#navList').hidden) { $('#navList').hidden = true; return true; }
@@ -2718,9 +2724,31 @@ function speak(text, queue) { // queue: wait for the current sentence (never cut
   const u = new SpeechSynthesisUtterance(text);
   u.lang = T.voice;
   const vs = speechSynthesis.getVoices(), base = T.voice.split('-')[0];
-  u.voice = vs.find(v => v.lang.replace('_', '-') === T.voice) || vs.find(v => v.lang.toLowerCase().startsWith(base)) || null;
+  u.voice = myVoices().find(v => v.voiceURI === lsGet('voice:' + T.voice, '')) || (APP ? null : vs.find(v => v.lang.replace('_', '-') === T.voice) || vs.find(v => v.lang.toLowerCase().startsWith(base))) || null;
   speechSynthesis.speak(u);
 }
+// ---- choose the voice: the ones this phone has for the language in use ----
+const VOICE_TXT = {
+  'zh-HK':{h:'導航聲音', def:'手機預設', v:'聲音', t:'試聽', say:'前面左轉，請提早靠左。', tip:'想要更多聲音，可以喺手機設定嘅文字轉語音下載。'},
+  'zh-CN':{h:'导航声音', def:'手机默认', v:'声音', t:'试听', say:'前方左转，请提前靠左。', tip:'想要更多声音，可以在手机设置的文字转语音中下载。'},
+  en:{h:'Navigation voice', def:'Phone default', v:'Voice', t:'Listen', say:'Turn left ahead. Keep left early.', tip:'For more voices, download them in your phone’s text-to-speech settings.'},
+  es:{h:'Voz de navegación', def:'La del móvil', v:'Voz', t:'Escuchar', say:'Gira a la izquierda más adelante.', tip:'Para tener más voces, descárgalas en los ajustes de texto a voz del móvil.'},
+  hi:{h:'नेविगेशन की आवाज़', def:'फ़ोन की डिफ़ॉल्ट', v:'आवाज़', t:'सुनें', say:'आगे बाएँ मुड़ें।', tip:'और आवाज़ों के लिए फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में डाउनलोड करें।'}};
+function myVoices() { // Cantonese and Mandarin must not be mixed up, so Chinese needs the exact region
+  const tag = v => v.lang.replace('_', '-').toLowerCase(), want = T.voice.toLowerCase();
+  return (window.speechSynthesis?.getVoices?.() || []).filter(v => want.startsWith('zh') ? tag(v) === want || (want === 'zh-hk' && tag(v).startsWith('yue')) : tag(v).split('-')[0] === want.split('-')[0]);
+}
+function drawVoices() {
+  const vs = myVoices(), x = VOICE_TXT[lang] || VOICE_TXT.en, cur = lsGet('voice:' + T.voice, '');
+  $('#voiceBox').hidden = !vs.length;
+  $('#voiceHdr').textContent = x.h; $('#voiceTry').textContent = '🔊 ' + x.t; $('#voiceTip').textContent = x.tip;
+  $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(v.name || `${x.v} ${i + 1}`)}</option>`).join('');
+}
+function askVoices() { if (APP) { APP.voices = []; tell('voices', {lang:T.voice}); } drawVoices(); }
+const tryVoice = () => speak((VOICE_TXT[lang] || VOICE_TXT.en).say);
+$('#voiceSel').onchange = e => { lsSet('voice:' + T.voice, e.target.value); tryVoice(); };
+$('#voiceTry').onclick = tryVoice;
+if (!APP) window.speechSynthesis?.addEventListener?.('voiceschanged', drawVoices);
 function speakResult() {
   const r = state.results[state.sel];
   if (!r) return speak(T.sayNone(T.catLong[state.cat]));
@@ -2813,7 +2841,7 @@ function leave3D() {
 if (typeof V3 === 'undefined') $('#view3').hidden = true;
 $('#btn3D').onclick = () => V3.on ? leave3D() : enter3D();
 $('#btnNorth').onclick = () => V3.north();
-$('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
+$('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; if (!p.hidden) askVoices(); $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
 document.querySelectorAll('#baseSeg button').forEach(b => b.addEventListener('click', () => setTimeout(applyNight)));
 document.querySelectorAll('#baseSeg button').forEach(b => b.onclick = () => {
@@ -3111,6 +3139,7 @@ function renderWx() {
 $('#wxBar').onclick = e => { if (e.target.closest('a')) return; wxOpen = !wxOpen; renderWx(); };
 
 function applyQuickLang() {
+  askVoices();
   const x = X();
   $('#nightHdr').textContent = x.night;
   document.querySelectorAll('#nightSeg button').forEach(b => b.textContent = {auto:x.nAuto, on:'🌙 ' + x.nOn, off:'☀️ ' + x.nOff}[b.dataset.n]);
