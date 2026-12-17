@@ -2740,7 +2740,7 @@ function myVoices() { // Cantonese and Mandarin must not be mixed up, so Chinese
 }
 function drawVoices() {
   const vs = myVoices(), x = VOICE_TXT[lang] || VOICE_TXT.en, cur = lsGet('voice:' + T.voice, '');
-  $('#voiceBox').hidden = !vs.length;
+  $('#voiceBox').hidden = !vs.length && !APP; // in the app always shown: the tip tells how to get voices
   $('#voiceHdr').textContent = x.h; $('#voiceTry').textContent = '🔊 ' + x.t; $('#voiceTip').textContent = x.tip;
   $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(v.name || `${x.v} ${i + 1}`)}</option>`).join('');
 }
