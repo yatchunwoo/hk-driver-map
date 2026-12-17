@@ -31,7 +31,7 @@ public class MainActivity extends Activity implements LocationListener {
     private boolean wantGps, gpsOn, nav, shown, ttsReady, failed;
     private long lastSat;
     private TextToSpeech tts;
-    private String ttsLang = "", micLang = "zh-HK";
+    private String askedVoices, ttsLang = "", micLang = "zh-HK";
     private final List<JSONObject> waiting = new ArrayList<>();
     private AudioManager audio;
     private AudioFocusRequest focus;
@@ -91,6 +91,7 @@ public class MainActivity extends Activity implements LocationListener {
             if (ttsReady) { tts.setAudioAttributes(VOICE); tts.setOnUtteranceProgressListener(TALK); }
             for (JSONObject o : waiting) say(o);
             waiting.clear();
+            if (ttsReady && askedVoices != null) try { sendVoices(askedVoices); } catch (JSONException ignored) {}
         }));
         web.loadUrl(SITE + "/");
     }
@@ -113,6 +114,7 @@ public class MainActivity extends Activity implements LocationListener {
             switch (o.getString("t")) {
                 case "gps": wantGps = true; startGps(true); break;
                 case "say": if (ttsReady) say(o); else if (tts != null) waiting.add(o); break;
+                case "voices": if (ttsReady) sendVoices(o.optString("lang", "zh-HK")); else if (tts != null) askedVoices = o.optString("lang", "zh-HK"); break;
                 case "hush": waiting.clear(); if (ttsReady) tts.stop(); quiet(); break;
                 case "nav": if (o.getBoolean("on")) startNav(o); else endNav(); break;
                 case "note": NavService.title = o.optString("title"); NavService.text = o.optString("text"); NavService.update(); break;
@@ -182,14 +184,16 @@ public class MainActivity extends Activity implements LocationListener {
     private void say(JSONObject o) {
         String lang = o.optString("lang", "zh-HK");
         if (!ttsReady) { send("noVoice"); return; }
-        if (!lang.equals(ttsLang)) {
+        String want = o.optString("voice"), key = lang + "|" + want;
+        if (!key.equals(ttsLang)) {
             boolean ok = false;
-            for (String tag : lang.equals("zh-HK") ? new String[]{"yue-HK", "zh-HK"} : new String[]{lang, lang.split("-")[0]}) {
+            if (!want.isEmpty()) for (Voice v : voices(lang)) if (v.getName().equals(want)) ok = tts.setVoice(v) == TextToSpeech.SUCCESS;
+            if (!ok) for (String tag : lang.equals("zh-HK") ? new String[]{"yue-HK", "zh-HK"} : new String[]{lang, lang.split("-")[0]}) {
                 int r = tts.setLanguage(Locale.forLanguageTag(tag));
                 if (r >= TextToSpeech.LANG_AVAILABLE) { ok = true; break; }
             }
             if (!ok) { send("noVoice"); return; }
-            ttsLang = lang;
+            ttsLang = key;
         }
         boolean queue = o.optBoolean("queue");
         if (!queue) talking = 0;
@@ -197,6 +201,24 @@ public class MainActivity extends Activity implements LocationListener {
         audio.requestAudioFocus(focus); // music gets quieter while we speak
         talking++;
         tts.speak(o.optString("text"), queue ? TextToSpeech.QUEUE_ADD : TextToSpeech.QUEUE_FLUSH, null, "u" + SystemClock.elapsedRealtimeNanos());
+    }
+    private List<Voice> voices(String lang) { // the ones on this phone for the language; Cantonese and Mandarin must not be mixed up
+        List<Voice> l = new ArrayList<>();
+        Set<Voice> all = null;
+        try { all = tts.getVoices(); } catch (RuntimeException ignored) {} // some speech engines fail here
+        if (all != null) for (Voice v : all) {
+            String tag = v.getLocale().toLanguageTag();
+            boolean fits = lang.equals("zh-HK") ? tag.startsWith("yue") || tag.equals("zh-HK") : lang.equals("zh-CN") ? tag.equals("zh-CN") || tag.equals("cmn-CN") : tag.split("-")[0].equals(lang.split("-")[0]);
+            if (fits && !v.isNetworkConnectionRequired() && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) l.add(v);
+        }
+        l.sort(Comparator.comparing((Voice v) -> !v.getLocale().toLanguageTag().equals(lang)).thenComparing(Voice::getName));
+        return l;
+    }
+    private void sendVoices(String lang) throws JSONException {
+        JSONArray a = new JSONArray();
+        int n = 0;
+        for (Voice v : voices(lang)) { String c = v.getLocale().getCountry(); a.put(new JSONObject().put("id", v.getName()).put("name", ++n > 0 && (lang.endsWith("-" + c) || c.isEmpty()) ? "" : "#" + n + " (" + c + ")")); }
+        send("voices", "lang", lang, "list", a);
     }
     private void quiet() { talking = 0; if (focus != null) audio.abandonAudioFocusRequest(focus); }
     private final UtteranceProgressListener TALK = new UtteranceProgressListener() {
