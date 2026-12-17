@@ -115,3 +115,8 @@
 - 隧道內冇 GPS：`data/tunnels.json`（`python tools/build_tunnels.py` 更新）標明邊段係隧道，用最後車速推算位置，最多去到出口。
 - GPS 誤差大過 100 米會忽略；冇網絡時每 10 秒靜靜哋再試一次；返到畫面會重新開螢幕長亮同定位。
 - `test.html`：試車檢查表同車主問卷。唔會上傳資料，由用戶自己傳送結果。
+
+## 安裝做 app
+
+- `manifest.webmanifest`、`icons/`（`python tools/build_icons.py`）同 `sw.js` 令網站可以裝落手機主畫面。
+- `sw.js`：自己嘅檔案永遠先攞最新，冇網絡或者等超過 6 秒先用舊版；即時資料同地圖圖塊唔會儲存。

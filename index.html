@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="車主地圖">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
 <title>香港車主地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -285,6 +290,7 @@
 <div id="wxBar" hidden role="status"></div>
 
 <div id="layers" hidden>
+  <button class="btn primary" id="btnInstall" style="width:100%" hidden></button>
   <h3 data-t="regionLbl"></h3>
   <div class="seg" id="regionSeg"><button data-r="hk" aria-pressed="true" data-t="regHK"></button><button data-r="mo" aria-pressed="false" data-t="regMO"></button></div>
   <h3 data-t="base"></h3>
@@ -936,6 +942,7 @@ function applyLang() {
   T = I18N[lang];
   syncLabels();
   $('#vehHHdr').textContent = H().hdr;
+  $('#btnInstall').textContent = '📲 ' + IN().btn;
   $('[data-b=vec]').textContent = N().vec; $('[data-b=gov]').textContent = N().gov; markBase();
   for (const [id, t] of [['#btn3D', N().view], ['#btnNorth', N().north]]) { $(id).title = t; $(id).setAttribute('aria-label', t); }
   bases.vec?.refresh(); if (typeof V3 !== 'undefined') V3.restyle(viewOpts());
@@ -1578,6 +1585,25 @@ const ready = (async () => {
 // ===================== Search & routing =====================
 let searchId = 0;
 // metres added when ranking: an unconfirmed mall toilet gives way to a mapped one, a famous sight comes before a minor one
+// ---- install as an app ----
+const INS = {
+  'zh-HK':{btn:'安裝落手機主畫面', ios:'用 Safari 開呢頁，撳「分享」⬆️，再揀「加入主畫面」。', other:'撳瀏覽器右上角 ⋮，再揀「安裝應用程式」或者「加到主畫面」。', done:'已安裝，可以喺主畫面開。'},
+  'zh-CN':{btn:'安装到手机主屏幕', ios:'用 Safari 打开本页，点“分享”⬆️，再选“添加到主屏幕”。', other:'点浏览器右上角 ⋮，再选“安装应用”或“添加到主屏幕”。', done:'已安装，可从主屏幕打开。'},
+  en:{btn:'Install on your home screen', ios:'Open this page in Safari, tap Share ⬆️, then Add to Home Screen.', other:'Tap ⋮ in your browser, then Install app or Add to Home screen.', done:'Installed. Open it from your home screen.'},
+  es:{btn:'Instalar en la pantalla de inicio', ios:'Abre esta página en Safari, toca Compartir ⬆️ y luego Añadir a pantalla de inicio.', other:'Toca ⋮ en el navegador y luego Instalar aplicación o Añadir a pantalla de inicio.', done:'Instalada. Ábrela desde la pantalla de inicio.'},
+  hi:{btn:'होम स्क्रीन पर इंस्टॉल करें', ios:'यह पेज Safari में खोलें, शेयर ⬆️ दबाएँ, फिर "होम स्क्रीन में जोड़ें" चुनें।', other:'ब्राउज़र में ⋮ दबाएँ, फिर "ऐप इंस्टॉल करें" या "होम स्क्रीन पर जोड़ें" चुनें।', done:'इंस्टॉल हो गया। होम स्क्रीन से खोलें।'},
+};
+const IN = () => INS[lang] || INS.en;
+let installAsk = null;
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('#btnInstall').hidden = installed();
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAsk = e; });
+addEventListener('appinstalled', () => { installAsk = null; $('#btnInstall').hidden = true; toast(IN().done, 5000); });
+$('#btnInstall').onclick = async () => {
+  if (installAsk) { const a = installAsk; installAsk = null; a.prompt(); return; } // a prompt can be shown once only
+  toast(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? IN().ios : IN().other, 9000);
+};
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // ---- car park height limits ----
 const HT = {
   'zh-HK':{road:(k, n, h, v) => `${n || '前面有條路'}限高 ${h} 米` + (k === 'no' ? `，你架車 ${v} 米，過唔到，請改行其他路` : k === 'tight' ? `，你架車 ${v} 米，好貼，小心` : '，高身車要小心'), fill:'填你架車幾高，先知過唔過到', alt:'已避開限高路段', src:'路面限高：OpenStreetMap，可能唔齊，以路牌為準', no:(h, v) => `限高 ${h} 米，你架車 ${v} 米，入唔到`, tight:(h, v) => `限高 ${h} 米，你架車 ${v} 米，好貼，小心`, low:h => `限高 ${h} 米，偏低，高身車要小心`, unk:'未有限高資料，入場前睇清楚入口牌', hdr:'你架車幾高（米，連車頂架；唔填都得）', say:h => `限高${h}米。`, sayNo:h => `注意，呢個停車場限高${h}米，你架車入唔到。`, sayTight:h => `注意，限高${h}米，同你架車好貼。`},
