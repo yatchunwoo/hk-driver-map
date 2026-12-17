@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>試車檢查表同車主問卷 · 香港車主地圖</title>
+<style>
+  :root{--ink:#14232a;--muted:#5d6b72;--line:#dfe5e7;--bg:#fff;--soft:#f2f5f5;--brand:#0f3d3e;--on:#fff;--warn:#fff7e0;--warnline:#e0a100;
+    --font:"Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--ink:#e6eef0;--muted:#9fb0b6;--line:#2b3a40;--bg:#101b1f;--soft:#18272c;--brand:#7cc4c6;--on:#0b1518;--warn:#2c2610;color-scheme:dark}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);padding:20px 16px 48px}
+  main{max-width:640px;margin:0 auto}
+  h1{font-size:24px;line-height:1.3;margin:8px 0} h2{font-size:19px;margin:32px 0 4px} p{margin:0 0 10px} a{color:var(--brand)}
+  .muted{color:var(--muted);font-size:14px}
+  .safe{background:var(--warn);border:1px solid var(--warnline);border-radius:12px;padding:12px 14px;margin:14px 0}
+  fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:14px 0;min-width:0}
+  legend{padding:0;font-weight:600;float:left;width:100%;margin-bottom:8px}
+  .opts{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--soft);cursor:pointer}
+  .opts input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+  .opts label:has(:checked){background:var(--brand);color:var(--on);border-color:var(--brand)}
+  .opts label:has(:focus-visible){outline:3px solid var(--warnline);outline-offset:2px}
+  textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  textarea{min-height:84px} .lbl{display:block;font-weight:600;margin:16px 0 6px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  button{font:inherit;font-weight:600;min-height:48px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+  button.main{background:var(--brand);color:var(--on);border-color:var(--brand);flex:1}
+  #msg{min-height:1.6em;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← 返回地圖</a>
+  <h1>幫手試車，等個地圖更準</h1>
+  <p>大約 5 分鐘。可以淨係填檢查表，或者淨係填問卷。未試過嘅唔使揀。</p>
+  <div class="safe"><b>安全第一</b><br>揸車嗰個唔好掂電話，由乘客操作，或者停低車先填。地圖同現場唔同，一律跟路牌、路面標記同交通燈。</div>
+
+  <h2>A. 試車檢查表</h2>
+  <p class="muted">揀一條你熟嘅路，最好有隧道同快速公路。</p>
+  <div id="checks"></div>
+  <label class="lbl" for="where">有問題嘅話，喺邊度？</label>
+  <textarea id="where" placeholder="例如：告士打道東行，入紅隧之前，話行左線但其實要行右線"></textarea>
+  <label class="lbl" for="eta">到達時間：App 話幾多分鐘？實際幾多分鐘？</label>
+  <input type="text" id="eta" placeholder="例如：App 25 分鐘，實際 29 分鐘，下午 6 點">
+
+  <h2>B. 車主問卷</h2>
+  <div id="survey"></div>
+  <label class="lbl" for="want">最想加或者最想改嘅一樣嘢？</label>
+  <textarea id="want"></textarea>
+
+  <h2>傳送結果</h2>
+  <p class="muted">呢頁唔會自動收集或者上傳任何資料。撳「傳送」之後，你自己揀用 WhatsApp 或者其他 app 傳返俾邀請你試用嘅人。唔使寫車牌、電話或者住址。</p>
+  <div class="row"><button class="main" id="send">傳送結果</button><button id="copy">複製文字</button><button id="clear">清除重填</button></div>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+const CHECKS = [
+  ['gps', '定位準唔準？', ['準', '差少少', '錯晒']],
+  ['early', '轉線提示夠唔夠早？', ['啱啱好', '太遲', '太早']],
+  ['lane', '行車線圖同真實條路一唔一樣？', ['一樣', '有啲唔同', '錯']],
+  ['straight', '直行要揀線嘅路口，有冇出聲？', ['有', '冇', '提示太多']],
+  ['tunnel', '入隧道之後，導航有冇繼續？', ['有', '停咗', '位置唔啱']],
+  ['voice', '語音聽唔聽得清楚？', ['清楚', '太細聲', '冇聲']],
+  ['back', '轉去其他 app 再返嚟，導航仲喺唔喺度？', ['正常', '停咗', '熄咗螢幕']],
+  ['height', '限高提示啱唔啱？', ['啱', '錯', '冇提但現場有牌']],
+  ['park', '停車場入口同空位啱唔啱？', ['啱', '入口錯', '空位錯']],
+  ['heat', '電話熱唔熱、慳唔慳電？', ['正常', '好熱', '好食電']],
+];
+const SURVEY = [
+  ['car', '你揸咩車？', ['私家車（油）', '私家車（電動）', '的士', '貨車', '電單車', '冇揸車']],
+  ['often', '幾耐揸一次？', ['每日', '每星期幾次', '間中']],
+  ['now', '而家用邊個地圖？（可以揀多個）', ['Google', '高德', 'Apple', '百度', '香港出行易', '其他'], 1],
+  ['use', '邊啲功能對你最有用？（可以揀多個）', ['搵停車場', '咪錶', '油價優惠', '充電', '隧道費', '避開抄牌', '轉線提示', '限高', '塞車時間', '搵廁所'], 1],
+  ['easy', '易唔易用？', ['好易', '一般', '好難']],
+  ['again', '下次揸車會唔會再用？', ['一定會', '可能會', '唔會']],
+];
+const $ = id => document.getElementById(id), ALL = [...CHECKS, ...SURVEY], TEXTS = ['where', 'eta', 'want'];
+const field = ([k, q, o, many]) => `<fieldset><legend>${q}</legend><div class="opts">${o.map(x => `<label><input type="${many ? 'checkbox' : 'radio'}" name="${k}" value="${x}">${x}</label>`).join('')}</div></fieldset>`;
+$('checks').innerHTML = CHECKS.map(field).join(''); $('survey').innerHTML = SURVEY.map(field).join('');
+const picked = k => [...document.querySelectorAll(`input[name="${k}"]:checked`)].map(i => i.value);
+function save() { try { localStorage.setItem('roadtest', JSON.stringify({a:Object.fromEntries(ALL.map(([k]) => [k, picked(k)])), t:Object.fromEntries(TEXTS.map(k => [k, $(k).value]))})); } catch (e) {} }
+try { const d = JSON.parse(localStorage.getItem('roadtest') || 'null'); if (d) { for (const [k, v] of Object.entries(d.a)) document.querySelectorAll(`input[name="${k}"]`).forEach(i => i.checked = v.includes(i.value)); for (const k of TEXTS) $(k).value = d.t[k] || ''; } } catch (e) {}
+document.addEventListener('input', save);
+function result() {
+  const part = (title, list) => { const r = list.map(([k, q]) => [q.replace(/（.*?）/, ''), picked(k)]).filter(x => x[1].length).map(([q, a]) => `${q} ${a.join('、')}`); return r.length ? [title, ...r] : []; };
+  const extra = [['問題位置', 'where'], ['到達時間', 'eta'], ['最想加／改', 'want']].filter(([, k]) => $(k).value.trim()).map(([n, k]) => `${n}：${$(k).value.trim()}`);
+  const body = [...part('【試車】', CHECKS), ...part('【問卷】', SURVEY), ...extra]; if (!body.length) return '';
+  const phone = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : '電腦';
+  return ['香港車主地圖 試用結果', `${new Date().toLocaleDateString('zh-HK')} · ${phone}`, ...body].join('\n');
+}
+const say = t => $('msg').textContent = t;
+async function copy(t) { try { await navigator.clipboard.writeText(t); say('已複製，可以貼去 WhatsApp。'); } catch (e) { say('複製唔到，請改用「傳送結果」。'); } }
+$('send').onclick = async () => {
+  const t = result(); if (!t) return say('未填任何嘢。揀一題先得。');
+  if (navigator.share) { try { await navigator.share({text:t}); say('多謝你幫手！'); } catch (e) { if (e.name !== 'AbortError') copy(t); } }
+  else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+};
+$('copy').onclick = () => { const t = result(); t ? copy(t) : say('未填任何嘢。揀一題先得。'); };
+$('clear').onclick = () => { if (!confirm('清除晒你填咗嘅嘢？')) return; document.querySelectorAll('input:checked').forEach(i => i.checked = false); TEXTS.forEach(k => $(k).value = ''); save(); say('已清除。'); };
+</script>
+</body>
+</html>

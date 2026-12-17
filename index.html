@@ -1003,9 +1003,11 @@ function onGpsErr(e) {
   state.locating = false;
   if (!state.gps) { setOrigin(DEFAULT_POS, 'none'); toast(e.code === 1 ? T.gpsDenied : T.gpsFail, 6000); }
 }
+let gpsWatch = null;
 function startGps() {
   if (!navigator.geolocation) return onGpsErr({code:0});
-  navigator.geolocation.watchPosition(onGps, onGpsErr, {enableHighAccuracy:true, maximumAge:10000, timeout:15000});
+  if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = navigator.geolocation.watchPosition(onGps, onGpsErr, {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
 }
 $('#btnLocate').onclick = () => {
   if (state.gps) { setOrigin(state.gps, 'gps'); map.setView(state.gps, Math.max(map.getZoom(), 16)); if (state.cat) findNearest(state.cat); }
@@ -1605,24 +1607,37 @@ function roadLow(h) { // does this limit matter to this vehicle? no / tight / lo
   if (vehH) return h < vehH ? 'no' : h < vehH + .15 ? 'tight' : '';
   return h < (state.vehicle === 'goods' ? 3.8 : 2.2) ? 'low' : '';
 }
+function routeAlong(pts, cum) { // gives a function: point -> metres along the route, or null when it is not on it
+  const E = .00006; // about 6 m, a quick first check
+  return q => { let b = 3, r = null; for (let i = 0; i < pts.length - 1; i++) { const u = pts[i], v = pts[i + 1];
+    if (q[0] < Math.min(u[0], v[0]) - E || q[0] > Math.max(u[0], v[0]) + E || q[1] < Math.min(u[1], v[1]) - E || q[1] > Math.max(u[1], v[1]) + E) continue;
+    const d = segDist(q, u, v); if (d < b) { b = d; r = Math.min(cum[i + 1], cum[i] + dist(u, q)); } } return r; };
+}
+function pieceOn(along, g) { // [from, to] of the part of road g that we drive along; null if we only cross over or under it
+  if (g.length === 1) { const a = along(g[0]); return a == null ? null : [a, a]; }
+  let r = null;
+  for (let i = 1, a = along(g[0]); i < g.length; i++) {
+    const b = along(g[i]), len = dist(g[i - 1], g[i]);
+    if (a != null && b != null && len > 1 && Math.abs(Math.abs(b - a) - len) < 3 + len * .1) r = [Math.min(r?.[0] ?? Infinity, a, b), Math.max(r?.[1] ?? 0, a, b)];
+    a = b;
+  }
+  return r;
+}
+let TUN = null;
+async function routeTunnels(pts, cum) { // stretches without GPS: [[from, to]]
+  const all = await (TUN ??= getJSON('data/tunnels.json', 15000).catch(() => { TUN = null; return []; })), along = routeAlong(pts, cum), out = [];
+  for (const p of all.map(g => pieceOn(along, g)).filter(Boolean).sort((a, b) => a[0] - b[0])) {
+    const l = out[out.length - 1]; if (l && p[0] - l[1] < 60) l[1] = Math.max(l[1], p[1]); else out.push([...p]);
+  }
+  return out.filter(p => p[1] - p[0] > 80);
+}
 async function roadLimits(pts) { // the limits that matter on this route: [{at, h, n, k}]
   if (!(pts?.length > 1)) return [];
   const list = (await loadHeights()).filter(x => roadLow(x[0])); if (!list.length) return [];
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
-  const E = .00006; // about 6 m, a quick first check
-  const along = q => { let b = 3, r = null; for (let i = 0; i < pts.length - 1; i++) { const u = pts[i], v = pts[i + 1];
-    if (q[0] < Math.min(u[0], v[0]) - E || q[0] > Math.max(u[0], v[0]) + E || q[1] < Math.min(u[1], v[1]) - E || q[1] > Math.max(u[1], v[1]) + E) continue;
-    const d = segDist(q, u, v); if (d < b) { b = d; r = Math.min(cum[i + 1], cum[i] + dist(u, q)); } } return r; };
-  const out = [];
+  const along = routeAlong(pts, cum), out = [];
   for (const [h, zh, en, g] of list) {
-    let at = null;
-    if (g.length === 1) at = along(g[0]);
-    else for (let i = 1, a = along(g[0]); i < g.length; i++) { // we must drive along a piece of it, not just cross over or under it
-      const b = along(g[i]), len = dist(g[i - 1], g[i]);
-      if (a != null && b != null && len > 1 && Math.abs(Math.abs(b - a) - len) < 3 + len * .1) at = Math.min(at ?? Infinity, a, b);
-      a = b;
-    }
-    if (at != null) out.push({at, h, n:lang.startsWith('zh') ? zh || en : en || zh, k:roadLow(h)});
+    const p = pieceOn(along, g); if (p) out.push({at:p[0], h, n:lang.startsWith('zh') ? zh || en : en || zh, k:roadLow(h)});
   }
   out.sort((a, b) => a.at - b.at);
   return out.filter((x, i) => !out.slice(0, i).some(y => y.n === x.n && y.h <= x.h && x.at - y.at < 500)); // one road, one warning
@@ -2278,11 +2293,11 @@ function laneAdvice(lanes) { // which side the valid lanes are on
 }
 // ===================== Lane guide and 3D navigation =====================
 const NT = {
-  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置', via:l => `行${l.join('、')}`, steps:n => `點樣行（${n} 步）`, ref:n => `${n}號幹線`, goFor:d => `跟住行 ${d}`, ahead:'前面嘅路線', whole:'睇全程路線', vec:'彩色', gov:'地政', north:'轉返向北', no3d:'暫時開唔到 3D 地圖'},
-  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置', via:l => `走${l.join('、')}`, steps:n => `怎么走（${n} 步）`, ref:n => `${n}号干线`, goFor:d => `然后走 ${d}`, ahead:'前面的路线', whole:'看全程路线', vec:'彩色', gov:'地政', north:'转回向北', no3d:'暂时打不开 3D 地图'},
-  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position', via:l => `Via ${l.join(', ')}`, steps:n => `Step by step (${n})`, ref:n => `Route ${n}`, goFor:d => `Then go ${d}`, ahead:'Route ahead', whole:'Show the whole route', vec:'Colour', gov:'Official', north:'Face north', no3d:'The 3D map is not available right now'},
-  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición', via:l => `Por ${l.join(', ')}`, steps:n => `Paso a paso (${n})`, ref:n => `Ruta ${n}`, goFor:d => `Luego sigue ${d}`, ahead:'Ruta restante', whole:'Ver toda la ruta', vec:'Color', gov:'Oficial', north:'Mirar al norte', no3d:'El mapa 3D no está disponible ahora'},
-  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें', via:l => `${l.join(', ')} से होकर`, steps:n => `पूरा रास्ता (${n} चरण)`, ref:n => `रूट ${n}`, goFor:d => `फिर ${d} चलें`, ahead:'आगे का रास्ता', whole:'पूरा रास्ता देखें', vec:'रंगीन', gov:'सरकारी', north:'उत्तर की ओर', no3d:'3D नक्शा अभी उपलब्ध नहीं है'},
+  'zh-HK':{keep:(s, n) => `前面有${n}條線，請提早靠${s === 'left' ? '左' : '右'}`, then:t => `之後好快要${t}`, view:'平面／立體地圖', back:'返回我嘅位置', via:l => `行${l.join('、')}`, steps:n => `點樣行（${n} 步）`, ref:n => `${n}號幹線`, goFor:d => `跟住行 ${d}`, ahead:'前面嘅路線', whole:'睇全程路線', vec:'彩色', gov:'地政', north:'轉返向北', no3d:'暫時開唔到 3D 地圖', est:'隧道內冇 GPS，位置係估計', weak:'GPS 訊號弱，等緊定位…', offline:'冇網絡，暫時計唔到新路線，請跟路牌行'},
+  'zh-CN':{keep:(s, n) => `前面有${n}条车道，请提前靠${s === 'left' ? '左' : '右'}`, then:t => `之后很快要${t}`, view:'平面／立体地图', back:'回到我的位置', via:l => `走${l.join('、')}`, steps:n => `怎么走（${n} 步）`, ref:n => `${n}号干线`, goFor:d => `然后走 ${d}`, ahead:'前面的路线', whole:'看全程路线', vec:'彩色', gov:'地政', north:'转回向北', no3d:'暂时打不开 3D 地图', est:'隧道内没有 GPS，位置是估计的', weak:'GPS 信号弱，正在等待定位…', offline:'没有网络，暂时无法重新规划，请按路牌行驶'},
+  en:{keep:(s, n) => `${n} lanes ahead, keep ${s} early`, then:t => `Soon after: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Flat / 3D map', back:'Back to my position', via:l => `Via ${l.join(', ')}`, steps:n => `Step by step (${n})`, ref:n => `Route ${n}`, goFor:d => `Then go ${d}`, ahead:'Route ahead', whole:'Show the whole route', vec:'Colour', gov:'Official', north:'Face north', no3d:'The 3D map is not available right now', est:'No GPS in the tunnel. Position is estimated', weak:'Weak GPS signal, waiting…', offline:'No connection, cannot find a new route yet. Follow the road signs'},
+  es:{keep:(s, n) => `${n} carriles, mantente pronto a la ${s === 'left' ? 'izquierda' : 'derecha'}`, then:t => `Poco después: ${t.charAt(0).toLowerCase() + t.slice(1)}`, view:'Mapa plano / 3D', back:'Volver a mi posición', via:l => `Por ${l.join(', ')}`, steps:n => `Paso a paso (${n})`, ref:n => `Ruta ${n}`, goFor:d => `Luego sigue ${d}`, ahead:'Ruta restante', whole:'Ver toda la ruta', vec:'Color', gov:'Oficial', north:'Mirar al norte', no3d:'El mapa 3D no está disponible ahora', est:'Sin GPS en el túnel. Posición estimada', weak:'Señal GPS débil, esperando…', offline:'Sin conexión: no se puede recalcular aún. Sigue las señales'},
+  hi:{keep:(s, n) => `आगे ${n} लेन हैं, पहले से ${s === 'left' ? 'बाईं' : 'दाईं'} ओर रहें`, then:t => `इसके तुरंत बाद: ${t}`, view:'सपाट / 3D नक्शा', back:'मेरी जगह पर लौटें', via:l => `${l.join(', ')} से होकर`, steps:n => `पूरा रास्ता (${n} चरण)`, ref:n => `रूट ${n}`, goFor:d => `फिर ${d} चलें`, ahead:'आगे का रास्ता', whole:'पूरा रास्ता देखें', vec:'रंगीन', gov:'सरकारी', north:'उत्तर की ओर', no3d:'3D नक्शा अभी उपलब्ध नहीं है', est:'सुरंग में GPS नहीं है, स्थिति अनुमानित है', weak:'GPS सिग्नल कमज़ोर है, इंतज़ार करें…', offline:'नेटवर्क नहीं है, अभी नया रास्ता नहीं निकल सकता। सड़क के बोर्ड देखें'},
 };
 const N = () => NT[lang] || NT.en;
 const LANEV = {}; // lane-count tiles (data/lanes), by square
@@ -2438,6 +2453,7 @@ async function buildNav(from, dest, vias = []) {
   R.tr = mode === 'car' ? trafficPieces(rt, pts) : null;
   R.mid = mode === 'car' ? straightLanes(rt, pts, {cum, steps}) : [];
   R.low = mode === 'car' ? await roadLimits(pts) : [];
+  R.tun = mode === 'car' ? await routeTunnels(pts, cum) : [];
   if (mode === 'car') R.lights = await routeLights(pts).catch(() => null);
   addLaneCounts(R); // fills in while driving starts
   return R;
@@ -2459,12 +2475,12 @@ async function startNav(dest, opts = {}) {
   if (!opts.skipChoice && state.originSrc === 'pick' && state.origin && (!state.gps || dist(state.gps, state.origin) > 300)) return navChoice(dest, opts);
   if (!state.gps && !NAV.simOk && !opts.from) { toast(T.navNeedGps, 5000); speak(T.navNeedGps); return; }
   const from = opts.from || state.gps || state.origin, vias = (opts.vias || []).map(v => ({...v, done:false}));
-  try { Object.assign(NAV, {on:true, dest, vias, route:await buildNav(from, dest, vias), lastWarn:0, limit:50, arrived:false, entSaid:false, foot:state.mode === 'foot'}); }
-  catch (e) { NAV.on = false; toast(T.navReroute); return; }
+  try { Object.assign(NAV, {on:true, dest, vias, route:await buildNav(from, dest, vias), lastWarn:0, limit:50, arrived:false, entSaid:false, last:null, kmh:0, pos:0, estT:0, retryAt:0, failed:false, busy:false, foot:state.mode === 'foot'}); }
+  catch (e) { NAV.on = false; toast(N().offline, 5000); return; }
   leave3D();
   document.body.classList.add('navOn'); $('#navUI').hidden = false; $('#navLimit').hidden = $('#navSpeed').hidden = NAV.foot; $('#navEnd').textContent = T.navEnd;
   map.removeLayer(nsrLayer); map.removeLayer(meterLayer); map.removeLayer(catLayer);
-  try { NAV.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  keepAwake();
   routeLayer.clearLayers();
   NAV.line = L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer);
   map.setView(from, 17);
@@ -2505,22 +2521,28 @@ $('#navTop').onclick = () => showNavList($('#navList').hidden);
 $('#navTop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#navTop').onclick(); } };
 async function navFix(c) {
   if (!NAV.on) return;
+  if (!c.est && c.accuracy > 100) return; // too rough to steer by (a mast position in a tunnel, for example)
   const R = NAV.route, q = [c.latitude, c.longitude], now = Date.now();
   for (const v of NAV.vias || []) if (!v.done && dist(q, [v.y, v.x]) < 60) v.done = true;
   // where are we on the route?
   let bi = R.idx, bd = Infinity;
   for (let i = Math.max(0, R.idx - 5); i < Math.min(R.pts.length - 1, R.idx + 120); i++) { const d = segDist(q, R.pts[i], R.pts[i + 1]); if (d < bd) { bd = d; bi = i; } }
+  const tol = Math.max(50, Math.min(100, c.accuracy || 0)); // allow for what the phone itself says about its accuracy
+  if (bd > tol && R.off >= 1) // after a gap in the signal we may be further along the same route: look there before making a new one
+    for (let i = R.idx; i < R.pts.length - 1; i++) { const d = segDist(q, R.pts[i], R.pts[i + 1]); if (d < 25) { bd = d; bi = i; break; } }
   R.idx = bi;
   const pos = R.cum[bi] + Math.min(dist(R.pts[bi], q), R.cum[bi + 1] - R.cum[bi] || 0);
   // speed: GPS speed, or from the last two fixes
   let kmh = c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null;
   if (kmh == null && NAV.last) { const dt = (now - NAV.last.t) / 1000; if (dt > 0.5) kmh = dist(NAV.last.q, q) / dt * 3.6; }
-  NAV.last = {q, t:now};
-  if (bd > 50) { // off the route: recalculate after three fixes
-    if (++R.off >= 3 && !NAV.busy) {
-      NAV.busy = true; $('#navText').textContent = T.navReroute; speak(T.navReroute);
-      try { NAV.route = await buildNav(q, NAV.dest, NAV.vias.filter(v => !v.done)); routeLayer.clearLayers(); L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer); if (has3D()) { N3.setRoute(nav3dOpts()); } } catch (e) {}
-      NAV.busy = false; return;
+  if (!c.est) { NAV.last = {q, t:now}; NAV.kmh = kmh || 0; }
+  if (bd > tol) { // off the route: recalculate after three fixes
+    if (++R.off >= 3 && !NAV.busy && now > (NAV.retryAt || 0)) {
+      NAV.busy = true; $('#navText').textContent = T.navReroute; if (!NAV.failed) speak(T.navReroute);
+      try { const nr = await buildNav(q, NAV.dest, NAV.vias.filter(v => !v.done)); if (!NAV.on) return; NAV.route = nr; NAV.failed = false; routeLayer.clearLayers(); L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer); if (has3D()) { N3.setRoute(nav3dOpts()); } }
+      catch (e) { NAV.retryAt = Date.now() + 10000; navAlert('📶 ' + N().offline); if (!NAV.failed) speak(N().offline); NAV.failed = true; } // say it once, keep trying quietly
+      finally { NAV.busy = false; }
+      return;
     }
   } else R.off = 0;
   if (has3D()) { /* the 3D map follows by itself */ } else if (!NAV.sim) map.panTo(q, {animate:true}); else map.setView(q, map.getZoom(), {animate:false});
@@ -2536,7 +2558,7 @@ async function navFix(c) {
   NAV.pos = pos; if (NAV.shown !== next) { NAV.shown = next; if (!$('#navList').hidden) showNavList(true); }
   $('#navDist').textContent = T.fmtDist(dNext);
   $('#navText').textContent = stepText(next);
-  NAV.fixArgs = {q, pos, on:bd <= 50, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
+  NAV.fixArgs = {q, pos, on:bd <= tol, kmh:(kmh || 0) * (NAV.sim ? NAV.fast || 1 : 1), heading:c.heading >= 0 && kmh > 5 ? c.heading : null, dNext, turn:/^(arrive|via|straight)$/.test(next.key) ? null : next.at};
   if (has3D()) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); }
   const fast = !NAV.foot && (NAV.limit || 50) >= 70; // changing lanes takes longer on fast roads, so everything comes earlier there
   // a junction before the turn where we go straight on but must be in the right lanes (close to the turn, the turn's own advice rules)
@@ -2605,6 +2627,23 @@ async function navFix(c) {
 }
 let navAlertT;
 function navAlert(t) { const a = $('#navAlert'); a.textContent = t; a.hidden = false; clearTimeout(navAlertT); navAlertT = setTimeout(() => a.hidden = true, 6000); }
+async function keepAwake() { try { NAV.lock = await navigator.wakeLock?.request('screen'); if (!NAV.on) NAV.lock?.release(); } catch (e) {} }
+// phones drop the screen lock, and sometimes the GPS and the voice, when you look at another app: take them up again
+document.addEventListener('visibilitychange', () => { if (document.hidden || !NAV.on) return; keepAwake(); if (!NAV.sim) startGps(); try { speechSynthesis.resume(); } catch (e) {} });
+// iPhones only allow speech after a first utterance made during a tap
+document.addEventListener('click', () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, {once:true, capture:true});
+// no GPS for a few seconds: in a tunnel carry on at the last speed so the exit lanes are still announced; elsewhere say so
+function navTick(now = Date.now()) {
+  const R = NAV.route; if (!NAV.on || NAV.sim || NAV.foot || !NAV.last || NAV.busy) return;
+  const gap = now - NAV.last.t; if (gap < 4000) { NAV.estT = 0; return; }
+  const t = R.tun.find(x => NAV.pos > x[0] - 250 && NAV.pos < x[1] + 30);
+  if (t && NAV.kmh > 10 && gap < 600000) {
+    const pos = Math.min(t[1] + 30, NAV.pos + NAV.kmh / 3.6 * Math.min(5, (now - (NAV.estT || now - 1000)) / 1000)), p = pointAt(R, pos);
+    if (!NAV.estT) navAlert('🚇 ' + N().est);
+    NAV.estT = now; navFix({latitude:p[0], longitude:p[1], speed:NAV.kmh / 3.6, est:true});
+  } else if (gap > 15000 && now - (NAV.weakT || 0) > 15000) { NAV.weakT = now; navAlert('📡 ' + N().weak); }
+}
+setInterval(navTick, 1000);
 // Drive along the route without GPS (for trying it out): navSim(50) -> 50 km/h
 window.navSim = (kmh = 40, fast = 1) => { // fast: time speed-up for testing
   if (!NAV.on) return 'start navigation first';
