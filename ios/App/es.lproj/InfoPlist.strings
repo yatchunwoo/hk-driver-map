@@ -1,0 +1,4 @@
+CFBundleDisplayName = "HK Driver Map";
+NSLocationWhenInUseUsageDescription = "Busca aparcamientos, gasolineras y cargadores cerca de ti y te guía. Durante la navegación también se lee la ubicación con la pantalla apagada.";
+NSMicrophoneUsageDescription = "Escucha adónde quieres ir cuando tocas el botón del micrófono.";
+NSSpeechRecognitionUsageDescription = "Convierte en texto el destino que dices.";

@@ -1,0 +1,4 @@
+CFBundleDisplayName = "HK Driver Map";
+NSLocationWhenInUseUsageDescription = "Finds car parks, petrol stations and chargers near you, and guides you. While navigating, location is also read with the screen off.";
+NSMicrophoneUsageDescription = "Hears where you want to go when you tap the microphone button.";
+NSSpeechRecognitionUsageDescription = "Turns the destination you say into text.";

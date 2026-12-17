@@ -1,0 +1,36 @@
+name: HKDriverMap
+options: {bundleIdPrefix: com.hkdrivermap, deploymentTarget: {iOS: "16.0"}, developmentLanguage: zh-HK}
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  HKDriverMap:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hkdrivermap.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 車主地圖
+        CFBundleDevelopmentRegion: zh-HK
+        CFBundleLocalizations: [zh-HK, zh-Hans, en, es, hi]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {UIColorName: Brand}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # location: keep guiding with the screen off; audio: speak the turns meanwhile
+        UIBackgroundModes: [location, audio]
+        # lets the page keep its offline copy (service worker)
+        WKAppBoundDomains: [hk-driver-map.pages.dev]
+        NSLocationWhenInUseUsageDescription: 用嚟搵你附近嘅停車場、油站同充電站，同埋導航。導航期間熄螢幕都會繼續讀取位置。
+        NSMicrophoneUsageDescription: 㩒咪高峰掣嗰陣，用嚟聽你想去邊。
+        NSSpeechRecognitionUsageDescription: 將你講嘅目的地轉做文字。
+        ITSAppUsesNonExemptEncryption: false

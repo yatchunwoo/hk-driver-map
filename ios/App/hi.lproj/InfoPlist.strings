@@ -1,0 +1,4 @@
+CFBundleDisplayName = "HK Driver Map";
+NSLocationWhenInUseUsageDescription = "आपके पास की पार्किंग, पेट्रोल पंप और चार्जर ढूँढने और रास्ता बताने के लिए। नेविगेशन के दौरान स्क्रीन बंद होने पर भी लोकेशन पढ़ी जाती है।";
+NSMicrophoneUsageDescription = "माइक्रोफ़ोन बटन दबाने पर आपकी मंज़िल सुनने के लिए।";
+NSSpeechRecognitionUsageDescription = "आपकी बोली हुई मंज़िल को टेक्स्ट में बदलने के लिए।";

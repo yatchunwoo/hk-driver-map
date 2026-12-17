@@ -1,0 +1,45 @@
+#!/bin/bash
+# Builds the iPhone app and drives one real route in the simulator: start, screen away, end. Pictures and the message diary go to ios/build/out.
+set -euo pipefail
+cd "$(dirname "$0")"; OUT="$PWD/build/out"; mkdir -p "$OUT"
+APP=com.hkdrivermap.app
+xcodegen generate
+xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build -quiet
+xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd build -quiet
+D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name']=='iPhone 17 Pro Max'][-1])")
+xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b
+S() { xcrun simctl "$@"; }
+shot() { S io "$D" screenshot "$OUT/$1.png"; }
+S status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+S install "$D" build/dd/Build/Products/Debug-iphonesimulator/HKDriverMap.app
+S location "$D" set 22.3193,114.1694
+S launch "$D" $APP; sleep 15; shot 1-first-run-permission
+S terminate "$D" $APP; S privacy "$D" grant location $APP
+S launch "$D" $APP; sleep 18; shot 2-home
+DATA=$(S get_app_container "$D" $APP data); DIARY="$DATA/Documents/diary.txt"; cp "$DIARY" "$OUT/diary-home.txt"
+S terminate "$D" $APP
+export SIMCTL_CHILD_TEST_JS="
+ const log = o => AppNative.postMessage(JSON.stringify({t:'log', ...o}));
+ document.querySelector('#vehModal').hidden = true;
+ const sw = await navigator.serviceWorker?.getRegistration(); log({sw: !!sw, gps: state.gps, safeTop: getComputedStyle(document.querySelector('#top')).top});
+ const d = {n:'測試目的地', y:22.2988, x:114.1722};
+ await startNav(d); log({on: NAV.on, pts: NAV.route.pts.map(p => p.map(v => +v.toFixed(6)))});
+ setInterval(() => log({pos: Math.round(NAV.pos), kmh: Math.round(NAV.kmh), on: NAV.on}), 5000);"
+S launch "$D" $APP; sleep 30
+python3 - "$DIARY" > build/route.txt <<'P'
+import json,sys
+for l in open(sys.argv[1],encoding='utf8'):
+    if '"pts"' in l:
+        for p in json.loads(l[l.index('{'):])['pts']: print(f'{p[0]},{p[1]}')
+        break
+P
+wc -l build/route.txt
+S location "$D" start --speed=13 --interval=1 - < build/route.txt
+sleep 25; shot 3-navigating
+S launch "$D" com.apple.Preferences; sleep 4; shot 4-away; sleep 56
+unset SIMCTL_CHILD_TEST_JS
+S launch "$D" $APP; sleep 5; shot 5-back; cp "$DIARY" "$OUT/diary-nav.txt"
+S terminate "$D" $APP
+S spawn "$D" log show --last 10m --predicate 'process == "HKDriverMap" AND messageType == error' --style compact | tail -60 > "$OUT/errors.txt" || true
+ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i HKDriver > "$OUT/crashes.txt" || echo "no crashes" > "$OUT/crashes.txt"
+cut -c1-220 "$OUT/diary-nav.txt" | grep -v '"pts"' | tail -150

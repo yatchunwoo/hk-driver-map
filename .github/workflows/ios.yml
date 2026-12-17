@@ -1,0 +1,21 @@
+name: Build and test the iPhone app
+on:
+  push:
+    branches: [ios-app, main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: bash ios/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-test
+          path: ios/build/out
