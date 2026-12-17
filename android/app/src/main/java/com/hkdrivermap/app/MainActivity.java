@@ -103,9 +103,9 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     // ---- messages ----
-    void send(String json) { ui.post(() -> { if (page != null) try { page.postMessage(json); } catch (RuntimeException ignored) {} }); }
+    void sendRaw(String json) { ui.post(() -> { if (page != null) try { page.postMessage(json); } catch (RuntimeException ignored) {} }); }
     private void send(String type, Object... kv) {
-        try { JSONObject o = new JSONObject().put("t", type); for (int i = 0; i < kv.length; i += 2) o.put((String) kv[i], kv[i + 1]); send(o.toString()); } catch (JSONException ignored) {}
+        try { JSONObject o = new JSONObject().put("t", type); for (int i = 0; i < kv.length; i += 2) o.put((String) kv[i], kv[i + 1]); sendRaw(o.toString()); } catch (JSONException ignored) {}
     }
     private void heard(String data) {
         try {
@@ -152,7 +152,7 @@ public class MainActivity extends Activity implements LocationListener {
         try {
             o.put("t", "loc").put("latitude", l.getLatitude()).put("longitude", l.getLongitude()).put("accuracy", l.getAccuracy())
              .put("speed", l.hasSpeed() ? l.getSpeed() : JSONObject.NULL).put("heading", l.hasBearing() ? l.getBearing() : JSONObject.NULL);
-            send(o.toString());
+            sendRaw(o.toString());
         } catch (JSONException ignored) {}
     }
     @Override public void onProviderEnabled(String p) {}

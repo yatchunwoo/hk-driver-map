@@ -23,7 +23,7 @@ public class NavService extends Service {
     static void update() { if (live != null) live.getSystemService(NotificationManager.class).notify(1, note(live)); }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
-        if (i != null && STOP.equals(i.getAction())) { if (MainActivity.live != null) MainActivity.live.send("{\"t\":\"end\"}"); else stopSelf(); return START_NOT_STICKY; }
+        if (i != null && STOP.equals(i.getAction())) { if (MainActivity.live != null) MainActivity.live.sendRaw("{\"t\":\"end\"}"); else stopSelf(); return START_NOT_STICKY; }
         live = this;
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CH, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW));
         try {

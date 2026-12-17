@@ -2520,7 +2520,7 @@ async function startNav(dest, opts = {}) {
   if (!opts.skipChoice && state.originSrc === 'pick' && state.origin && (!state.gps || dist(state.gps, state.origin) > 300)) return navChoice(dest, opts);
   if (!state.gps && !NAV.simOk && !opts.from) { toast(T.navNeedGps, 5000); speak(T.navNeedGps); return; }
   const from = opts.from || state.gps || state.origin, vias = (opts.vias || []).map(v => ({...v, done:false}));
-  try { Object.assign(NAV, {on:true, dest, vias, route:await buildNav(from, dest, vias), lastWarn:0, limit:50, arrived:false, entSaid:false, last:null, kmh:0, pos:0, estT:0, retryAt:0, failed:false, busy:false, foot:state.mode === 'foot'}); }
+  try { Object.assign(NAV, {on:true, dest, vias, route:await buildNav(from, dest, vias).catch(() => buildNav(from, dest, vias)), lastWarn:0, limit:50, arrived:false, entSaid:false, last:null, kmh:0, pos:0, estT:0, retryAt:0, failed:false, busy:false, foot:state.mode === 'foot'}); }
   catch (e) { NAV.on = false; toast(N().offline, 5000); return; }
   leave3D();
   document.body.classList.add('navOn'); $('#navUI').hidden = false; $('#navLimit').hidden = $('#navSpeed').hidden = NAV.foot; $('#navEnd').textContent = T.navEnd;
@@ -2529,7 +2529,7 @@ async function startNav(dest, opts = {}) {
   routeLayer.clearLayers();
   NAV.line = L.polyline(NAV.route.pts, {color:'#1d72f3', weight:7, opacity:.9, interactive:false}).addTo(routeLayer);
   map.setView(from, 17);
-  if (APP) tell('nav', {on:true, title:nameOf(dest) || T.navStart, end:T.navEnd});
+  if (APP) NAV.note = '', tell('nav', {on:true, title:nameOf(dest) || T.navStart, end:T.navEnd});
   NAV.fixArgs = null; startNav3D();
   navFix({latitude:from[0], longitude:from[1], speed:null});
   if (dest.park && /no|tight/.test(heightState(dest.park)) && !NAV.foot && heightState(dest.park) !== 'unknown') { speak(heightSay(dest.park), true); navAlert('⚠️ ' + T.heightLim(dest.park.hgt)); } // better to know before driving off
