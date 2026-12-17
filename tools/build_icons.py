@@ -15,5 +15,5 @@ def art(scale, round_):
     for a, b, w in ((.2, .27, .011), (.33, .42, .016), (.49, .62, .023)): g.polygon([P(.5 - w, a), P(.5 + w, a), P(.5 + w * 1.3, b), P(.5 - w * 1.3, b)], fill='#f2b705')
     m = Image.new('L', (N, N), 0); ImageDraw.Draw(m).ellipse(box(.235), fill=255)
     im.paste(road, (0, 0), m); return im
-for name, size, scale, rnd in (('icon-192', 192, .86, True), ('icon-512', 512, .86, True), ('maskable-512', 512, .64, False), ('apple-180', 180, .8, False)):
+for name, size, scale, rnd in (('icon-192', 192, .86, True), ('icon-512', 512, .86, True), ('maskable-512', 512, .64, False), ('apple-180', 180, .8, False), ('../ios/App/Assets.xcassets/AppIcon.appiconset/icon', 1024, .8, False)):
     im = art(scale, rnd).resize((size, size), Image.LANCZOS); (im if rnd else im.convert('RGB')).save(f'icons/{name}.png', optimize=True)
