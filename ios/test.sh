@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")"; OUT="$PWD/build/out"; mkdir -p "$OUT"
 APP=com.hkdrivermap.app
 xcodegen generate
-xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build -quiet
+# the real-iPhone build, unsigned: ios/release.py signs it on the owner's computer, so no Apple key is ever on GitHub
+xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Release -destination generic/platform=iOS -archivePath build/app.xcarchive CODE_SIGNING_ALLOWED=NO archive -quiet
+ditto -c -k --keepParent build/app.xcarchive/Products/Applications/HKDriverMap.app "$OUT/unsigned-app.zip"
 xcodebuild -project HKDriverMap.xcodeproj -scheme HKDriverMap -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd build -quiet
 D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].endswith('Pro Max')][-1])")
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b
