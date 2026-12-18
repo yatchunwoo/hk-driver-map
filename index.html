@@ -143,6 +143,11 @@
   .stopPin{width:24px;height:24px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   .trip .leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .trip input[type=datetime-local]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--panel);color:var(--ink)}
+  #proSheet{position:fixed;inset:0;z-index:950;background:rgba(10,20,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+  #proSheet .box{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+  #proSheet h2{margin:0;font-size:20px}#proSheet ul{margin:0;padding-left:20px;line-height:1.7}#proSheet p{margin:0;font-size:14px}
+  #proSheet .small{font-size:12px;color:var(--muted)}#proSheet .small a{color:inherit}#proSheet .row{display:flex;gap:8px}#proSheet .row .btn{flex:1}
+  #proBox{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:13px}#proBox span{flex:1;color:var(--muted)}
   #vehModal{position:fixed;inset:0;z-index:900;background:rgba(10,20,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
   #vehModal .box{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
   #vehModal h2{margin:0;font-size:20px}#vehModal p{margin:0;font-size:13px;color:var(--muted)}
@@ -271,6 +276,8 @@
 </div>
 <div id="navChoice" hidden role="dialog" aria-modal="true" aria-labelledby="ncTitle"><div class="box"><h2 id="ncTitle"></h2>
   <button class="btn primary" id="ncGps"></button><button class="btn ghost" id="ncVia"></button><button class="btn ghost" id="ncSim"></button><button class="btn ghost" id="ncCancel"></button></div></div>
+<div id="proSheet" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle"><div class="box"><h2 id="proTitle"></h2><ul id="proList"></ul><p id="proPrice"></p>
+  <button class="btn primary" id="proBuy"></button><div class="row" id="proStores"></div><div class="row"><button class="btn ghost" id="proRestore"></button><button class="btn ghost" id="proClose"></button></div><p class="small" id="proSmall"></p></div></div>
 <div id="vehModal" hidden role="dialog" aria-modal="true" aria-labelledby="vehAsk"><div class="box"><h2 id="vehAsk" data-t="vehAsk"></h2><p data-t="vehWhy"></p><div class="grid" id="vehGrid"></div></div></div>
 
 <div id="top">
@@ -307,6 +314,7 @@
   <div class="seg" id="nightSeg"><button data-n="auto"></button><button data-n="on"></button><button data-n="off"></button></div>
   <div id="voiceBox" hidden>
     <h3 id="voiceHdr"></h3>
+    <div id="proBox"><span id="proNote"></span><button class="chip" id="proOpen"></button></div>
     <div style="display:flex;gap:8px;margin:6px 0"><select id="voiceSel" aria-labelledby="voiceHdr" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-size:14px"></select><button class="chip" id="voiceTry"></button></div>
     <p class="hint" id="voiceTip" style="margin:0;font-size:12px"></p>
   </div>
@@ -363,6 +371,7 @@ if (APP) {
   APP.onmessage = e => { const m = JSON.parse(e.data); ({
     loc:() => onGps({coords:m}), locErr:() => onGpsErr({code:m.code}), end:() => { if (NAV.on) endNav(); }, tick:() => navTick(),
     voices:() => { APP.voices = m.list.map(v => ({voiceURI:v.id, name:v.name, g:v.g, lang:m.lang})); drawVoices(); },
+    pro:() => gotPro(m),
     noVoice:() => { if (!APP.warned) toast(IN().voice, 8000); APP.warned = true; },
     ear:() => rec?.onresult?.({results:[m.list.map(transcript => ({transcript}))]}), earErr:() => rec?.onerror?.({error:m.error}), earEnd:() => rec?.onend?.(),
   })[m.t]?.(); };
@@ -373,6 +382,7 @@ if (APP) {
   window.appBack = () => { // the phone's back button: close the topmost open thing; false = nothing was open
     if (!$('#navUI').hidden && !$('#navList').hidden) { $('#navList').hidden = true; return true; }
     if (!$('#layers').hidden) { $('#layers').hidden = true; return true; }
+    if (!$('#proSheet').hidden) { $('#proSheet').hidden = true; return true; }
     return false;
   };
 }
@@ -2415,7 +2425,7 @@ function slowPieces(R) { // slow stretches of this route, in our direction of tr
 const has3D = () => typeof N3 !== 'undefined' && N3.on;
 const nav3dOpts = () => { const R = NAV.route, D = NAV.dest, pin = (e, p) => ({y:p.y, x:p.x, html:e}); return {pts:R.pts, cum:R.cum, slow:slowPieces(R), foot:NAV.foot, lang, night:document.body.classList.contains('night'), txt:N(), pins:[...NAV.vias.filter(v => !v.done && !v.hidden).map(v => pin('📍', v)), pin('🏁', D), ...(NAV.foot ? [] : [...R.cams.map(x => ({y:x.c.y, x:x.c.x, html:CAMI, small:1})), ...(R.lights || []).slice(0, 80).map(q => ({y:q[0], x:q[1], html:LIGHT, small:1}))])]}; };
 async function startNav3D() {
-  if (typeof N3 === 'undefined') return;
+  if (typeof N3 === 'undefined' || !isPro()) return; // without Pro the flat map guides
   const R = NAV.route;
   try { await N3.start(nav3dOpts()); if (NAV.route !== R) N3.setRoute(nav3dOpts()); if (NAV.fixArgs) { N3.fix(NAV.fixArgs); N3.turn(NAV.fixArgs.turn); } }
   catch (e) { if (e.message !== 'stopped') { console.warn('3D map unavailable, using the flat map', e); N3.stop(); } }
@@ -2726,7 +2736,7 @@ function speak(text, queue) { // queue: wait for the current sentence (never cut
   const u = new SpeechSynthesisUtterance(text);
   u.lang = T.voice;
   const vs = speechSynthesis.getVoices(), base = T.voice.split('-')[0];
-  u.voice = myVoices().find(v => v.voiceURI === lsGet('voice:' + T.voice, '')) || (APP ? null : vs.find(v => v.lang.replace('_', '-') === T.voice) || vs.find(v => v.lang.toLowerCase().startsWith(base))) || null;
+  u.voice = (isPro() && myVoices().find(v => v.voiceURI === lsGet('voice:' + T.voice, ''))) || (APP ? null : vs.find(v => v.lang.replace('_', '-') === T.voice) || vs.find(v => v.lang.toLowerCase().startsWith(base))) || null;
   speechSynthesis.speak(u);
 }
 // ---- choose the voice: the ones this phone has for the language in use ----
@@ -2744,7 +2754,8 @@ function drawVoices() {
   const vs = myVoices(), x = VOICE_TXT[lang] || VOICE_TXT.en, cur = lsGet('voice:' + T.voice, ''), n = {};
   $('#voiceBox').hidden = !vs.length && !APP; // in the app always shown: the tip tells how to get voices
   $('#voiceHdr').textContent = x.h; $('#voiceTry').textContent = '🔊 ' + x.t; $('#voiceTip').textContent = x.tip;
-  $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(voiceLabel(v, i, x, n))}</option>`).join('');
+  $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur && isPro() ? ' selected' : ''}>${esc((isPro() ? '' : '🔒 ') + voiceLabel(v, i, x, n))}</option>`).join('');
+  drawProBox();
 }
 function voiceLabel(v, i, x, n) { // g: 'f' or 'm' from the phone; Android names are empty or just a region like (US)
   const g = x[v.g], base = g ? `${g} ${n[v.g] = (n[v.g] || 0) + 1}` : `${x.v} ${i + 1}`;
@@ -2752,8 +2763,48 @@ function voiceLabel(v, i, x, n) { // g: 'f' or 'm' from the phone; Android names
 }
 function askVoices() { if (APP) { APP.voices = []; tell('voices', {lang:T.voice}); } drawVoices(); }
 const tryVoice = () => speak((VOICE_TXT[lang] || VOICE_TXT.en).say);
-$('#voiceSel').onchange = e => { lsSet('voice:' + T.voice, e.target.value); tryVoice(); };
+$('#voiceSel').onchange = e => { if (!isPro()) { e.target.value = ''; return showPro(); } lsSet('voice:' + T.voice, e.target.value); tryVoice(); };
 $('#voiceTry').onclick = tryVoice;
+
+// ===================== Pro: 3D navigation and the choice of voice, a monthly subscription in our apps =====================
+// The app answers 'pro' with {on, os, price, trial}. An older app that never answers keeps everything free; the website has no Pro.
+const PRO_TXT = {
+  'zh-HK':{title:'HK Driver Map Pro', list:['3D 導航：立體地圖跟住你行', '導航聲音：男聲、女聲任揀'], trial:p => `免費試 7 日，之後每月 ${p}。隨時可以喺商店取消。`, month:p => `每月 ${p}，隨時可以喺商店取消。`, start:'開始免費試用', buy:'訂閱', have:'你已經訂閱咗 Pro ✓', manage:'管理訂閱', restore:'恢復購買', close:'關閉', web:'3D 導航同揀聲音只喺 app 提供。下載 app，可以免費試 7 日。', lock:'男聲、女聲係 Pro 功能', more:'了解 Pro', on:'Pro 已開通 ✓', fail:'買唔到，請稍後再試。', none:'暫時買唔到，請稍後再試。', terms:'使用條款', privacy:'私隱政策'},
+  'zh-CN':{title:'HK Driver Map Pro', list:['3D 导航：立体地图跟着你走', '导航声音：男声、女声任选'], trial:p => `免费试用 7 天，之后每月 ${p}。可随时在商店取消。`, month:p => `每月 ${p}，可随时在商店取消。`, start:'开始免费试用', buy:'订阅', have:'你已订阅 Pro ✓', manage:'管理订阅', restore:'恢复购买', close:'关闭', web:'3D 导航和选择声音只在 app 提供。下载 app 可免费试用 7 天。', lock:'男声、女声是 Pro 功能', more:'了解 Pro', on:'Pro 已开通 ✓', fail:'购买失败，请稍后再试。', none:'暂时无法购买，请稍后再试。', terms:'使用条款', privacy:'隐私政策'},
+  en:{title:'HK Driver Map Pro', list:['3D navigation: a 3D map that follows you', 'Navigation voice: choose male or female'], trial:p => `Free for 7 days, then ${p} a month. Cancel any time in the store.`, month:p => `${p} a month. Cancel any time in the store.`, start:'Start free trial', buy:'Subscribe', have:'You have Pro ✓', manage:'Manage subscription', restore:'Restore purchases', close:'Close', web:'3D navigation and voice choice are in the app only. Get the app and try them free for 7 days.', lock:'Male and female voices are a Pro feature', more:'About Pro', on:'Pro is on ✓', fail:'The purchase did not go through. Please try again later.', none:'Not available right now. Please try again later.', terms:'Terms of use', privacy:'Privacy policy'},
+  es:{title:'HK Driver Map Pro', list:['Navegación 3D: un mapa 3D que te sigue', 'Voz de navegación: elige hombre o mujer'], trial:p => `Gratis 7 días, luego ${p} al mes. Cancela cuando quieras en la tienda.`, month:p => `${p} al mes. Cancela cuando quieras en la tienda.`, start:'Empezar prueba gratis', buy:'Suscribirse', have:'Ya tienes Pro ✓', manage:'Gestionar suscripción', restore:'Restaurar compras', close:'Cerrar', web:'La navegación 3D y la elección de voz solo están en la app. Descárgala y pruébalas gratis 7 días.', lock:'Las voces de hombre y mujer son de Pro', more:'Sobre Pro', on:'Pro activado ✓', fail:'La compra no se completó. Inténtalo más tarde.', none:'No disponible ahora. Inténtalo más tarde.', terms:'Condiciones de uso', privacy:'Privacidad'},
+  hi:{title:'HK Driver Map Pro', list:['3D नेविगेशन: आपके साथ चलने वाला 3D नक्शा', 'नेविगेशन की आवाज़: पुरुष या महिला चुनें'], trial:p => `7 दिन मुफ़्त, फिर ${p} हर महीने। स्टोर में कभी भी रद्द करें।`, month:p => `${p} हर महीने। स्टोर में कभी भी रद्द करें।`, start:'मुफ़्त ट्रायल शुरू करें', buy:'सदस्यता लें', have:'आपके पास Pro है ✓', manage:'सदस्यता प्रबंधित करें', restore:'खरीदारी बहाल करें', close:'बंद करें', web:'3D नेविगेशन और आवाज़ चुनना सिर्फ़ ऐप में है। ऐप लें और 7 दिन मुफ़्त आज़माएँ।', lock:'पुरुष और महिला आवाज़ें Pro सुविधा हैं', more:'Pro के बारे में', on:'Pro चालू है ✓', fail:'खरीदारी नहीं हो पाई। बाद में फिर कोशिश करें।', none:'अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।', terms:'उपयोग की शर्तें', privacy:'गोपनीयता नीति'}};
+const PRO = {on:!!APP && lsGet('pro', '') === '1', info:null, old:false};
+const isPro = () => PRO.on;
+const PX = () => PRO_TXT[lang] || PRO_TXT.en;
+if (APP) { tell('pro'); setTimeout(() => { if (!PRO.info) { PRO.old = PRO.on = true; drawVoices(); } }, 4000); } // an app from before Pro does not answer: all stays free there
+function gotPro(m) {
+  const was = PRO.on; PRO.info = m; PRO.on = !!m.on; lsSet('pro', m.on ? '1' : '');
+  if (m.err) toast(PX()[m.err === 'none' ? 'none' : 'fail'], 5000);
+  if (PRO.on && !was) { $('#proSheet').hidden = true; toast(PX().on, 4000); if (NAV.on) startNav3D(); }
+  if (!PRO.on && typeof V3 !== 'undefined' && V3.on) leave3D();
+  drawVoices(); if (!$('#proSheet').hidden) showPro();
+}
+function drawProBox() {
+  const x = PX(); $('#proBox').hidden = PRO.old;
+  $('#proNote').textContent = PRO.on ? x.on : x.lock; $('#proOpen').textContent = PRO.on ? x.manage : x.more;
+}
+function showPro() {
+  const x = PX(), i = PRO.info || {}, ios = i.os === 'ios', price = i.price || 'HK$18';
+  $('#proTitle').textContent = x.title; $('#proList').innerHTML = x.list.map(s => `<li>${esc(s)}</li>`).join('');
+  $('#proPrice').textContent = !APP ? x.web : PRO.on ? x.have : (i.trial !== false ? x.trial : x.month)(price);
+  $('#proBuy').hidden = !APP; $('#proBuy').textContent = PRO.on ? x.manage : i.trial !== false ? x.start : x.buy;
+  $('#proRestore').hidden = !APP || PRO.on; $('#proRestore').textContent = x.restore; $('#proClose').textContent = x.close;
+  $('#proStores').hidden = !!APP;
+  $('#proStores').innerHTML = APP ? '' : '<a class="btn primary" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.hkdrivermap.app">Google Play</a><a class="btn primary" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6848510117">App Store</a>';
+  $('#proSmall').innerHTML = APP ? `<a href="/privacy" target="_blank">${esc(x.privacy)}</a>` + (ios ? ` · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank">${esc(x.terms)}</a>` : '') : '';
+  $('#layers').hidden = true; $('#proSheet').hidden = false;
+}
+$('#proBuy').onclick = () => tell(PRO.on ? 'manage' : 'buy');
+$('#proRestore').onclick = () => tell('restore');
+$('#proClose').onclick = () => { $('#proSheet').hidden = true; };
+$('#proSheet').onclick = e => { if (e.target.id === 'proSheet') $('#proSheet').hidden = true; };
+$('#proOpen').onclick = () => PRO.on && APP ? tell('manage') : showPro();
 if (!APP) window.speechSynthesis?.addEventListener?.('voiceschanged', drawVoices);
 function speakResult() {
   const r = state.results[state.sel];
@@ -2845,7 +2896,7 @@ function leave3D() {
   $('#btn3D').textContent = '3D'; $('#btn3D').setAttribute('aria-pressed', false); $('#btnNorth').hidden = true;
 }
 if (typeof V3 === 'undefined') $('#view3').hidden = true;
-$('#btn3D').onclick = () => V3.on ? leave3D() : enter3D();
+$('#btn3D').onclick = () => V3.on ? leave3D() : isPro() ? enter3D() : showPro();
 $('#btnNorth').onclick = () => V3.north();
 $('#btnLayers').onclick = () => { const p = $('#layers'); p.hidden = !p.hidden; if (!p.hidden) askVoices(); $('#btnLayers').setAttribute('aria-expanded', !p.hidden); };
 map.on('movestart', () => { $('#layers').hidden = true; });
