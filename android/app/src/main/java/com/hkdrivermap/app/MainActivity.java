@@ -15,6 +15,7 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import androidx.webkit.*;
+import com.android.billingclient.api.*;
 import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -97,6 +98,7 @@ public class MainActivity extends Activity implements LocationListener {
             waiting.clear();
             if (ttsReady && askedVoices != null) try { sendVoices(askedVoices); } catch (JSONException ignored) {}
         }));
+        startBilling();
         web.loadUrl(SITE + "/");
     }
     private static final AudioAttributes VOICE = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
@@ -124,8 +126,83 @@ public class MainActivity extends Activity implements LocationListener {
                 case "note": NavService.title = o.optString("title"); NavService.text = o.optString("text"); NavService.update(); break;
                 case "listen": micLang = o.optString("lang", "zh-HK"); listen(); break;
                 case "unlisten": if (ear != null) ear.cancel(); send("earEnd"); break;
+                case "pro": sendPro(null); break;
+                case "buy": buy(); break;
+                case "restore": checkPro(); break;
+                case "manage": openOutside(Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + PRO_ID + "&package=" + getPackageName())); break;
             }
         } catch (JSONException ignored) {}
+    }
+
+    // ---- Pro: a monthly subscription through Google Play (3D navigation and the choice of voice). The page only shows or hides; the answer is kept for use without a connection. ----
+    static final String PRO_ID = "pro_monthly";
+    private BillingClient bill;
+    private boolean billReady;
+    private ProductDetails proItem;
+    private SharedPreferences store() { return getSharedPreferences("pro", MODE_PRIVATE); }
+    private void startBilling() {
+        bill = BillingClient.newBuilder(this).setListener((r, list) -> ui.post(() -> bought(r, list)))
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build();
+        connectBilling();
+    }
+    private void connectBilling() {
+        if (bill == null || billReady) return;
+        bill.startConnection(new BillingClientStateListener() {
+            @Override public void onBillingSetupFinished(BillingResult r) { ui.post(() -> { billReady = r.getResponseCode() == BillingClient.BillingResponseCode.OK; if (billReady) { checkPro(); loadItem(); } }); }
+            @Override public void onBillingServiceDisconnected() { ui.post(() -> billReady = false); }
+        });
+    }
+    private void checkPro() {
+        if (!billReady) { connectBilling(); sendPro(null); return; }
+        bill.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (r, list) -> ui.post(() -> {
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { sendPro(null); return; }
+            boolean on = false;
+            for (Purchase p : list) if (p.getProducts().contains(PRO_ID) && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) { on = true; acknowledge(p); }
+            store().edit().putBoolean("on", on).apply(); sendPro(null);
+        }));
+    }
+    private void loadItem() {
+        QueryProductDetailsParams q = QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(
+            QueryProductDetailsParams.Product.newBuilder().setProductId(PRO_ID).setProductType(BillingClient.ProductType.SUBS).build())).build();
+        bill.queryProductDetailsAsync(q, (r, list) -> ui.post(() -> { if (list != null && !list.isEmpty()) { proItem = list.get(0); sendPro(null); } }));
+    }
+    /** the offer to buy: the free week if Google says this person may still have it, otherwise the plain monthly price */
+    private ProductDetails.SubscriptionOfferDetails offer() {
+        List<ProductDetails.SubscriptionOfferDetails> all = proItem == null ? null : proItem.getSubscriptionOfferDetails();
+        if (all == null || all.isEmpty()) return null;
+        for (ProductDetails.SubscriptionOfferDetails o : all) for (ProductDetails.PricingPhase ph : o.getPricingPhases().getPricingPhaseList()) if (ph.getPriceAmountMicros() == 0) return o;
+        return all.get(0);
+    }
+    private void sendPro(String err) {
+        ProductDetails.SubscriptionOfferDetails o = offer();
+        String price = ""; boolean trial = false;
+        if (o != null) for (ProductDetails.PricingPhase ph : o.getPricingPhases().getPricingPhaseList()) { if (ph.getPriceAmountMicros() == 0) trial = true; else price = ph.getFormattedPrice(); }
+        try {
+            JSONObject m = new JSONObject().put("t", "pro").put("on", store().getBoolean("on", false)).put("os", "android").put("trial", o == null || trial);
+            if (!price.isEmpty()) m.put("price", price);
+            if (err != null) m.put("err", err);
+            sendRaw(m.toString());
+        } catch (JSONException ignored) {}
+    }
+    private void buy() {
+        ProductDetails.SubscriptionOfferDetails o = offer();
+        if (!billReady || o == null) { connectBilling(); sendPro("none"); return; }
+        BillingFlowParams p = BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(
+            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(proItem).setOfferToken(o.getOfferToken()).build())).build();
+        int c = bill.launchBillingFlow(this, p).getResponseCode();
+        if (c != BillingClient.BillingResponseCode.OK) sendPro(c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED ? null : "fail");
+        if (c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) checkPro();
+    }
+    private void bought(BillingResult r, List<Purchase> list) {
+        int c = r.getResponseCode();
+        if (c == BillingClient.BillingResponseCode.OK && list != null) {
+            for (Purchase p : list) if (p.getProducts().contains(PRO_ID) && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) { acknowledge(p); store().edit().putBoolean("on", true).apply(); }
+            sendPro(null);
+        } else if (c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) checkPro();
+        else sendPro(c == BillingClient.BillingResponseCode.USER_CANCELED ? null : "fail");
+    }
+    private void acknowledge(Purchase p) { // Google refunds a purchase that is not acknowledged within 3 days
+        if (!p.isAcknowledged()) bill.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> {});
     }
 
     // ---- GPS ----
@@ -325,12 +402,13 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     // ---- life of the screen: without a navigation running, GPS stops as soon as the app is out of sight ----
-    @Override protected void onStart() { super.onStart(); shown = true; startGps(false); if (failed) { failed = false; web.loadUrl(SITE + "/"); } }
+    @Override protected void onStart() { super.onStart(); shown = true; startGps(false); if (billReady) checkPro(); if (failed) { failed = false; web.loadUrl(SITE + "/"); } }
     @Override protected void onStop() { shown = false; if (!nav) stopGps(); super.onStop(); }
     @Override protected void onDestroy() {
         if (live == this) live = null;
         nav = false; stopGps(); stopService(new Intent(this, NavService.class));
         stopProbe();
+        if (bill != null) bill.endConnection();
         if (tts != null) { tts.stop(); tts.shutdown(); } if (ear != null) ear.destroy();
         page = null; web.destroy(); super.onDestroy();
     }

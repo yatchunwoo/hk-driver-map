@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreLocation
 import Speech
+import StoreKit
 import UIKit
 import WebKit
 
@@ -73,6 +74,7 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
         let n = NotificationCenter.default
         n.addObserver(self, selector: #selector(hidden), name: UIApplication.didEnterBackgroundNotification, object: nil)
         n.addObserver(self, selector: #selector(visible), name: UIApplication.willEnterForegroundNotification, object: nil)
+        startStore()
         load()
     }
     private func fill(_ v: UIView) { v.frame = view.bounds; v.autoresizingMask = [.flexibleWidth, .flexibleHeight]; view.addSubview(v) }
@@ -80,7 +82,7 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
 
     // ---- life of the screen: without a navigation running, GPS stops as soon as the app is out of sight ----
     @objc private func hidden() { shown = false; if !nav { stopGps() }; if listening { stopListening(nil) } }
-    @objc private func visible() { shown = true; startGps(); if !offline.isHidden { load() } }
+    @objc private func visible() { shown = true; startGps(); Task { await checkPro() }; if !offline.isHidden { load() } }
 
     // ---- the web page ----
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler done: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -124,7 +126,50 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
         case "nav": o["on"] as? Bool == true ? startNav() : endNav()
         case "listen": listen(o["lang"] as? String ?? "zh-HK")
         case "unlisten": stopListening(nil)
+        case "pro": sendPro()
+        case "buy": buy()
+        case "restore": Task { try? await AppStore.sync(); await self.checkPro() }
+        case "manage": Task { if let s = self.view.window?.windowScene { try? await AppStore.showManageSubscriptions(in: s) } else { self.outside(URL(string: "https://apps.apple.com/account/subscriptions")!) } }
         default: break
+        }
+    }
+
+    // ---- Pro: a monthly subscription through the App Store (3D navigation and the choice of voice). The answer is kept for use without a connection. ----
+    private let proId = "hkdrivermap.pro.monthly"
+    private var proItem: Product?, trial = true, watcher: Task<Void, Never>?
+    private func startStore() {
+        watcher = Task { [weak self] in
+            for await u in Transaction.updates { if case .verified(let t) = u { await t.finish() }; await self?.checkPro() }
+        }
+        Task {
+            await checkPro()
+            proItem = try? await Product.products(for: [proId]).first
+            if let s = proItem?.subscription { let ok = await s.isEligibleForIntroOffer; trial = ok && s.introductoryOffer != nil }
+            sendPro()
+        }
+    }
+    private func checkPro() async {
+        var on = false
+        for await e in Transaction.currentEntitlements { if case .verified(let t) = e, t.productID == proId, t.revocationDate == nil { on = true } }
+        UserDefaults.standard.set(on, forKey: "pro"); sendPro()
+    }
+    private func sendPro(_ err: String? = nil) {
+        var m: [String: Any] = ["on": UserDefaults.standard.bool(forKey: "pro"), "os": "ios", "trial": trial]
+        if let p = proItem { m["price"] = p.displayPrice }
+        if let e = err { m["err"] = e }
+        send("pro", m)
+    }
+    private func buy() {
+        Task {
+            guard let p = proItem else { return sendPro("none") }
+            do {
+                switch try await p.purchase() {
+                case .success(.verified(let t)): await t.finish(); await checkPro()
+                case .success(.unverified): sendPro("fail")
+                case .pending, .userCancelled: sendPro()
+                @unknown default: sendPro()
+                }
+            } catch { sendPro("fail") }
         }
     }
 

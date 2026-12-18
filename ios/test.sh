@@ -25,7 +25,7 @@ export SIMCTL_CHILD_TEST_JS="
  const log = o => AppNative.postMessage(JSON.stringify({t:'log', ...o}));
  document.querySelector('#vehModal').hidden = true;
  const sw = await navigator.serviceWorker?.getRegistration(); log({sw: !!sw, gps: state.gps, safeTop: getComputedStyle(document.querySelector('#top')).top});
- const vs = document.querySelector('#voiceSel'); askVoices(); await new Promise(r => setTimeout(r, 2000)); log({voices:[...vs.options].map(o => o.text + '=' + o.value)}); vs.selectedIndex = vs.options.length - 1; vs.onchange({target:vs}); log({chosen: vs.value}); await new Promise(r => setTimeout(r, 5000));
+ const vs = document.querySelector('#voiceSel'); askVoices(); await new Promise(r => setTimeout(r, 2000)); log({voices:[...vs.options].map(o => o.text + '=' + o.value)}); vs.selectedIndex = vs.options.length - 1; vs.onchange({target:vs}); log({chosen: vs.value, pro: PRO}); await new Promise(r => setTimeout(r, 5000));
  const d = {n:'測試目的地', y:22.2988, x:114.1722};
  await startNav(d); log({on: NAV.on, pts: NAV.route.pts.map(p => p.map(v => +v.toFixed(6)))});
  setInterval(() => log({pos: Math.round(NAV.pos), kmh: Math.round(NAV.kmh), on: NAV.on}), 5000);"

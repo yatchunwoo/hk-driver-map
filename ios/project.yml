@@ -3,8 +3,8 @@ options: {bundleIdPrefix: com.hkdrivermap, deploymentTarget: {iOS: "16.0"}, deve
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "4"
 targets:
   HKDriverMap:
     type: application
