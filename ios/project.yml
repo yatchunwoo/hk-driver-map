@@ -18,7 +18,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: 車主地圖
+        CFBundleDisplayName: HK Driver Map
         CFBundleDevelopmentRegion: zh-HK
         CFBundleLocalizations: [zh-HK, zh-Hans, en, es, hi]
         CFBundleShortVersionString: $(MARKETING_VERSION)

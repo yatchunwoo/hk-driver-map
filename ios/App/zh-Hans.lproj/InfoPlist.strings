@@ -1,4 +1,4 @@
-CFBundleDisplayName = "車主地圖";
+CFBundleDisplayName = "HK Driver Map";
 NSLocationWhenInUseUsageDescription = "用于查找附近的停车场、油站和充电站，以及导航。导航期间关闭屏幕也会继续读取位置。";
 NSMicrophoneUsageDescription = "按麦克风按钮时，用于听取你想去的地方。";
 NSSpeechRecognitionUsageDescription = "把你说的目的地转成文字。";

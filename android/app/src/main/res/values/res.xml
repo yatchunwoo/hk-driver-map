@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">車主地圖</string>
+    <string name="app_name">HK Driver Map</string>
     <color name="brand">#0f3d3e</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/brand</item>
