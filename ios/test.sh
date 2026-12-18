@@ -46,6 +46,8 @@ export SIMCTL_CHILD_TEST_JS="document.querySelector('#vehModal').hidden = true; 
 S terminate "$D" $APP; S launch "$D" $APP "${ZH[@]}"; sleep 25; shot 5-microphone-question; cp "$DIARY" "$OUT/diary-mic.txt"
 unset SIMCTL_CHILD_TEST_JS
 S terminate "$D" $APP; S privacy "$D" reset location $APP; S launch "$D" $APP "${ZH[@]}"; sleep 20; shot 6-location-question
+S privacy "$D" grant location $APP; export SIMCTL_CHILD_TEST_JS="document.querySelector('#vehModal').hidden = true; await new Promise(r => setTimeout(r, 3000)); AppNative.postMessage(JSON.stringify({t:'log', proInfo: PRO.info})); showPro();"
+S terminate "$D" $APP; S launch "$D" $APP "${ZH[@]}"; sleep 25; shot 7-pro; cp "$DIARY" "$OUT/diary-pro.txt"; unset SIMCTL_CHILD_TEST_JS
 S terminate "$D" $APP
 S spawn "$D" log show --last 10m --predicate 'process == "HKDriverMap" AND messageType == error' --style compact | tail -60 > "$OUT/errors.txt" || true
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i HKDriver > "$OUT/crashes.txt" || echo "no crashes" > "$OUT/crashes.txt"
