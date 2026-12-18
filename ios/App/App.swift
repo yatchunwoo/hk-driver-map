@@ -191,7 +191,7 @@ class MapScreen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate,
             if #available(iOS 17.0, *), v.voiceTraits.contains(.isNoveltyVoice) { return false }
             return !v.identifier.contains("eloquence") && (lang.hasPrefix("zh") ? v.language == lang : v.language.prefix(2) == lang.prefix(2))
         }.sorted { ($0.language == lang ? 0 : 1, -$0.quality.rawValue, $0.name) < ($1.language == lang ? 0 : 1, -$1.quality.rawValue, $1.name) }
-        .map { ["id": $0.identifier, "name": $0.name + ($0.quality == .default ? "" : " ★") + ($0.language == lang ? "" : " (\($0.language))")] }
+        .map { ["id": $0.identifier, "g": $0.gender == .male ? "m" : $0.gender == .female ? "f" : "", "name": $0.name + ($0.quality == .default ? "" : " ★") + ($0.language == lang ? "" : " (\($0.language))")] }
     }
     private func over() {
         talking = max(0, talking - 1)

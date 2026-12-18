@@ -362,7 +362,7 @@ const APP = window.AppNative || null, tell = (t, o) => APP.postMessage(JSON.stri
 if (APP) {
   APP.onmessage = e => { const m = JSON.parse(e.data); ({
     loc:() => onGps({coords:m}), locErr:() => onGpsErr({code:m.code}), end:() => { if (NAV.on) endNav(); }, tick:() => navTick(),
-    voices:() => { APP.voices = m.list.map(v => ({voiceURI:v.id, name:v.name, lang:m.lang})); drawVoices(); },
+    voices:() => { APP.voices = m.list.map(v => ({voiceURI:v.id, name:v.name, g:v.g, lang:m.lang})); drawVoices(); },
     noVoice:() => { if (!APP.warned) toast(IN().voice, 8000); APP.warned = true; },
     ear:() => rec?.onresult?.({results:[m.list.map(transcript => ({transcript}))]}), earErr:() => rec?.onerror?.({error:m.error}), earEnd:() => rec?.onend?.(),
   })[m.t]?.(); };
@@ -2731,20 +2731,24 @@ function speak(text, queue) { // queue: wait for the current sentence (never cut
 }
 // ---- choose the voice: the ones this phone has for the language in use ----
 const VOICE_TXT = {
-  'zh-HK':{h:'導航聲音', def:'手機預設', v:'聲音', t:'試聽', say:'前面左轉，請提早靠左。', tip:'想要更多聲音，可以喺手機設定嘅文字轉語音下載。'},
-  'zh-CN':{h:'导航声音', def:'手机默认', v:'声音', t:'试听', say:'前方左转，请提前靠左。', tip:'想要更多声音，可以在手机设置的文字转语音中下载。'},
-  en:{h:'Navigation voice', def:'Phone default', v:'Voice', t:'Listen', say:'Turn left ahead. Keep left early.', tip:'For more voices, download them in your phone’s text-to-speech settings.'},
-  es:{h:'Voz de navegación', def:'La del móvil', v:'Voz', t:'Escuchar', say:'Gira a la izquierda más adelante.', tip:'Para tener más voces, descárgalas en los ajustes de texto a voz del móvil.'},
-  hi:{h:'नेविगेशन की आवाज़', def:'फ़ोन की डिफ़ॉल्ट', v:'आवाज़', t:'सुनें', say:'आगे बाएँ मुड़ें।', tip:'और आवाज़ों के लिए फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में डाउनलोड करें।'}};
+  'zh-HK':{h:'導航聲音', def:'手機預設', v:'聲音', f:'女聲', m:'男聲', t:'試聽', say:'前面左轉，請提早靠左。', tip:'想要更多聲音，可以喺手機設定嘅文字轉語音下載。'},
+  'zh-CN':{h:'导航声音', def:'手机默认', v:'声音', f:'女声', m:'男声', t:'试听', say:'前方左转，请提前靠左。', tip:'想要更多声音，可以在手机设置的文字转语音中下载。'},
+  en:{h:'Navigation voice', def:'Phone default', v:'Voice', f:'Female', m:'Male', t:'Listen', say:'Turn left ahead. Keep left early.', tip:'For more voices, download them in your phone’s text-to-speech settings.'},
+  es:{h:'Voz de navegación', def:'La del móvil', v:'Voz', f:'Voz de mujer', m:'Voz de hombre', t:'Escuchar', say:'Gira a la izquierda más adelante.', tip:'Para tener más voces, descárgalas en los ajustes de texto a voz del móvil.'},
+  hi:{h:'नेविगेशन की आवाज़', def:'फ़ोन की डिफ़ॉल्ट', v:'आवाज़', f:'महिला आवाज़', m:'पुरुष आवाज़', t:'सुनें', say:'आगे बाएँ मुड़ें।', tip:'और आवाज़ों के लिए फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में डाउनलोड करें।'}};
 function myVoices() { // Cantonese and Mandarin must not be mixed up, so Chinese needs the exact region
   const tag = v => v.lang.replace('_', '-').toLowerCase(), want = T.voice.toLowerCase();
   return (window.speechSynthesis?.getVoices?.() || []).filter(v => want.startsWith('zh') ? tag(v) === want || (want === 'zh-hk' && tag(v).startsWith('yue')) : tag(v).split('-')[0] === want.split('-')[0]);
 }
 function drawVoices() {
-  const vs = myVoices(), x = VOICE_TXT[lang] || VOICE_TXT.en, cur = lsGet('voice:' + T.voice, '');
+  const vs = myVoices(), x = VOICE_TXT[lang] || VOICE_TXT.en, cur = lsGet('voice:' + T.voice, ''), n = {};
   $('#voiceBox').hidden = !vs.length && !APP; // in the app always shown: the tip tells how to get voices
   $('#voiceHdr').textContent = x.h; $('#voiceTry').textContent = '🔊 ' + x.t; $('#voiceTip').textContent = x.tip;
-  $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(v.name || `${x.v} ${i + 1}`)}</option>`).join('');
+  $('#voiceSel').innerHTML = `<option value="">${esc(x.def)}</option>` + vs.map((v, i) => `<option value="${esc(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${esc(voiceLabel(v, i, x, n))}</option>`).join('');
+}
+function voiceLabel(v, i, x, n) { // g: 'f' or 'm' from the phone; Android names are empty or just a region like (US)
+  const g = x[v.g], base = g ? `${g} ${n[v.g] = (n[v.g] || 0) + 1}` : `${x.v} ${i + 1}`;
+  return !v.name ? base : v.name.startsWith('(') ? base + ' ' + v.name : g ? `${g} · ${v.name}` : v.name;
 }
 function askVoices() { if (APP) { APP.voices = []; tell('voices', {lang:T.voice}); } drawVoices(); }
 const tryVoice = () => speak((VOICE_TXT[lang] || VOICE_TXT.en).say);

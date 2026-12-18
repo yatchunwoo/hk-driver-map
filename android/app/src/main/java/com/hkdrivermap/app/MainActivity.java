@@ -15,6 +15,10 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import androidx.webkit.*;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
 import java.util.*;
 import org.json.*;
 
@@ -217,8 +221,66 @@ public class MainActivity extends Activity implements LocationListener {
     private void sendVoices(String lang) throws JSONException {
         JSONArray a = new JSONArray();
         int n = 0;
-        for (Voice v : voices(lang)) { String c = v.getLocale().getCountry(); a.put(new JSONObject().put("id", v.getName()).put("name", ++n > 0 && (lang.endsWith("-" + c) || c.isEmpty()) ? "" : "#" + n + " (" + c + ")")); }
+        List<Voice> vs = voices(lang);
+        for (Voice v : vs) { String c = v.getLocale().getCountry(); a.put(new JSONObject().put("id", v.getName()).put("g", sexes().getString(v.getName(), "")).put("name", lang.endsWith("-" + c) || c.isEmpty() ? "" : "(" + c + ")")); }
         send("voices", "lang", lang, "list", a);
+        probeVoices(lang, vs);
+    }
+
+    // ---- male or female? Android does not say, so each voice reads one sentence into a file once and its pitch decides ----
+    private TextToSpeech probe;
+    private final ArrayDeque<Voice> toProbe = new ArrayDeque<>();
+    private String probeLang;
+    private SharedPreferences sexes() { return getSharedPreferences("voiceSex", MODE_PRIVATE); }
+    private File probeFile() { return new File(getCacheDir(), "voice-probe.wav"); }
+    private void probeVoices(String lang, List<Voice> vs) {
+        probeLang = lang;
+        for (Voice v : vs) if (!sexes().contains(v.getName()) && !toProbe.contains(v)) toProbe.add(v);
+        if (toProbe.isEmpty() || probe != null) return;
+        probe = new TextToSpeech(this, st -> ui.post(() -> {
+            if (probe == null) return;
+            if (st != TextToSpeech.SUCCESS) { stopProbe(); return; }
+            probe.setOnUtteranceProgressListener(PROBE); nextProbe();
+        }));
+    }
+    private void nextProbe() {
+        Voice v = toProbe.poll();
+        if (v == null) { stopProbe(); try { sendVoices(probeLang); } catch (JSONException ignored) {} return; }
+        String l = v.getLocale().getLanguage();
+        boolean zh = l.equals("yue") || l.equals("zh") || l.equals("cmn");
+        if (probe.setVoice(v) != TextToSpeech.SUCCESS || probe.synthesizeToFile(zh ? "前面路口左轉，之後請靠左行。" : "At the next junction, turn left, then keep left.", null, probeFile(), v.getName()) != TextToSpeech.SUCCESS) { sexes().edit().putString(v.getName(), "").apply(); nextProbe(); }
+    }
+    private void stopProbe() { if (probe != null) probe.shutdown(); probe = null; toProbe.clear(); }
+    private final UtteranceProgressListener PROBE = new UtteranceProgressListener() {
+        @Override public void onStart(String id) {}
+        @Override public void onDone(String id) { String s = pitchSex(probeFile()); ui.post(() -> { sexes().edit().putString(id, s).apply(); if (probe != null) nextProbe(); }); }
+        @Override public void onError(String id) { ui.post(() -> { sexes().edit().putString(id, "").apply(); if (probe != null) nextProbe(); }); }
+    };
+    /** "m" or "f" from the voice's middle pitch (below 165 Hz is a man's voice), "" if the file cannot tell */
+    static String pitchSex(File f) {
+        try {
+            byte[] b = Files.readAllBytes(f.toPath());
+            ByteBuffer bb = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
+            int rate = bb.getInt(24), p = 12;
+            if (bb.getShort(22) != 1 || bb.getShort(34) != 16) return "";
+            while (true) { if (p + 8 > b.length) return ""; int id = bb.getInt(p), len = bb.getInt(p + 4); p += 8; if (id == 0x61746164) break; p += len; } // find the "data" part
+            int n = (b.length - p) / 2, win = rate / 25, lo = rate / 400, hi = rate / 70;
+            float[] x = new float[n];
+            for (int i = 0; i < n; i++) x[i] = bb.getShort(p + 2 * i);
+            List<Float> f0 = new ArrayList<>();
+            double[] r = new double[hi + 1];
+            for (int s = 0; s + win + hi < n; s += win / 2) {
+                double e = 0; for (int i = 0; i < win; i++) e += x[s + i] * x[s + i];
+                if (e / win < 250000) continue; // too quiet: a pause between words
+                double best = 0;
+                for (int lag = lo; lag <= hi; lag++) { double c = 0, e2 = 0; for (int i = 0; i < win; i++) { c += x[s + i] * x[s + i + lag]; e2 += x[s + i + lag] * x[s + i + lag]; } r[lag] = c / Math.sqrt(e * e2 + 1); best = Math.max(best, r[lag]); }
+                if (best < 0.6) continue; // not a voiced sound
+                for (int lag = lo + 1; lag < hi; lag++) if (r[lag] >= 0.9 * best && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) { f0.add((float) rate / lag); break; } // the first strong peak, so a high voice is not read an octave low
+            }
+            if (f0.size() < 5) return "";
+            Collections.sort(f0);
+            return f0.get(f0.size() / 2) < 165 ? "m" : "f";
+        } catch (Exception e) { return ""; }
     }
     private void quiet() { talking = 0; if (focus != null) audio.abandonAudioFocusRequest(focus); }
     private final UtteranceProgressListener TALK = new UtteranceProgressListener() {
@@ -268,6 +330,7 @@ public class MainActivity extends Activity implements LocationListener {
     @Override protected void onDestroy() {
         if (live == this) live = null;
         nav = false; stopGps(); stopService(new Intent(this, NavService.class));
+        stopProbe();
         if (tts != null) { tts.stop(); tts.shutdown(); } if (ear != null) ear.destroy();
         page = null; web.destroy(); super.onDestroy();
     }
