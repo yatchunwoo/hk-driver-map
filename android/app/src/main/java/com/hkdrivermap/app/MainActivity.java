@@ -142,7 +142,7 @@ public class MainActivity extends Activity implements LocationListener {
     private SharedPreferences store() { return getSharedPreferences("pro", MODE_PRIVATE); }
     private void startBilling() {
         bill = BillingClient.newBuilder(this).setListener((r, list) -> ui.post(() -> bought(r, list)))
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build();
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).enableAutoServiceReconnection().build();
         connectBilling();
     }
     private void connectBilling() {
@@ -164,7 +164,7 @@ public class MainActivity extends Activity implements LocationListener {
     private void loadItem() {
         QueryProductDetailsParams q = QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(
             QueryProductDetailsParams.Product.newBuilder().setProductId(PRO_ID).setProductType(BillingClient.ProductType.SUBS).build())).build();
-        bill.queryProductDetailsAsync(q, (r, list) -> ui.post(() -> { if (list != null && !list.isEmpty()) { proItem = list.get(0); sendPro(null); } }));
+        bill.queryProductDetailsAsync(q, (r, res) -> ui.post(() -> { List<ProductDetails> list = res.getProductDetailsList(); if (!list.isEmpty()) { proItem = list.get(0); sendPro(null); } }));
     }
     /** the offer to buy: the free week if Google says this person may still have it, otherwise the plain monthly price */
     private ProductDetails.SubscriptionOfferDetails offer() {
