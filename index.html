@@ -277,7 +277,8 @@
 <div id="navChoice" hidden role="dialog" aria-modal="true" aria-labelledby="ncTitle"><div class="box"><h2 id="ncTitle"></h2>
   <button class="btn primary" id="ncGps"></button><button class="btn ghost" id="ncVia"></button><button class="btn ghost" id="ncSim"></button><button class="btn ghost" id="ncCancel"></button></div></div>
 <div id="proSheet" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle"><div class="box"><h2 id="proTitle"></h2><ul id="proList"></ul><p id="proPrice"></p>
-  <button class="btn primary" id="proBuy"></button><div class="row" id="proStores"></div><div class="row"><button class="btn ghost" id="proRestore"></button><button class="btn ghost" id="proClose"></button></div><p class="small" id="proSmall"></p></div></div>
+  <button class="btn primary" id="proBuy"></button><div class="row" id="proStores"></div><div class="row"><button class="btn ghost" id="proRestore"></button><button class="btn ghost" id="proClose"></button></div><p class="small" id="proSmall"></p>
+  <button class="small" id="proCode" hidden style="text-decoration:underline;align-self:flex-start"></button><form class="row" id="proCodeForm" hidden><input id="proCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:2;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--muted);background:var(--panel);color:inherit;font:inherit"><button class="btn ghost" id="proCodeGo"></button></form></div></div>
 <div id="vehModal" hidden role="dialog" aria-modal="true" aria-labelledby="vehAsk"><div class="box"><h2 id="vehAsk" data-t="vehAsk"></h2><p data-t="vehWhy"></p><div class="grid" id="vehGrid"></div></div></div>
 
 <div id="top">
@@ -2769,17 +2770,18 @@ $('#voiceTry').onclick = tryVoice;
 // ===================== Pro: 3D navigation and the choice of voice, a monthly subscription in our apps =====================
 // The app answers 'pro' with {on, os, price, trial}. An older app that never answers keeps everything free; the website has no Pro.
 const PRO_TXT = {
-  'zh-HK':{title:'HK Driver Map Pro', list:['3D 導航：立體地圖跟住你行', '導航聲音：男聲、女聲任揀'], trial:p => `免費試 7 日，之後每月 ${p}。隨時可以喺商店取消。`, month:p => `每月 ${p}，隨時可以喺商店取消。`, start:'開始免費試用', buy:'訂閱', have:'你已經訂閱咗 Pro ✓', manage:'管理訂閱', restore:'恢復購買', close:'關閉', web:'3D 導航同揀聲音只喺 app 提供。下載 app，可以免費試 7 日。', lock:'男聲、女聲係 Pro 功能', more:'了解 Pro', on:'Pro 已開通 ✓', fail:'買唔到，請稍後再試。', none:'暫時買唔到，請稍後再試。', terms:'使用條款', privacy:'私隱政策'},
-  'zh-CN':{title:'HK Driver Map Pro', list:['3D 导航：立体地图跟着你走', '导航声音：男声、女声任选'], trial:p => `免费试用 7 天，之后每月 ${p}。可随时在商店取消。`, month:p => `每月 ${p}，可随时在商店取消。`, start:'开始免费试用', buy:'订阅', have:'你已订阅 Pro ✓', manage:'管理订阅', restore:'恢复购买', close:'关闭', web:'3D 导航和选择声音只在 app 提供。下载 app 可免费试用 7 天。', lock:'男声、女声是 Pro 功能', more:'了解 Pro', on:'Pro 已开通 ✓', fail:'购买失败，请稍后再试。', none:'暂时无法购买，请稍后再试。', terms:'使用条款', privacy:'隐私政策'},
-  en:{title:'HK Driver Map Pro', list:['3D navigation: a 3D map that follows you', 'Navigation voice: choose male or female'], trial:p => `Free for 7 days, then ${p} a month. Cancel any time in the store.`, month:p => `${p} a month. Cancel any time in the store.`, start:'Start free trial', buy:'Subscribe', have:'You have Pro ✓', manage:'Manage subscription', restore:'Restore purchases', close:'Close', web:'3D navigation and voice choice are in the app only. Get the app and try them free for 7 days.', lock:'Male and female voices are a Pro feature', more:'About Pro', on:'Pro is on ✓', fail:'The purchase did not go through. Please try again later.', none:'Not available right now. Please try again later.', terms:'Terms of use', privacy:'Privacy policy'},
-  es:{title:'HK Driver Map Pro', list:['Navegación 3D: un mapa 3D que te sigue', 'Voz de navegación: elige hombre o mujer'], trial:p => `Gratis 7 días, luego ${p} al mes. Cancela cuando quieras en la tienda.`, month:p => `${p} al mes. Cancela cuando quieras en la tienda.`, start:'Empezar prueba gratis', buy:'Suscribirse', have:'Ya tienes Pro ✓', manage:'Gestionar suscripción', restore:'Restaurar compras', close:'Cerrar', web:'La navegación 3D y la elección de voz solo están en la app. Descárgala y pruébalas gratis 7 días.', lock:'Las voces de hombre y mujer son de Pro', more:'Sobre Pro', on:'Pro activado ✓', fail:'La compra no se completó. Inténtalo más tarde.', none:'No disponible ahora. Inténtalo más tarde.', terms:'Condiciones de uso', privacy:'Privacidad'},
-  hi:{title:'HK Driver Map Pro', list:['3D नेविगेशन: आपके साथ चलने वाला 3D नक्शा', 'नेविगेशन की आवाज़: पुरुष या महिला चुनें'], trial:p => `7 दिन मुफ़्त, फिर ${p} हर महीने। स्टोर में कभी भी रद्द करें।`, month:p => `${p} हर महीने। स्टोर में कभी भी रद्द करें।`, start:'मुफ़्त ट्रायल शुरू करें', buy:'सदस्यता लें', have:'आपके पास Pro है ✓', manage:'सदस्यता प्रबंधित करें', restore:'खरीदारी बहाल करें', close:'बंद करें', web:'3D नेविगेशन और आवाज़ चुनना सिर्फ़ ऐप में है। ऐप लें और 7 दिन मुफ़्त आज़माएँ।', lock:'पुरुष और महिला आवाज़ें Pro सुविधा हैं', more:'Pro के बारे में', on:'Pro चालू है ✓', fail:'खरीदारी नहीं हो पाई। बाद में फिर कोशिश करें।', none:'अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।', terms:'उपयोग की शर्तें', privacy:'गोपनीयता नीति'}};
-const PRO = {on:!!APP && lsGet('pro', '') === '1', info:null, old:false};
+  'zh-HK':{title:'HK Driver Map Pro', list:['3D 導航：立體地圖跟住你行', '導航聲音：男聲、女聲任揀'], trial:p => `免費試 7 日，之後每月 ${p}。隨時可以喺商店取消。`, month:p => `每月 ${p}，隨時可以喺商店取消。`, start:'開始免費試用', buy:'訂閱', have:'你已經訂閱咗 Pro ✓', manage:'管理訂閱', restore:'恢復購買', close:'關閉', web:'3D 導航同揀聲音只喺 app 提供。下載 app，可以免費試 7 日。', lock:'男聲、女聲係 Pro 功能', more:'了解 Pro', on:'Pro 已開通 ✓', fail:'買唔到，請稍後再試。', none:'暫時買唔到，請稍後再試。', code:'輸入代碼', codeOk:'確定', codeBad:'代碼唔啱。', terms:'使用條款', privacy:'私隱政策'},
+  'zh-CN':{title:'HK Driver Map Pro', list:['3D 导航：立体地图跟着你走', '导航声音：男声、女声任选'], trial:p => `免费试用 7 天，之后每月 ${p}。可随时在商店取消。`, month:p => `每月 ${p}，可随时在商店取消。`, start:'开始免费试用', buy:'订阅', have:'你已订阅 Pro ✓', manage:'管理订阅', restore:'恢复购买', close:'关闭', web:'3D 导航和选择声音只在 app 提供。下载 app 可免费试用 7 天。', lock:'男声、女声是 Pro 功能', more:'了解 Pro', on:'Pro 已开通 ✓', fail:'购买失败，请稍后再试。', none:'暂时无法购买，请稍后再试。', code:'输入代码', codeOk:'确定', codeBad:'代码不正确。', terms:'使用条款', privacy:'隐私政策'},
+  en:{title:'HK Driver Map Pro', list:['3D navigation: a 3D map that follows you', 'Navigation voice: choose male or female'], trial:p => `Free for 7 days, then ${p} a month. Cancel any time in the store.`, month:p => `${p} a month. Cancel any time in the store.`, start:'Start free trial', buy:'Subscribe', have:'You have Pro ✓', manage:'Manage subscription', restore:'Restore purchases', close:'Close', web:'3D navigation and voice choice are in the app only. Get the app and try them free for 7 days.', lock:'Male and female voices are a Pro feature', more:'About Pro', on:'Pro is on ✓', fail:'The purchase did not go through. Please try again later.', none:'Not available right now. Please try again later.', code:'Enter code', codeOk:'OK', codeBad:'That code is not right.', terms:'Terms of use', privacy:'Privacy policy'},
+  es:{title:'HK Driver Map Pro', list:['Navegación 3D: un mapa 3D que te sigue', 'Voz de navegación: elige hombre o mujer'], trial:p => `Gratis 7 días, luego ${p} al mes. Cancela cuando quieras en la tienda.`, month:p => `${p} al mes. Cancela cuando quieras en la tienda.`, start:'Empezar prueba gratis', buy:'Suscribirse', have:'Ya tienes Pro ✓', manage:'Gestionar suscripción', restore:'Restaurar compras', close:'Cerrar', web:'La navegación 3D y la elección de voz solo están en la app. Descárgala y pruébalas gratis 7 días.', lock:'Las voces de hombre y mujer son de Pro', more:'Sobre Pro', on:'Pro activado ✓', fail:'La compra no se completó. Inténtalo más tarde.', none:'No disponible ahora. Inténtalo más tarde.', code:'Introducir código', codeOk:'OK', codeBad:'El código no es correcto.', terms:'Condiciones de uso', privacy:'Privacidad'},
+  hi:{title:'HK Driver Map Pro', list:['3D नेविगेशन: आपके साथ चलने वाला 3D नक्शा', 'नेविगेशन की आवाज़: पुरुष या महिला चुनें'], trial:p => `7 दिन मुफ़्त, फिर ${p} हर महीने। स्टोर में कभी भी रद्द करें।`, month:p => `${p} हर महीने। स्टोर में कभी भी रद्द करें।`, start:'मुफ़्त ट्रायल शुरू करें', buy:'सदस्यता लें', have:'आपके पास Pro है ✓', manage:'सदस्यता प्रबंधित करें', restore:'खरीदारी बहाल करें', close:'बंद करें', web:'3D नेविगेशन और आवाज़ चुनना सिर्फ़ ऐप में है। ऐप लें और 7 दिन मुफ़्त आज़माएँ।', lock:'पुरुष और महिला आवाज़ें Pro सुविधा हैं', more:'Pro के बारे में', on:'Pro चालू है ✓', fail:'खरीदारी नहीं हो पाई। बाद में फिर कोशिश करें।', none:'अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।', code:'कोड डालें', codeOk:'ठीक है', codeBad:'कोड सही नहीं है।', terms:'उपयोग की शर्तें', privacy:'गोपनीयता नीति'}};
+const REVIEW = '898690e539cbfd0f65e445ef27e1b3566f0dad3e12a9ff4d0d47179982d54077'; // hash of the code Google's app reviewers use to open Pro; change it to retire the old code
+const PRO = {on:!!APP && (lsGet('pro', '') === '1' || lsGet('review', '') === REVIEW), code:!!APP && lsGet('review', '') === REVIEW, info:null, old:false};
 const isPro = () => PRO.on;
 const PX = () => PRO_TXT[lang] || PRO_TXT.en;
 if (APP) { tell('pro'); setTimeout(() => { if (!PRO.info) { PRO.old = PRO.on = true; drawVoices(); } }, 4000); } // an app from before Pro does not answer: all stays free there
 function gotPro(m) {
-  const was = PRO.on; PRO.info = m; PRO.on = !!m.on; lsSet('pro', m.on ? '1' : '');
+  const was = PRO.on; PRO.info = m; if (m.os === 'ios') PRO.code = false; PRO.on = !!m.on || PRO.code; lsSet('pro', m.on ? '1' : '');
   if (m.err) toast(PX()[m.err === 'none' ? 'none' : 'fail'], 5000);
   if (PRO.on && !was) { $('#proSheet').hidden = true; toast(PX().on, 4000); if (NAV.on) startNav3D(); }
   if (!PRO.on && typeof V3 !== 'undefined' && V3.on) leave3D();
@@ -2795,16 +2797,24 @@ function showPro() {
   $('#proPrice').textContent = !APP ? x.web : PRO.on ? x.have : (i.trial !== false ? x.trial : x.month)(price);
   $('#proBuy').hidden = !APP; $('#proBuy').textContent = PRO.on ? x.manage : i.trial !== false ? x.start : x.buy;
   $('#proRestore').hidden = !APP || PRO.on; $('#proRestore').textContent = x.restore; $('#proClose').textContent = x.close;
-  $('#proStores').hidden = !!APP;
+  $('#proStores').hidden = !!APP; $('#proCode').hidden = !APP || PRO.on || i.os !== 'android'; $('#proCode').textContent = x.code; $('#proCodeIn').placeholder = x.code; $('#proCodeGo').textContent = x.codeOk; if ($('#proCode').hidden) $('#proCodeForm').hidden = true; // no codes on iPhone: Apple does not allow them
   $('#proStores').innerHTML = APP ? '' : '<a class="btn primary" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.hkdrivermap.app">Google Play</a><a class="btn primary" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6848510117">App Store</a>';
   $('#proSmall').innerHTML = APP ? `<a href="/privacy" target="_blank">${esc(x.privacy)}</a>` + (ios ? ` · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank">${esc(x.terms)}</a>` : '') : '';
   $('#layers').hidden = true; $('#proSheet').hidden = false;
 }
 $('#proBuy').onclick = () => tell(PRO.on ? 'manage' : 'buy');
 $('#proRestore').onclick = () => tell('restore');
+$('#proCode').onclick = () => { $('#proCodeForm').hidden = false; $('#proCodeIn').focus(); };
+$('#proCodeForm').onsubmit = async e => {
+  e.preventDefault();
+  const c = 'hkmap-review:' + $('#proCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (h !== REVIEW) return toast(PX().codeBad, 4000);
+  lsSet('review', h); PRO.code = true; $('#proCodeIn').value = ''; gotPro(PRO.info);
+};
 $('#proClose').onclick = () => { $('#proSheet').hidden = true; };
 $('#proSheet').onclick = e => { if (e.target.id === 'proSheet') $('#proSheet').hidden = true; };
-$('#proOpen').onclick = () => PRO.on && APP ? tell('manage') : showPro();
+$('#proOpen').onclick = () => PRO.on && !PRO.code && APP ? tell('manage') : showPro();
 if (!APP) window.speechSynthesis?.addEventListener?.('voiceschanged', drawVoices);
 function speakResult() {
   const r = state.results[state.sel];
