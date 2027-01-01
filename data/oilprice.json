@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "prices": {
   "std": {
    "sinopec": 34.72,
@@ -10,9 +10,9 @@
   },
   "prem": {
    "sinopec": 36.52,
-   "petrochina": 36.52,
+   "petrochina": 34.72,
    "caltex": 36.52,
-   "esso": 34.72,
+   "esso": 36.52,
    "shell": 36.52
   },
   "diesel": {
@@ -20,7 +20,7 @@
    "petrochina": 36.63,
    "caltex": 36.63,
    "esso": 36.63,
-   "shell": 36.83
+   "shell": 36.63
   }
  }
 }
